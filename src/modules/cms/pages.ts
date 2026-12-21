@@ -1074,7 +1074,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       ],
     },
     { label: "Music", href: "/music", children: [] },
-    { label: "Shop", href: "/shop", children: [] },
+    { label: "Domino Market", href: "/shop", children: [] },
     { label: "About", href: "/about", children: [] },
   ],
   cta: { label: "Book an artist", href: "/artists" },
@@ -1098,7 +1098,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
         links: [
           { label: "Festival services", href: "/services" },
           { label: "Music", href: "/music" },
-          { label: "Shop", href: "/shop" },
+          { label: "Domino Market", href: "/shop" },
           { label: "Sell with us", href: "/sell" },
           { label: "About", href: "/about" },
         ],
