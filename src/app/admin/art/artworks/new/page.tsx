@@ -15,7 +15,7 @@ export default function NewArtworkPage({
     <Container className="py-12">
       <AdminHeader
         title="New artwork"
-        eyebrow="Art Gallery"
+        eyebrow="Peppino Gallery"
         backHref="/admin/art/artworks"
         backLabel="All artworks"
       />

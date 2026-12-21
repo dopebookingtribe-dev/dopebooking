@@ -35,7 +35,7 @@ import { ImageUploader } from "@/modules/media/components/image-uploader";
 import { GUIDELINES_PATH } from "@/modules/media/image-specs";
 import { mediaFolder } from "@/modules/media/server";
 
-export const metadata: Metadata = { title: "Edit Art Gallery artist" };
+export const metadata: Metadata = { title: "Edit Peppino Gallery artist" };
 
 export default function EditArtArtistPage({
   params,

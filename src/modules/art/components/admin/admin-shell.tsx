@@ -17,7 +17,7 @@ export type ArtAdminHref = (typeof LINKS)[number]["href"];
 
 export function ArtAdminNav({ current }: { current: ArtAdminHref }) {
   return (
-    <nav aria-label="Art Gallery admin" className="mt-8">
+    <nav aria-label="Peppino Gallery admin" className="mt-8">
       <ul className="flex flex-wrap gap-2">
         {LINKS.map((link) => (
           <li key={link.href}>
@@ -80,7 +80,7 @@ export function MigrationNotice() {
     <div className="mt-10 max-w-2xl rounded-(--radius) border border-uv/60 bg-surface-1 p-6">
       <h2 className="font-display text-2xl">One step left: the database</h2>
       <p className="mt-3 text-muted">
-        The Art Gallery tables are not in the database yet. Apply these two
+        The Peppino Gallery tables are not in the database yet. Apply these two
         migrations in order (Supabase SQL editor, or{" "}
         <code className="font-label">npx supabase db push</code>):
       </p>
@@ -89,7 +89,7 @@ export function MigrationNotice() {
         <li>supabase/migrations/20261121000100_art_gallery.sql</li>
       </ul>
       <p className="mt-4 text-sm text-muted">
-        Both are additive: no existing data changes. The public Art Gallery
+        Both are additive: no existing data changes. The public Peppino Gallery
         pages already work and show empty states until then.
       </p>
     </div>

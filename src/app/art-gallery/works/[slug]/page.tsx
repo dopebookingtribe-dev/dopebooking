@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: `/art-gallery/works/${work.slug}` },
     openGraph: {
-      title: `${work.title} | DopeBooking Art Gallery`,
+      title: `${work.title} | Peppino Gallery`,
       description,
       images: work.image
         ? [
@@ -131,7 +131,7 @@ async function Artwork({ params }: { params: Props["params"] }) {
             }
             className="text-sm text-muted hover:text-text"
           >
-            ← {exhibitions[0] ? exhibitions[0].title : "Art Gallery"}
+            ← {exhibitions[0] ? exhibitions[0].title : "Peppino Gallery"}
           </Link>
           <div className="mt-8">
             {ordered.length ? (

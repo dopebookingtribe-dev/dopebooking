@@ -17,14 +17,14 @@ import {
 } from "@/modules/art/components/admin/admin-shell";
 import { DISCIPLINES, isDiscipline } from "@/modules/art/schemas";
 
-export const metadata: Metadata = { title: "Art Gallery artworks" };
+export const metadata: Metadata = { title: "Peppino Gallery artworks" };
 
 export default function ArtworksAdminPage() {
   return (
     <Container className="py-12">
       <AdminHeader
         title="Artworks"
-        eyebrow="Art Gallery"
+        eyebrow="Peppino Gallery"
         action={{ href: "/admin/art/artworks/new", label: "New artwork" }}
       />
       <ArtAdminNav current="/admin/art/artworks" />

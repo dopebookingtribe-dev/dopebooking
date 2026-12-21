@@ -49,19 +49,19 @@ export const PAGES = {
     path: "/sell",
     builtins: ["sell-application"],
   },
-  "art-gallery": { title: "Art Gallery", path: "/art-gallery", builtins: [] },
+  "art-gallery": { title: "Peppino Gallery", path: "/art-gallery", builtins: [] },
   "art-exhibitions": {
-    title: "Art Gallery: exhibitions",
+    title: "Peppino Gallery: exhibitions",
     path: "/art-gallery/exhibitions",
     builtins: ["art-exhibition-index"],
   },
   "art-artists": {
-    title: "Art Gallery: artists",
+    title: "Peppino Gallery: artists",
     path: "/art-gallery/artists",
     builtins: ["art-artist-index"],
   },
   "art-collaborate": {
-    title: "Art Gallery: collaborate",
+    title: "Peppino Gallery: collaborate",
     path: "/art-gallery/collaborate",
     builtins: ["art-inquiry-form"],
   },
@@ -764,7 +764,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
       section("wall", "art", {
         show: "wall",
         heading: "Art that lives inside the festival.",
-        body: "The DopeBooking Art Gallery brings painters, sculptors, installation, digital and live artists together to build exhibitions that become part of the festival itself: open day and night, often made on site, shared with the dancefloor.",
+        body: "The Peppino Gallery brings painters, sculptors, installation, digital and live artists together to build exhibitions that become part of the festival itself: open day and night, often made on site, shared with the dancefloor.",
         link: link("Explore exhibitions", "/art-gallery/exhibitions"),
         secondary: link("Collaborate with us", "/art-gallery/collaborate"),
         limit: 7,
@@ -845,8 +845,8 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
         image: "",
       }),
     ],
-    "Art Gallery",
-    "Collaborative art galleries at music festivals: exhibitions, artists, installations and live painting by the DopeBooking Art Gallery.",
+    "Peppino Gallery",
+    "Collaborative art galleries at music festivals: exhibitions, artists, installations and live painting by the Peppino Gallery.",
   ),
 
   "art-exhibitions": page(
@@ -896,7 +896,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
       }),
     ],
     "Visual artists",
-    "Visual artists of the DopeBooking Art Gallery: painting, sculpture, installation, visionary, digital and live art.",
+    "Visual artists of the Peppino Gallery: painting, sculpture, installation, visionary, digital and live art.",
   ),
 
   "art-collaborate": page(
@@ -980,7 +980,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
           {
             question: "Can our own local artists take part?",
             answer:
-              "Gladly. A gallery can mix artists from our Art Gallery with artists from your festival's own community.",
+              "Gladly. A gallery can mix artists from our Peppino Gallery with artists from your festival's own community.",
           },
           {
             question: "Can we invite one specific artist?",
@@ -990,7 +990,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
         ],
       }),
     ],
-    "Collaborate with the Art Gallery",
+    "Collaborate with the Peppino Gallery",
     "Bring a curated, collaborative art gallery to your festival: exhibitions, installations, live painting and workshops.",
   ),
 };
@@ -1011,7 +1011,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     { label: "Artists", href: "/artists", children: [] },
     { label: "Events", href: "/events", children: [] },
     {
-      label: "Art Gallery",
+      label: "Peppino Gallery",
       href: "/art-gallery",
       children: [
         {
@@ -1087,7 +1087,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
         links: [
           { label: "Artists", href: "/artists" },
           { label: "Events", href: "/events" },
-          { label: "Art Gallery", href: "/art-gallery" },
+          { label: "Peppino Gallery", href: "/art-gallery" },
           { label: "Photos", href: "/gallery" },
           { label: "Videos", href: "/videos" },
           { label: "News", href: "/news" },

@@ -13,7 +13,7 @@ export default function NewArtExhibitionPage() {
     <Container className="py-12">
       <AdminHeader
         title="New exhibition"
-        eyebrow="Art Gallery"
+        eyebrow="Peppino Gallery"
         backHref="/admin/art/exhibitions"
         backLabel="All exhibitions"
       />

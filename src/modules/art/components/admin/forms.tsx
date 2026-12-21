@@ -356,7 +356,7 @@ export function ArtistDetailsForm({
         <Checkbox
           name="inquiries_enabled"
           label="Show “Invite to your festival” buttons"
-          hint="Inquiries arrive in Admin → Service requests (type: Art gallery collaboration)."
+          hint="Inquiries arrive in Admin → Service requests (type: Peppino Gallery collaboration)."
           checked={checked("inquiries_enabled")}
         />
       </Fieldset>
@@ -450,7 +450,7 @@ export function ExhibitionDetailsForm({
           <SelectField
             name="festival_id"
             label="Festival"
-            hint="Add festivals in Art Gallery → Festivals."
+            hint="Add festivals in Peppino Gallery → Festivals."
             defaultValue={value("festival_id")}
             error={error("festival_id")}
           >

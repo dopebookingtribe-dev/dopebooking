@@ -62,7 +62,7 @@ Everything visitors see is edited in **Admin** (`/admin`). The control room show
 - **Videos**: paste a link or upload the file itself (plays in the site's own player), poster, display order, featuring, delete (optionally with the file).
 - **News** (`/admin/posts`): posts with cover, light-markup text, photos/video/audio/PDFs from the library, category, tags, related artist/event; draft, preview, schedule or publish. Public at `/news`; add a Latest news section to any page.
 - **Products and categories**: create and edit any listing for an approved shop (details, options, prices, stock, photos, download files), feature and order it; delete when never ordered, archive otherwise.
-- **Art Gallery** (`/admin/art`): visual artists and collectives, exhibitions (festival, dates, line-up with roles, collection, curated photo sets, partners, videos), artworks with shared credits, festivals, featured order and collaboration inquiries.
+- **Peppino Gallery** (`/admin/art`): visual artists and collectives, exhibitions (festival, dates, line-up with roles, collection, curated photo sets, partners, videos), artworks with shared credits, festivals, featured order and collaboration inquiries.
 - **Music**: upload and publish releases for any roster artist (artwork, masters, previews, price, genre), review artists' releases, feature them, manage genres and link artist accounts. **Music finance**: commission, earnings, adjustments and payouts. Artists also upload and sell from **Dashboard → My music**.
 - **Users & permissions**, **Audit log** (filterable), **Demo content**: super admin only. The permission matrix sets what Staff may do; super admins always keep every permission.
 

@@ -24,7 +24,7 @@ export const PERMISSION_LABELS: Record<
 > = {
   "content.manage": {
     label: "Content",
-    body: "Artists, events, galleries, videos, news, Art Gallery, products, bookings and requests.",
+    body: "Artists, events, galleries, videos, news, Peppino Gallery, products, bookings and requests.",
   },
   "pages.edit": {
     label: "Edit pages",

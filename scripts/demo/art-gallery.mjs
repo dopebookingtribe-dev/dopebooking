@@ -1,4 +1,4 @@
-// Demo content for the Art Gallery: fictional artists, festivals and
+// Demo content for the Peppino Gallery: fictional artists, festivals and
 // exhibitions with generated artwork. Every record is flagged is_demo and
 // every name is invented; nothing here claims a real partnership, artist
 // or exhibition. Used by seed.mjs.
@@ -162,7 +162,7 @@ export const ART_ARTISTS = [
     based_in: "Touring",
     tagline: "A collective of light, thread and projection.",
     statement: "We build together so no single hand can be seen.",
-    bio: "Demo profile. Prism Weavers is a fictional collective formed by three artists from the Art Gallery demo roster.",
+    bio: "Demo profile. Prism Weavers is a fictional collective formed by three artists from the Peppino Gallery demo roster.",
     members: ["teo", "noor", "ayla"],
     palette: "ultraviolet",
   },
@@ -486,14 +486,14 @@ const PHOTO_ALT = {
 };
 
 /**
- * Seeds the Art Gallery. `ctx` comes from seed.mjs: { db, must, upload, CREDIT }.
+ * Seeds the Peppino Gallery. `ctx` comes from seed.mjs: { db, must, upload, CREDIT }.
  * Returns false (and seeds nothing) when the migration isn't applied yet.
  */
 export async function seedArtGallery({ db, must, upload, CREDIT }) {
   const probe = await db.from("art_artists").select("id").limit(1);
   if (probe.error) {
     console.log(
-      "Art Gallery tables not found: apply migration 20261121000100 to seed it. Skipped.",
+      "Peppino Gallery tables not found: apply migration 20261121000100 to seed it. Skipped.",
     );
     return false;
   }
@@ -786,7 +786,7 @@ export async function seedArtGallery({ db, must, upload, CREDIT }) {
     }
   }
   console.log(
-    `Art Gallery: ${ART_ARTISTS.length} artists, ${ART_EXHIBITIONS.length} exhibitions, ${ART_WORKS.length} artworks, ${ART_FESTIVALS.length} festivals.`,
+    `Peppino Gallery: ${ART_ARTISTS.length} artists, ${ART_EXHIBITIONS.length} exhibitions, ${ART_WORKS.length} artworks, ${ART_FESTIVALS.length} festivals.`,
   );
   return true;
 }

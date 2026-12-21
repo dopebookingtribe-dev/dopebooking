@@ -271,7 +271,7 @@ test("unknown preview pages are not found for visitors", async ({
   expect([307, 404]).toContain(response.status());
 });
 
-test.describe("Art Gallery", () => {
+test.describe("Peppino Gallery", () => {
   for (const [path, heading] of [
     ["/art-gallery", /Art that lives inside the festival/],
     ["/art-gallery/exhibitions", "Exhibitions"],
@@ -290,7 +290,7 @@ test.describe("Art Gallery", () => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
     await expect(
-      footer.getByRole("link", { name: "Art Gallery" }),
+      footer.getByRole("link", { name: "Peppino Gallery" }),
     ).toHaveAttribute("href", "/art-gallery");
   });
 

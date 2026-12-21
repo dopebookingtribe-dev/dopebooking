@@ -52,12 +52,12 @@ const memberCounts = (catalog: ArtCatalog) =>
     Object.entries(catalog.members).map(([id, list]) => [id, list.length]),
   );
 
-/** A CMS section showing live Art Gallery content. */
+/** A CMS section showing live Peppino Gallery content. */
 export async function ArtSection({ section, showDemo, preview, first }: Props) {
   const c = section.content;
   const catalog = await getArtCatalog();
   const notReady =
-    "The Art Gallery tables are not in the database yet. Apply migration 20261121000100_art_gallery.sql.";
+    "The Peppino Gallery tables are not in the database yet. Apply migration 20261121000100_art_gallery.sql.";
 
   switch (c.show) {
     case "wall": {
@@ -68,14 +68,14 @@ export async function ArtSection({ section, showDemo, preview, first }: Props) {
       const text = (
         <div className="relative z-10">
           <p className="font-label text-sm text-accent">
-            DopeBooking Art Gallery
+            Peppino Gallery
           </p>
           <TiltHeading
             as={Tag}
             strength={22}
             className="mt-5 text-[clamp(2.75rem,1rem+4.4vw,5.75rem)] leading-[0.95] text-balance"
           >
-            {c.heading || "Art Gallery"}
+            {c.heading || "Peppino Gallery"}
           </TiltHeading>
           {c.body ? (
             <p className="mt-7 max-w-[54ch] text-lg text-text/85 sm:text-xl">

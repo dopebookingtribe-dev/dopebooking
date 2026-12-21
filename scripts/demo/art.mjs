@@ -558,7 +558,7 @@ export async function stickerSheet({
 }
 
 // ---------------------------------------------------------------------------
-// Art Gallery: paintings, installations, sculpture, portraits of painters
+// Peppino Gallery: paintings, installations, sculpture, portraits of painters
 // ---------------------------------------------------------------------------
 
 /** Visionary painting: a flat canvas of petal rings, waves and dots. */

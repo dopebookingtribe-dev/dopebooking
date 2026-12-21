@@ -85,7 +85,7 @@ async function cleanup() {
   await cleanupArtGallery();
 }
 
-/** Art Gallery demo rows and files (skipped until its migration is applied). */
+/** Peppino Gallery demo rows and files (skipped until its migration is applied). */
 async function cleanupArtGallery() {
   const probe = await db.from("art_artists").select("id").limit(1);
   if (probe.error) return;
@@ -125,7 +125,7 @@ async function cleanupArtGallery() {
     must(await db.from(table).delete().eq("is_demo", true), `delete ${table}`);
   }
   console.log(
-    `Removed earlier Art Gallery demo content (${paths.length} files).`,
+    `Removed earlier Peppino Gallery demo content (${paths.length} files).`,
   );
 }
 

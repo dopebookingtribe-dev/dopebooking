@@ -12,17 +12,17 @@ import {
 import { GUIDELINES_PATH } from "@/modules/media/image-specs";
 import { SERVICE_STATUS_LABELS } from "@/modules/services/schemas";
 
-export const metadata: Metadata = { title: "Art Gallery" };
+export const metadata: Metadata = { title: "Peppino Gallery" };
 
 export default function ArtAdminPage() {
   return (
     <Container className="py-12">
-      <AdminHeader title="Art Gallery" eyebrow="Catalogue">
+      <AdminHeader title="Peppino Gallery" eyebrow="Catalogue">
         <Link
           href="/art-gallery"
           className="text-sm underline underline-offset-4"
         >
-          View the Art Gallery
+          View the Peppino Gallery
         </Link>
       </AdminHeader>
       <ArtAdminNav current="/admin/art" />
@@ -168,7 +168,7 @@ async function Overview() {
           Page content, hero visuals and SEO
         </h2>
         <p className="mt-2 max-w-[70ch] text-sm text-muted">
-          The Art Gallery pages are edited in the page builder: headings, texts,
+          The Peppino Gallery pages are edited in the page builder: headings, texts,
           photos, which sections show, their order, and search titles and
           descriptions.
         </p>
@@ -201,14 +201,14 @@ async function Overview() {
         <p className="mt-2 max-w-[70ch] text-muted">
           Every upload field shows the recommended size, shape, formats, file
           size and how the photo is cropped on desktop and mobile. The full list
-          of Art Gallery sizes is in the Media &amp; Image Guidelines.
+          of Peppino Gallery sizes is in the Media &amp; Image Guidelines.
         </p>
         <ButtonLink
           href={`${GUIDELINES_PATH}#group-art`}
           variant="secondary"
           className="mt-5"
         >
-          Art Gallery image sizes
+          Peppino Gallery image sizes
         </ButtonLink>
       </section>
     </div>

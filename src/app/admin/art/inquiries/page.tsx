@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Collaboration inquiries" };
 export default function ArtInquiriesPage() {
   return (
     <Container className="py-12">
-      <AdminHeader title="Collaboration inquiries" eyebrow="Art Gallery" />
+      <AdminHeader title="Collaboration inquiries" eyebrow="Peppino Gallery" />
       <ArtAdminNav current="/admin/art/inquiries" />
       <p className="mt-8 max-w-[70ch] text-muted">
         Inquiries from festival organisers, curators and partners. Each one is a

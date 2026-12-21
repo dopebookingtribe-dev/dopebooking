@@ -57,9 +57,9 @@ export const BUILTIN_BLOCKS = {
   "request-form": "Quote request form",
   "sell-application": "Seller application form",
   "art-exhibition-index":
-    "Art Gallery: exhibitions (now on view, upcoming, archive)",
-  "art-artist-index": "Art Gallery: artist directory with discipline filter",
-  "art-inquiry-form": "Art Gallery: collaboration inquiry form",
+    "Peppino Gallery: exhibitions (now on view, upcoming, archive)",
+  "art-artist-index": "Peppino Gallery: artist directory with discipline filter",
+  "art-inquiry-form": "Peppino Gallery: collaboration inquiry form",
   "post-index": "News: posts with category filter",
 } as const;
 export type BuiltinBlock = keyof typeof BUILTIN_BLOCKS;
@@ -222,7 +222,7 @@ const sectionContent = {
   builtin: z.object({
     block: z.enum(Object.keys(BUILTIN_BLOCKS) as [BuiltinBlock]),
   }),
-  /** Art Gallery content from the database, with editable framing text. */
+  /** Peppino Gallery content from the database, with editable framing text. */
   art: z.object({
     show: z.enum([
       "wall",

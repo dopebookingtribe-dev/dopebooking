@@ -18,12 +18,12 @@ import {
 } from "@/modules/art/components/admin/admin-shell";
 import { FestivalForm } from "@/modules/art/components/admin/forms";
 
-export const metadata: Metadata = { title: "Art Gallery festivals" };
+export const metadata: Metadata = { title: "Peppino Gallery festivals" };
 
 export default function FestivalsAdminPage() {
   return (
     <Container className="py-12">
-      <AdminHeader title="Festivals" eyebrow="Art Gallery" />
+      <AdminHeader title="Festivals" eyebrow="Peppino Gallery" />
       <ArtAdminNav current="/admin/art/festivals" />
       <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
         <List />

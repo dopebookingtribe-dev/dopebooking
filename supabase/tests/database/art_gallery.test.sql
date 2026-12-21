@@ -1,4 +1,4 @@
--- RLS and integrity tests for the Art Gallery.
+-- RLS and integrity tests for the Peppino Gallery.
 -- Run with: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -51,7 +51,7 @@ select throws_ok(
     values ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'x/y.jpg', 'Two owners')$$,
   '23514', null, 'an art image has exactly one owner'
 );
-select is(public.service_label('art_gallery'), 'Art gallery collaboration', 'inquiries have a label');
+select is(public.service_label('art_gallery'), 'Peppino Gallery collaboration', 'inquiries have a label');
 
 set local role anon;
 select is((select count(*)::int from public.art_artists), 3, 'anon sees published artists only');

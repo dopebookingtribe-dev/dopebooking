@@ -20,7 +20,7 @@ const sans = Onest({
   subsets: ["latin"],
 });
 
-// Instrument Serif: artwork titles and artist statements in the Art Gallery,
+// Instrument Serif: artwork titles and artist statements in the Peppino Gallery,
 // like a museum wall label. Not preloaded: only pages that use it load it.
 const serif = Instrument_Serif({
   variable: "--font-instrument-serif",

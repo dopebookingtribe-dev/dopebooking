@@ -24,7 +24,7 @@ function maybe<T>(result: Result<T>, what: string): T | null {
   return result.data;
 }
 
-/** True when the Art Gallery tables exist (the migration has been applied). */
+/** True when the Peppino Gallery tables exist (the migration has been applied). */
 export async function artTablesReady() {
   const supabase = await createClient();
   const { error } = await supabase.from("art_artists").select("id").limit(1);

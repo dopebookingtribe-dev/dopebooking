@@ -9,5 +9,5 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function ArtGalleryPage() {
   const content = await getPublishedPage("art-gallery");
-  return <PageSections content={content} title="Art Gallery" />;
+  return <PageSections content={content} title="Peppino Gallery" />;
 }

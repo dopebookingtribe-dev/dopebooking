@@ -44,7 +44,7 @@ import {
 } from "./schemas";
 
 /*
- * Art Gallery admin actions. Every action re-checks content.manage on the
+ * Peppino Gallery admin actions. Every action re-checks content.manage on the
  * server; RLS enforces the same permission in the database.
  */
 

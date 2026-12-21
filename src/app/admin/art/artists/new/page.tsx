@@ -6,14 +6,14 @@ import { requirePermission } from "@/lib/auth/permissions";
 import { createArtArtist } from "@/modules/art/actions";
 import { CreateForm } from "@/modules/art/components/admin/create-form";
 
-export const metadata: Metadata = { title: "New Art Gallery artist" };
+export const metadata: Metadata = { title: "New Peppino Gallery artist" };
 
 export default function NewArtArtistPage() {
   return (
     <Container className="py-12">
       <AdminHeader
         title="New artist"
-        eyebrow="Art Gallery"
+        eyebrow="Peppino Gallery"
         backHref="/admin/art/artists"
         backLabel="All artists"
       />

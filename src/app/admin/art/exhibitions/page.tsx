@@ -21,14 +21,14 @@ import {
   TIMING_LABELS,
 } from "@/modules/art/schemas";
 
-export const metadata: Metadata = { title: "Art Gallery exhibitions" };
+export const metadata: Metadata = { title: "Peppino Gallery exhibitions" };
 
 export default function ArtExhibitionsAdminPage() {
   return (
     <Container className="py-12">
       <AdminHeader
         title="Exhibitions"
-        eyebrow="Art Gallery"
+        eyebrow="Peppino Gallery"
         action={{ href: "/admin/art/exhibitions/new", label: "New exhibition" }}
       />
       <ArtAdminNav current="/admin/art/exhibitions" />

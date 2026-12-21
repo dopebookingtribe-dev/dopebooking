@@ -72,7 +72,7 @@ async function Editor({
     ["Videos", extras.appearsIn.videos, "/admin/videos"],
     ["Music releases", extras.appearsIn.releases, "/admin/music/new"],
     ["News posts", extras.appearsIn.posts, "/admin/posts"],
-    ["Art Gallery profile", extras.appearsIn.art, "/admin/art/artists"],
+    ["Peppino Gallery profile", extras.appearsIn.art, "/admin/art/artists"],
   ] as const;
 
   return (

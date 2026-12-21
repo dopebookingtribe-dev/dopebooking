@@ -13,7 +13,7 @@ export const SERVICE_LABELS: Record<ServiceType, string> = {
   photography: "Photography",
   videography: "Videography",
   aftermovie: "Aftermovie",
-  art_gallery: "Art gallery collaboration",
+  art_gallery: "Peppino Gallery collaboration",
 };
 
 /** Public offers; production groups the three media services. */
@@ -319,7 +319,7 @@ export const DETAIL_FIELDS: Record<ServiceType, DetailField[]> = {
       label: "Artists you'd love to work with",
       kind: "text",
       max: 300,
-      hint: "Names from our Art Gallery, or describe the styles you have in mind.",
+      hint: "Names from our Peppino Gallery, or describe the styles you have in mind.",
     },
     { name: "event_url", label: "Event or festival website", kind: "url" },
     {

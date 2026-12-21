@@ -17,14 +17,14 @@ import {
 } from "@/modules/art/components/admin/admin-shell";
 import { ARTIST_KINDS, disciplineLabels } from "@/modules/art/schemas";
 
-export const metadata: Metadata = { title: "Art Gallery artists" };
+export const metadata: Metadata = { title: "Peppino Gallery artists" };
 
 export default function ArtArtistsAdminPage() {
   return (
     <Container className="py-12">
       <AdminHeader
         title="Artists"
-        eyebrow="Art Gallery"
+        eyebrow="Peppino Gallery"
         action={{ href: "/admin/art/artists/new", label: "New artist" }}
       />
       <ArtAdminNav current="/admin/art/artists" />

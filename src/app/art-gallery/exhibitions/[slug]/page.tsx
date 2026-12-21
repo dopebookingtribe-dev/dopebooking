@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: `/art-gallery/exhibitions/${exhibition.slug}` },
     openGraph: {
-      title: `${exhibition.title} | DopeBooking Art Gallery`,
+      title: `${exhibition.title} | Peppino Gallery`,
       description,
       images: exhibition.cover
         ? [
@@ -196,7 +196,7 @@ async function Exhibition({ params }: { params: Props["params"] }) {
       : undefined,
     organizer: {
       "@type": "Organization",
-      name: "DopeBooking Art Gallery",
+      name: "Peppino Gallery",
       url: siteUrl("/art-gallery"),
     },
     performer: lineup.map((p) => ({

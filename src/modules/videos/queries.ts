@@ -148,7 +148,7 @@ export async function getPublishedVideos(
   let { data, error } = await run(CARD_COLUMNS, true);
   if (isMissingSchema(error))
     ({ data, error } = await run(LEGACY_COLUMNS, false));
-  // Art Gallery columns arrive with migration 20261121000100; until then
+  // Peppino Gallery columns arrive with migration 20261121000100; until then
   // art pages simply have no videos.
   const artFilter = filter.artArtistId || filter.artExhibitionId;
   if (error && artFilter) return [];

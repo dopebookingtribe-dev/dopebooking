@@ -48,7 +48,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Art Gallery: artwork titles, statements and wall labels. */
+/* Peppino Gallery: artwork titles, statements and wall labels. */
 @utility font-serif-art {
   font-family:
     var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype",
@@ -323,7 +323,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Art Gallery
+   Peppino Gallery
    --------------------------------------------------------------------------- */
 
 /* Cards and works rise gently into place as they scroll in (no JS). */

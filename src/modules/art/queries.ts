@@ -22,7 +22,7 @@ import {
 } from "./schemas";
 
 /*
- * Public reads for the Art Gallery. The whole published catalogue (artists,
+ * Public reads for the Peppino Gallery. The whole published catalogue (artists,
  * exhibitions, works and how they connect) is small, so it loads in one
  * cached pass; relationships such as "who worked with whom" are derived
  * from it rather than stored. Detail pages add their own photo sets.
@@ -125,7 +125,7 @@ export type ArtCatalog = {
   members: Record<string, string[]>;
   /** exhibition id -> artwork ids, in the exhibition's own order */
   collections: Record<string, string[]>;
-  /** False until the Art Gallery migration is applied. */
+  /** False until the Peppino Gallery migration is applied. */
   ready: boolean;
 };
 
@@ -229,7 +229,7 @@ export async function getArtCatalog(): Promise<ArtCatalog> {
   for (const result of results) {
     if (result.error) {
       throw new Error(
-        `Failed to load the Art Gallery: ${result.error.message}`,
+        `Failed to load the Peppino Gallery: ${result.error.message}`,
       );
     }
   }

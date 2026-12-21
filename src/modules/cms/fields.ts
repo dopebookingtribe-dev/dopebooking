@@ -166,9 +166,9 @@ export const SECTION_INFO: Record<
     addable: true,
   },
   art: {
-    label: "Art Gallery",
+    label: "Peppino Gallery",
     description:
-      "Exhibitions, artists, artworks, photo sets or the collaboration map from the Art Gallery.",
+      "Exhibitions, artists, artworks, photo sets or the collaboration map from the Peppino Gallery.",
     addable: true,
   },
   builtin: {
@@ -580,7 +580,7 @@ export const SECTION_FIELDS: Record<SectionType, FieldSpec[]> = {
       name: "show",
       label: "What to show",
       options: ART_SHOWS,
-      hint: "Content comes from Admin → Art Gallery. Featured items come first, in the order set there.",
+      hint: "Content comes from Admin → Peppino Gallery. Featured items come first, in the order set there.",
     },
     {
       kind: "text",

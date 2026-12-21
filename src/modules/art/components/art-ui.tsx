@@ -5,7 +5,7 @@ import { countryName } from "@/lib/countries";
 import { TIMING_LABELS, type Timing } from "../schemas";
 
 /*
- * The Art Gallery's own small vocabulary, on top of the site's tokens:
+ * The Peppino Gallery's own small vocabulary, on top of the site's tokens:
  * - the arch (a gallery niche) frames people,
  * - the wall label (title in a serif italic, then maker, year, medium)
  *   accompanies every artwork, as in a museum,

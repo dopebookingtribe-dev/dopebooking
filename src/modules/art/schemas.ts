@@ -18,7 +18,7 @@ import {
 } from "@/lib/validation";
 
 /*
- * Art Gallery vocabulary and form schemas. The lists mirror the checks in
+ * Peppino Gallery vocabulary and form schemas. The lists mirror the checks in
  * supabase/migrations/20261121000100_art_gallery.sql; keep them in sync.
  */
 

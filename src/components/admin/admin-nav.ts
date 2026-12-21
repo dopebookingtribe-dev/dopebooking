@@ -84,7 +84,7 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
       },
       {
         href: "/admin/art",
-        label: "Art Gallery",
+        label: "Peppino Gallery",
         body: "Visual artists, exhibitions, artworks, festivals and collaboration inquiries.",
         permission: "content.manage",
       },

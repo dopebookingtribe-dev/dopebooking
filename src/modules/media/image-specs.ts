@@ -229,7 +229,7 @@ export const GROUPS = {
     body: "Release artwork in the music store. Uploaded by artists in their dashboard.",
   },
   art: {
-    title: "Art Gallery",
+    title: "Peppino Gallery",
     body: "Visual artists, exhibitions, artworks and partner logos on /art-gallery. Artworks are never cropped; photography around them is.",
   },
   news: {
@@ -1273,14 +1273,14 @@ const specs: Omit<ImageSpec, "id">[] = [
     ],
   },
 
-  // ----- Art Gallery ----------------------------------------------------------
+  // ----- Peppino Gallery ----------------------------------------------------------
   {
     group: "art",
-    title: "Art Gallery: artist portrait",
+    title: "Peppino Gallery: artist portrait",
     where:
       "The arch-shaped portrait on artist cards, in exhibition line-ups and in the profile header; a small round face in the collaboration map.",
     upload: {
-      label: "Admin → Art Gallery → Artists → artist → Images → Portrait",
+      label: "Admin → Peppino Gallery → Artists → artist → Images → Portrait",
       href: "/admin/art/artists",
     },
     size: [1200, 1600],
@@ -1346,11 +1346,11 @@ const specs: Omit<ImageSpec, "id">[] = [
   },
   {
     group: "art",
-    title: "Art Gallery: artist cover",
+    title: "Peppino Gallery: artist cover",
     where:
       "The wide band behind the name at the top of an artist's profile. Optional: without it the artist's first artwork is used.",
     upload: {
-      label: "Admin → Art Gallery → Artists → artist → Images → Cover",
+      label: "Admin → Peppino Gallery → Artists → artist → Images → Cover",
       href: "/admin/art/artists",
     },
     size: [2400, 1200],
@@ -1382,11 +1382,11 @@ const specs: Omit<ImageSpec, "id">[] = [
   },
   {
     group: "art",
-    title: "Art Gallery: exhibition cover",
+    title: "Peppino Gallery: exhibition cover",
     where:
-      "Full-screen header of an exhibition page, the large exhibition cards on the Art Gallery pages and the exhibition's share preview.",
+      "Full-screen header of an exhibition page, the large exhibition cards on the Peppino Gallery pages and the exhibition's share preview.",
     upload: {
-      label: "Admin → Art Gallery → Exhibitions → exhibition → Images → Cover",
+      label: "Admin → Peppino Gallery → Exhibitions → exhibition → Images → Cover",
       href: "/admin/art/exhibitions",
     },
     size: [2400, 1350],
@@ -1454,12 +1454,12 @@ const specs: Omit<ImageSpec, "id">[] = [
   },
   {
     group: "art",
-    title: "Art Gallery: exhibition cover for phones",
+    title: "Peppino Gallery: exhibition cover for phones",
     where:
       "Replaces the exhibition cover on screens narrower than 640 px: the page header and the cards. Optional: without it phones crop the main cover.",
     upload: {
       label:
-        "Admin → Art Gallery → Exhibitions → exhibition → Images → Phone cover",
+        "Admin → Peppino Gallery → Exhibitions → exhibition → Images → Phone cover",
       href: "/admin/art/exhibitions",
     },
     size: [1440, 1800],
@@ -1491,11 +1491,11 @@ const specs: Omit<ImageSpec, "id">[] = [
   },
   {
     group: "art",
-    title: "Art Gallery: exhibition photography",
+    title: "Peppino Gallery: exhibition photography",
     where:
       "Photos of an exhibition, sorted into curated sets (installations, close-ups, atmosphere, behind the scenes): the exhibition page, Gallery highlights and the full-screen viewer.",
     upload: {
-      label: "Admin → Art Gallery → Exhibitions → exhibition → Images",
+      label: "Admin → Peppino Gallery → Exhibitions → exhibition → Images",
       href: "/admin/art/exhibitions",
     },
     size: [2400, 1600],
@@ -1521,11 +1521,11 @@ const specs: Omit<ImageSpec, "id">[] = [
   },
   {
     group: "art",
-    title: "Art Gallery: artwork image",
+    title: "Peppino Gallery: artwork image",
     where:
       "An artwork in collections, the artist's portfolio, the hero wall, its own page and the full-screen viewer. Extra images show details and views.",
     upload: {
-      label: "Admin → Art Gallery → Artworks → artwork → Images",
+      label: "Admin → Peppino Gallery → Artworks → artwork → Images",
       href: "/admin/art/artworks",
     },
     size: [2400, 2400],
@@ -1573,11 +1573,11 @@ const specs: Omit<ImageSpec, "id">[] = [
   },
   {
     group: "art",
-    title: "Art Gallery: partner logo",
+    title: "Peppino Gallery: partner logo",
     where:
       "Partners, sponsors and supporters at the end of an exhibition page.",
     upload: {
-      label: "Admin → Art Gallery → Exhibitions → exhibition → Partners",
+      label: "Admin → Peppino Gallery → Exhibitions → exhibition → Partners",
       href: "/admin/art/exhibitions",
     },
     size: [800, 400],

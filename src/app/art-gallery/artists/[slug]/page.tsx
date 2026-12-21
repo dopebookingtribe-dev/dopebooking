@@ -50,13 +50,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     artist.seoDescription ??
     artist.tagline ??
     artist.bio?.slice(0, 155) ??
-    `${artist.name}: ${disciplineLabels(artist.disciplines).join(", ")}. DopeBooking Art Gallery.`;
+    `${artist.name}: ${disciplineLabels(artist.disciplines).join(", ")}. Peppino Gallery.`;
   return {
     title: artist.seoTitle ?? artist.name,
     description,
     alternates: { canonical: `/art-gallery/artists/${artist.slug}` },
     openGraph: {
-      title: `${artist.name} | DopeBooking Art Gallery`,
+      title: `${artist.name} | Peppino Gallery`,
       description,
       type: "profile",
       images: artist.portrait

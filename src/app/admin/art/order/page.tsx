@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Featured order" };
 export default function FeaturedOrderPage() {
   return (
     <Container className="py-12">
-      <AdminHeader title="Featured order" eyebrow="Art Gallery" />
+      <AdminHeader title="Featured order" eyebrow="Peppino Gallery" />
       <ArtAdminNav current="/admin/art/order" />
       <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
         <Lists />
@@ -35,7 +35,7 @@ async function Lists() {
   return (
     <div className="mt-12 flex flex-col gap-16">
       <p className="max-w-[70ch] text-muted">
-        Featured items come first on the Art Gallery pages, in this order. Mark
+        Featured items come first on the Peppino Gallery pages, in this order. Mark
         items as featured on their own pages; use the arrows here to arrange
         them.
       </p>
