@@ -546,8 +546,8 @@ async function Profile({ params }: { params: Props["params"] }) {
       ) : null}
 
       {artist.images.length ? (
-        <ArtShell id="studio" label="Studio and process" band>
-          <ArtHeader heading="Studio and process" />
+        <ArtShell id="studio" label="In the studio and on site" band>
+          <ArtHeader heading="In the studio and on site" />
           <PhotoGrid images={artist.images} layout="mosaic" />
         </ArtShell>
       ) : null}
