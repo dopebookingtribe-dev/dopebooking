@@ -97,7 +97,7 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
     ],
   },
   {
-    title: "Shop",
+    title: "Domino Market",
     links: [
       {
         href: "/admin/products",
@@ -108,13 +108,13 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
       {
         href: "/admin/categories",
         label: "Categories",
-        body: "Shop categories.",
+        body: "Domino Market categories.",
         permission: "content.manage",
       },
       {
         href: "/admin/sellers",
         label: "Sellers",
-        body: "Shop applications and moderation.",
+        body: "Seller applications and moderation.",
         permission: "content.manage",
       },
       {

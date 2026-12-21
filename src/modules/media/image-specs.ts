@@ -221,7 +221,7 @@ export const GROUPS = {
   },
   videos: { title: "Videos", body: "Aftermovies and sets on /videos." },
   shop: {
-    title: "Shop",
+    title: "Domino Market",
     body: "Products and seller storefronts. Uploaded by sellers in their dashboard.",
   },
   music: {
@@ -1112,7 +1112,7 @@ const specs: Omit<ImageSpec, "id">[] = [
     group: "shop",
     title: "Product photo",
     where:
-      "Product cards in the shop, the product page and the cart. The cover photo leads.",
+      "Product cards in Domino Market, the product page and the cart. The cover photo leads.",
     upload: { label: "Seller dashboard → Products → product → Photos" },
     size: [1200, 1500],
     min: [800, 1000],
@@ -1161,7 +1161,7 @@ const specs: Omit<ImageSpec, "id">[] = [
         shown: 358,
       },
     ],
-    crop: "Cropped to 4:5 in the shop and as the first photo on the product page. Further photos and the cart use a square crop, which trims the top and bottom.",
+    crop: "Cropped to 4:5 in Domino Market and as the first photo on the product page. Further photos and the cart use a square crop, which trims the top and bottom.",
     code: [
       "src/modules/marketplace/components/product-card.tsx",
       "src/app/shop/[slug]/page.tsx",

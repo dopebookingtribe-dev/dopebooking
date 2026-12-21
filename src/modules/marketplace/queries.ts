@@ -215,7 +215,7 @@ async function loadCards(
     supabase.from("product_categories").select("id, slug, name"),
   ]);
   if (variants.error || sellers.error)
-    throw new Error("Failed to load the shop.");
+    throw new Error("Failed to load Domino Market.");
   const categoryById = new Map(
     (categories.data ?? []).map((category) => [category.id, category]),
   );

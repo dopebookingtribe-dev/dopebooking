@@ -63,7 +63,7 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
       <div className="mt-10">
         <p className="text-muted">Your cart is empty.</p>
         <ButtonLink href="/shop" className="mt-6">
-          Browse the shop
+          Browse Domino Market
         </ButtonLink>
       </div>
     );

@@ -14,8 +14,8 @@ export default function TermsPage() {
       <LegalPage title="Terms of use" updated="20 October 2026">
         <p>
           These terms apply to using dopebooking.com (the &quot;platform&quot;),
-          operated by [COMPANY NAME] (&quot;we&quot;). Shop purchases also
-          follow the <Link href="/legal/shop-terms">shop terms</Link>; sellers
+          operated by [COMPANY NAME] (&quot;we&quot;). Domino Market purchases also
+          follow the <Link href="/legal/shop-terms">Domino Market terms</Link>; sellers
           also accept the <Link href="/legal/seller-terms">seller terms</Link>.
         </p>
         <h2>Accounts</h2>

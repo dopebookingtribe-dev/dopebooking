@@ -71,7 +71,7 @@ async function Editor({
             href={`/shop/${product.slug}`}
             className="text-sm underline underline-offset-4"
           >
-            View in shop
+            View in Domino Market
           </Link>
         ) : null}
       </AdminHeader>
@@ -102,7 +102,7 @@ async function Editor({
         </EditSection>
         <EditSection
           title="Photos"
-          description="The cover leads in the shop grid and on the product page. Portrait 4:5 photos fit best; extra photos are shown square."
+          description="The cover leads in the Domino Market grid and on the product page. Portrait 4:5 photos fit best; extra photos are shown square."
         >
           <div className="flex flex-col gap-8">
             <ImageGrid

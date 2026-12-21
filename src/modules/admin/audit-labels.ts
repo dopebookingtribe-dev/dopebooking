@@ -8,7 +8,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   videos: "Video",
   posts: "News post",
   products: "Product",
-  product_categories: "Shop category",
+  product_categories: "Domino Market category",
   sellers: "Shop",
   media_assets: "Media file",
   site_pages: "Page",

@@ -73,7 +73,7 @@ async function Editor({
             href={`/shop/${product.slug}`}
             className="text-sm underline underline-offset-4"
           >
-            View in shop
+            View in Domino Market
           </Link>
         ) : null}
       </AdminHeader>
@@ -83,7 +83,7 @@ async function Editor({
           className="mt-6 rounded-(--radius) border border-uv/50 p-4 text-sm"
         >
           The shop &ldquo;{seller.display_name}&rdquo; isn&apos;t approved, so
-          its products don&apos;t show in the shop.
+          its products don&apos;t show in Domino Market.
         </p>
       ) : null}
 
@@ -110,7 +110,7 @@ async function Editor({
 
         <EditSection
           title="Photos"
-          description="The cover leads in the shop grid and on the product page. Portrait 4:5, 1200 × 1500 px recommended, JPG/PNG/WebP/AVIF up to 8 MB."
+          description="The cover leads in the Domino Market grid and on the product page. Portrait 4:5, 1200 × 1500 px recommended, JPG/PNG/WebP/AVIF up to 8 MB."
         >
           <div className="flex flex-col gap-8">
             <ImageGrid
@@ -184,7 +184,7 @@ async function Editor({
         ) : null}
 
         <EditSection
-          title="Shop placement"
+          title="Domino Market placement"
           description="Category, featuring, order on the storefront and search text."
         >
           <CurationForm
@@ -198,7 +198,7 @@ async function Editor({
           title="Delete"
           description={
             orderCount
-              ? `This product was ordered ${orderCount} ${orderCount === 1 ? "time" : "times"}, so it can't be deleted: archive it to take it out of the shop.`
+              ? `This product was ordered ${orderCount} ${orderCount === 1 ? "time" : "times"}, so it can't be deleted: archive it to take it out of Domino Market.`
               : "Removes the product, its options, photos and files for good."
           }
         >

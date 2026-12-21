@@ -11,14 +11,14 @@ import {
   saveCategory,
 } from "@/modules/marketplace/curation-actions";
 
-export const metadata: Metadata = { title: "Shop categories" };
+export const metadata: Metadata = { title: "Domino Market categories" };
 
 export default function CategoriesPage() {
   return (
     <Container className="py-16">
-      <AdminHeader title="Shop categories" />
+      <AdminHeader title="Domino Market categories" />
       <p className="mt-4 max-w-2xl text-muted">
-        Categories group products in the shop and power the category filter and
+        Categories group products in Domino Market and power the category filter and
         the “one category” product section.
       </p>
       <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>

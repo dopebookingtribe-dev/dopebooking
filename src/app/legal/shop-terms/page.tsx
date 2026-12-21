@@ -3,16 +3,16 @@ import { LegalPage } from "@/components/legal/legal-page";
 import { CmsLegal } from "@/modules/legal/components/cms-legal";
 
 export const metadata: Metadata = {
-  title: "Shop terms",
+  title: "Domino Market terms",
   alternates: { canonical: "/legal/shop-terms" },
 };
 
 export default function ShopTermsPage() {
   return (
     <CmsLegal doc="shop-terms">
-      <LegalPage title="Shop terms" updated="20 October 2026">
+      <LegalPage title="Domino Market terms" updated="20 October 2026">
         <p>
-          The DopeBooking shop is a marketplace. Products are offered by
+          Domino Market is the DopeBooking marketplace. Products are offered by
           independent sellers shown on each product page. [LAWYER TO CONFIRM:
           who is the contracting party for each sale, given that DopeBooking
           collects payment.]

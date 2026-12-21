@@ -117,7 +117,7 @@ export const SECTION_INFO: Record<
   },
   products: {
     label: "Products",
-    description: "Featured, latest or one category from the shop.",
+    description: "Featured, latest or one category from Domino Market.",
     addable: true,
   },
   services: {

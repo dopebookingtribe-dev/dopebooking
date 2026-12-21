@@ -114,7 +114,7 @@ export function ProductDetailsForm({
         <SelectField
           name="status"
           label="Status"
-          hint="Published products appear in the shop."
+          hint="Published products appear in Domino Market."
           defaultValue={value("status")}
           error={error("status")}
         >

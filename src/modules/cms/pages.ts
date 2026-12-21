@@ -42,7 +42,7 @@ export const PAGES = {
     path: "/services/production",
     builtins: ["request-form"],
   },
-  shop: { title: "Shop", path: "/shop", builtins: ["shop-catalog"] },
+  shop: { title: "Domino Market", path: "/shop", builtins: ["shop-catalog"] },
   music: { title: "Music", path: "/music", builtins: ["music-store"] },
   sell: {
     title: "Sell with us",
@@ -156,9 +156,9 @@ export function emptySectionContent(type: SectionType): Section["content"] {
       };
     case "products":
       return {
-        heading: "From the shop",
+        heading: "From Domino Market",
         body: "",
-        link: link("Visit the shop", "/shop"),
+        link: link("Visit Domino Market", "/shop"),
         source: "featured",
         categorySlug: "",
         limit: 4,
@@ -345,9 +345,9 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
       layout: "feature",
     }),
     section("shop", "products", {
-      heading: "From the shop",
+      heading: "From Domino Market",
       body: "",
-      link: link("Visit the shop", "/shop"),
+      link: link("Visit Domino Market", "/shop"),
       source: "featured",
       categorySlug: "",
       limit: 4,
@@ -695,7 +695,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
     [
       section("hero", "hero", {
         layout: "compact",
-        heading: "Shop",
+        heading: "Domino Market",
         body: "Merch, art and music from DopeBooking artists, crews and partners.",
         primary: link(),
         secondary: link(),
@@ -704,7 +704,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
       }),
       builtin("catalog", "shop-catalog"),
     ],
-    "Shop",
+    "Domino Market",
     "Merch, art and music from the psytrance scene.",
   ),
 
@@ -730,7 +730,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
       section("hero", "hero", {
         layout: "compact",
         heading: "Sell with us",
-        body: "Artists, labels and makers from the scene can open a shop on DopeBooking.",
+        body: "Artists, labels and makers from the scene can open a shop on Domino Market.",
         primary: link(),
         secondary: link(),
         image: "",
@@ -756,7 +756,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
       builtin("apply", "sell-application"),
     ],
     "Sell with us",
-    "Open a shop on DopeBooking.",
+    "Open a shop on Domino Market.",
   ),
 
   "art-gallery": page(
@@ -1109,7 +1109,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
           { label: "Imprint", href: "/legal/imprint" },
           { label: "Privacy", href: "/legal/privacy" },
           { label: "Terms", href: "/legal/terms" },
-          { label: "Shop terms", href: "/legal/shop-terms" },
+          { label: "Domino Market terms", href: "/legal/shop-terms" },
           { label: "Seller terms", href: "/legal/seller-terms" },
           { label: "Music licence", href: "/legal/music-license" },
           { label: "Cookies", href: "/legal/cookies" },

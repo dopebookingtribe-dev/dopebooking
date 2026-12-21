@@ -27,7 +27,7 @@ async function List() {
       <div className="mt-10">
         <p className="text-muted">No orders yet.</p>
         <ButtonLink href="/shop" className="mt-6">
-          Browse the shop
+          Browse Domino Market
         </ButtonLink>
       </div>
     );

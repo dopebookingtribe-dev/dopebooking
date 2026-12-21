@@ -104,7 +104,7 @@ export async function countDemoContent() {
     ["galleries", "Galleries"],
     ["videos", "Videos"],
     ["products", "Products"],
-    ["product_categories", "Shop categories"],
+    ["product_categories", "Domino Market categories"],
     ["sellers", "Shops"],
     ["media_assets", "Photos"],
   ] as const;

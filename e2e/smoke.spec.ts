@@ -155,7 +155,7 @@ test("unknown service offer is not found", async ({ page }) => {
 test("shop, sell and empty cart render", async ({ page }) => {
   await page.goto("/shop");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Shop" }),
+    page.getByRole("heading", { level: 1, name: "Domino Market" }),
   ).toBeVisible();
   await page.goto("/sell");
   await expect(

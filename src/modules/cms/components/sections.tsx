@@ -625,12 +625,12 @@ export async function ProductsSection({
     return (
       <EmptyNote
         preview={preview}
-        text="Products section: hidden until a product is published in the shop."
+        text="Products section: hidden until a product is published in Domino Market."
       />
     );
   }
   return (
-    <Shell id={section.id} label={c.heading || "Shop"}>
+    <Shell id={section.id} label={c.heading || "Domino Market"}>
       <Header heading={c.heading} body={c.body} link={c.link} />
       <ul className="-mx-(--gutter) flex snap-x snap-mandatory gap-4 overflow-x-auto px-(--gutter) pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         {products.map((product) => (

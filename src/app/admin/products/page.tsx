@@ -23,7 +23,7 @@ export default function ProductsPage({
       <p className="mt-4 max-w-2xl text-muted">
         Create and edit any listing: details, options, prices, stock, photos and
         download files. Sellers keep managing their own listings too. Feature
-        products and set their order in the shop below.
+        products and set their order in Domino Market below.
       </p>
       <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
         <Products searchParams={searchParams} />

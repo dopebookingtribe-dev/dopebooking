@@ -15,7 +15,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   return (
     <PageSections
       content={content}
-      title="Shop"
+      title="Domino Market"
       builtins={{
         "shop-catalog": (
           <Suspense fallback={<GridSkeleton count={4} />}>

@@ -110,7 +110,7 @@ Sign in as your admin account, then:
 - [ ] **Media library**: click a photo to move its focus point and save; the crops update.
 - [ ] **Site settings**: add a menu item and a social link, publish, check the header and footer.
 - [ ] **Artists**: edit one, set a cover photo, change booking information; delete a test artist.
-- [ ] **Products** and **Categories**: feature a product, change its category; check the shop filters.
+- [ ] **Products** and **Categories**: feature a product, change its category; check the Domino Market filters.
 - [ ] **Users and roles**: give a test account the Staff role; signed in as that account, Pages works but **Publish** is missing and Users and Audit are not available.
 - [ ] **Audit log** lists your changes.
 - [ ] **Demo content**: when real content is ready, remove the demo content and check the site (or turn the Demo labels off in Site settings).

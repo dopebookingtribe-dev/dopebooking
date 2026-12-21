@@ -128,7 +128,7 @@ async function Detail({
                         action={archiveProductAsStaff.bind(null, product.id)}
                       >
                         <ConfirmSubmit
-                          message="Archive this product? It disappears from the shop."
+                          message="Archive this product? It disappears from Domino Market."
                           className={buttonClasses(
                             "ghost",
                             "min-h-9 px-3 text-xs",
