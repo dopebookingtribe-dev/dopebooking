@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Picture } from "@/components/ui/picture";
 import { PageSection } from "@/components/ui/section";
+import { photoCredit } from "@/lib/photo-credit";
 import { CONTAINERS } from "@/modules/media/image-specs";
 import { PAGES, type PageKey } from "../pages";
 import {
@@ -71,6 +72,11 @@ export async function CultureIndex() {
                       sizes="(min-width: 768px) 31vw, 92vw"
                       className="zoom-on-hover"
                     />
+                  ) : null}
+                  {image?.credit ? (
+                    <p className="absolute right-0 bottom-0 rounded-tl-badge bg-bg/80 px-2.5 py-1 font-label text-label">
+                      {photoCredit(image.credit)}
+                    </p>
                   ) : null}
                 </div>
                 <div className="mt-4 md:pr-8">

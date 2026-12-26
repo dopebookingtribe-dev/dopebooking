@@ -1,6 +1,6 @@
 # Phase 2: visual check
 
-26 December 2026, commit `e28103d`, production build, Google Chrome. Screenshots were taken after fonts and pictures had loaded, with reduced motion.
+26 December 2026, branch `phase-2-redesign`, production build, Google Chrome. Screenshots were taken after fonts and pictures had loaded, with reduced motion.
 
 ## Comparison sheets
 
@@ -48,7 +48,7 @@ On phones the title is 38 px on every page, at 89 px from the top. Openings of t
 
 1. **First full version.** All pages compared side by side. Fixed: the headline touching the mandala on Home, double gaps between sections, split sections that ended on different lines, single words left on a last line, Demo labels in three different corners.
 2. **Second pass.** Detail pages, empty pages and forms. Fixed: photo and video pages rebuilt on the shared opening, "More of this" rows on events and products, facts split into styles and place, photo mosaics that left holes, a header 13 px too wide at 320 px.
-3. **Tablet pass.** 768 and 1024 px. Fixed: Home's text ran over the mandala, portraits left half the row empty, the result count sat alone on a line. Profile covers, which the first version had dropped, are back.
+3. **Tablet pass.** 768 and 1024 px. Fixed: Home's text ran over the mandala, portraits left half the row empty, the result count sat alone on a line. Profile covers, which the first version had dropped, are back. The three pictures in the new Home block now carry their AI illustration label.
 
 ## Checks
 
