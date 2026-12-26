@@ -168,8 +168,8 @@ async function Overview() {
           Page content, hero visuals and SEO
         </h2>
         <p className="mt-2 max-w-[70ch] text-sm text-muted">
-          The Peppino Gallery pages are edited in the page builder: headings, texts,
-          photos, which sections show, their order, and search titles and
+          The Peppino Gallery pages are edited in the page builder: headings,
+          texts, photos, which sections show, their order, and search titles and
           descriptions.
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

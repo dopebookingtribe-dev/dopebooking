@@ -31,6 +31,9 @@ const PAGES = [
 
 for (const path of PAGES) {
   test(`no serious accessibility issues on ${path}`, async ({ page }) => {
+    // Check the settled page: entrance and scroll-in animations start nearly
+    // transparent, and text measured mid-fade fails contrast by accident.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const results = await new AxeBuilder({ page })

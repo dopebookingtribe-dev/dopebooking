@@ -18,8 +18,8 @@ export default function CategoriesPage() {
     <Container className="py-16">
       <AdminHeader title="Domino Market categories" />
       <p className="mt-4 max-w-2xl text-muted">
-        Categories group products in Domino Market and power the category filter and
-        the “one category” product section.
+        Categories group products in Domino Market and power the category filter
+        and the “one category” product section.
       </p>
       <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
         <Categories />
