@@ -50,9 +50,7 @@ export async function PostIndex({ category }: { category?: string }) {
         </nav>
       ) : null}
       {!posts.length ? (
-        <p className="text-lg text-muted">
-          News is on its way. Check back soon.
-        </p>
+        <p className="text-lg text-muted">There are no articles here yet.</p>
       ) : (
         <>
           {lead ? (

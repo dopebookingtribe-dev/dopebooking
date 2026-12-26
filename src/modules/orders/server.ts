@@ -100,7 +100,7 @@ export async function createCheckout(
     .in("id", variantIds);
   const { data: products } = await supabase
     .from("products")
-    .select("id, title, status, product_type, currency, seller_id")
+    .select("id, title, status, product_type, currency, seller_id, is_demo")
     .in("id", [
       ...new Set((variants ?? []).map((variant) => variant.product_id)),
     ]);
@@ -149,6 +149,7 @@ export async function createCheckout(
       !seller ||
       !variant.active ||
       product.status !== "published" ||
+      product.is_demo ||
       seller.status !== "approved"
     ) {
       problems.push("An item in your cart is no longer available.");

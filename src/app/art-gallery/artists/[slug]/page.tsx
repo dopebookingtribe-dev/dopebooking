@@ -37,6 +37,7 @@ import { getSiteSettings } from "@/modules/cms/queries";
 import { PhotoGrid } from "@/modules/galleries/components/photo-grid";
 import { VideoCard } from "@/modules/videos/components/video-card";
 import { getPublishedVideos } from "@/modules/videos/queries";
+import { photoCredit } from "@/lib/photo-credit";
 
 type Props = PageProps<"/art-gallery/artists/[slug]">;
 
@@ -215,7 +216,7 @@ async function Profile({ params }: { params: Props["params"] }) {
             />
             {artist.portrait?.credit ? (
               <p className="mt-3 font-label text-xs text-muted">
-                Photo: {artist.portrait.credit}
+                {photoCredit(artist.portrait.credit)}
               </p>
             ) : null}
           </div>

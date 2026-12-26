@@ -7,7 +7,7 @@ test("music store renders", async ({ page }) => {
   await expect(
     page
       .getByRole("search")
-      .or(page.getByRole("heading", { name: /first releases/i })),
+      .or(page.getByRole("heading", { name: /no releases on sale yet/i })),
   ).toBeVisible();
 });
 

@@ -121,7 +121,7 @@ export async function ShopCatalog({
         </ul>
       ) : (
         <p className="mt-10 text-muted">
-          Nothing here yet.{" "}
+          There are no products in this selection at the moment.{" "}
           <Link href="/shop" className="text-text underline underline-offset-4">
             Show all products
           </Link>

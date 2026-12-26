@@ -9,6 +9,7 @@ import {
   useState,
   type PointerEvent,
 } from "react";
+import { photoCredit } from "@/lib/photo-credit";
 
 export type ViewerItem = {
   id: string;
@@ -111,7 +112,7 @@ export function ArtViewer({
             <div className="flex items-center justify-between gap-4 px-(--gutter) py-3">
               <p className="font-label text-xs text-muted" aria-live="polite">
                 {(index ?? 0) + 1} / {items.length}
-                {current.credit ? ` · Photo: ${current.credit}` : ""}
+                {current.credit ? ` · ${photoCredit(current.credit)}` : ""}
               </p>
               <button
                 type="button"

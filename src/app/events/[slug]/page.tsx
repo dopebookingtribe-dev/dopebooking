@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: event.seoTitle ?? event.title,
     description,
     alternates: { canonical: `/events/${event.slug}` },
+    ...(event.isDemo ? { robots: { index: false } } : {}),
     openGraph: {
       title: `${event.title} | DopeBooking`,
       description,
@@ -109,12 +110,14 @@ async function EventDetail({ params }: { params: Props["params"] }) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      {event.isDemo ? null : (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <section className="relative isolate overflow-hidden border-b border-line">
         {event.cover ? (
           <>

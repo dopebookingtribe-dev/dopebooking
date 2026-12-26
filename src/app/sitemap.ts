@@ -5,6 +5,7 @@ import { getPublishedEvents } from "@/modules/events/queries";
 import { getPublishedGalleries } from "@/modules/galleries/queries";
 import { getShopProducts } from "@/modules/marketplace/queries";
 import { getPublishedReleases, releaseHref } from "@/modules/music/queries";
+import { getPublishedPosts } from "@/modules/posts/queries";
 import { getPublishedVideos } from "@/modules/videos/queries";
 
 const STATIC_PATHS = [
@@ -13,7 +14,12 @@ const STATIC_PATHS = [
   "/events",
   "/gallery",
   "/videos",
+  "/news",
+  "/about",
   "/services",
+  "/services/promotion",
+  "/services/catering",
+  "/services/production",
   "/shop",
   "/music",
   "/sell",
@@ -33,7 +39,7 @@ const STATIC_PATHS = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const [artists, events, galleries, videos, products, music, art] =
+  const [artists, events, galleries, videos, products, music, art, posts] =
     await Promise.all([
       getPublishedArtists(),
       getPublishedEvents(),
@@ -42,34 +48,44 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getShopProducts(),
       getPublishedReleases(),
       getArtCatalog(),
+      getPublishedPosts({ limit: 100 }),
     ]);
   const url = (path: string) => new URL(path, base).toString();
+  // Sample records show the layout; search engines must not list them.
+  const real = <T extends { isDemo: boolean }>(items: T[]) =>
+    items.filter((item) => !item.isDemo);
 
   return [
     ...STATIC_PATHS.map((path) => ({ url: new URL(path, base).toString() })),
-    ...artists.map((artist) => ({
+    ...real(artists).map((artist) => ({
       url: new URL(`/artists/${artist.slug}`, base).toString(),
       lastModified: artist.updatedAt,
     })),
-    ...[...events.upcoming, ...events.past].map((event) => ({
+    ...real([...events.upcoming, ...events.past]).map((event) => ({
       url: url(`/events/${event.slug}`),
       lastModified: event.updatedAt,
     })),
-    ...galleries.map((gallery) => ({ url: url(`/gallery/${gallery.slug}`) })),
-    ...videos.map((video) => ({ url: url(`/videos/${video.slug}`) })),
-    ...products.map((product) => ({ url: url(`/shop/${product.slug}`) })),
+    ...real(galleries).map((gallery) => ({
+      url: url(`/gallery/${gallery.slug}`),
+    })),
+    ...real(videos).map((video) => ({ url: url(`/videos/${video.slug}`) })),
+    ...real(products).map((product) => ({ url: url(`/shop/${product.slug}`) })),
     ...music.releases.map((release) => ({ url: url(releaseHref(release)) })),
-    ...art.exhibitions.map((e) => ({
+    ...real(art.exhibitions).map((e) => ({
       url: url(`/art-gallery/exhibitions/${e.slug}`),
       lastModified: e.updatedAt,
     })),
-    ...art.artists.map((a) => ({
+    ...real(art.artists).map((a) => ({
       url: url(`/art-gallery/artists/${a.slug}`),
       lastModified: a.updatedAt,
     })),
-    ...art.works.map((w) => ({
+    ...real(art.works).map((w) => ({
       url: url(`/art-gallery/works/${w.slug}`),
       lastModified: w.updatedAt,
+    })),
+    ...real(posts).map((post) => ({
+      url: url(`/news/${post.slug}`),
+      lastModified: post.publishedAt,
     })),
   ];
 }

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
+import { DemoBadge } from "@/components/ui/demo-badge";
 import { Meta } from "@/components/ui/meta";
+import { getSiteSettings } from "@/modules/cms/queries";
 import { PhotoGrid } from "@/modules/galleries/components/photo-grid";
 import { getPublishedGallery } from "@/modules/galleries/queries";
 
@@ -20,6 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       gallery.description?.slice(0, 155) ??
       `Photos: ${gallery.title}`,
     alternates: { canonical: `/gallery/${gallery.slug}` },
+    // Sample galleries show the layout; keep them out of search results.
+    ...(gallery.isDemo ? { robots: { index: false } } : {}),
     openGraph: {
       title: `${gallery.title} | DopeBooking`,
       images: gallery.cover
@@ -47,15 +51,21 @@ export default function GalleryPage({ params }: Props) {
 
 async function Gallery({ params }: { params: Props["params"] }) {
   const { slug } = await params;
-  const gallery = await getPublishedGallery(slug);
+  const [gallery, settings] = await Promise.all([
+    getPublishedGallery(slug),
+    getSiteSettings(),
+  ]);
   if (!gallery) notFound();
 
   return (
     <>
-      <Meta className="mt-8">
-        {gallery.images.length} photos
-        {gallery.photographer ? `. Photography: ${gallery.photographer}` : ""}
-      </Meta>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <Meta>
+          {gallery.images.length} photos
+          {gallery.photographer ? `. Photography: ${gallery.photographer}` : ""}
+        </Meta>
+        {gallery.isDemo && settings.showDemoLabels ? <DemoBadge /> : null}
+      </div>
       <h1 className="mt-4 font-display text-display">{gallery.title}</h1>
       {gallery.event ? (
         <p className="mt-4 text-muted">
@@ -77,7 +87,7 @@ async function Gallery({ params }: { params: Props["params"] }) {
         {gallery.images.length ? (
           <PhotoGrid images={gallery.images} />
         ) : (
-          <p className="text-muted">Photos coming soon.</p>
+          <p className="text-muted">No photos in this gallery yet.</p>
         )}
       </div>
     </>

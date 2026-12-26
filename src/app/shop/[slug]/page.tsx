@@ -10,6 +10,7 @@ import { getSiteSettings } from "@/modules/cms/queries";
 import { Meta } from "@/components/ui/meta";
 import { AddToCart } from "@/modules/marketplace/components/add-to-cart";
 import { getShopProduct } from "@/modules/marketplace/queries";
+import { formatCents } from "@/modules/marketplace/schemas";
 
 type Props = PageProps<"/shop/[slug]">;
 
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       product.description?.slice(0, 155) ??
       `${product.title} by ${product.seller.name}`,
     alternates: { canonical: `/shop/${product.slug}` },
+    ...(product.isDemo ? { robots: { index: false } } : {}),
     openGraph: {
       images: product.cover
         ? [{ url: product.cover.url, alt: product.cover.alt }]
@@ -36,7 +38,7 @@ export default function ProductPage({ params }: Props) {
   return (
     <Container className="py-12 sm:py-16">
       <Link href="/shop" className="text-sm text-muted hover:text-text">
-        ← Shop
+        ← Domino Market
       </Link>
       <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
         <Product params={params} />
@@ -78,12 +80,14 @@ async function Product({ params }: { params: Props["params"] }) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      {product.isDemo ? null : (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
         <div className="grid gap-3 sm:grid-cols-2">
           {product.images.length ? (
@@ -138,10 +142,25 @@ async function Product({ params }: { params: Props["params"] }) {
             <p className="mt-4 font-label text-muted">Sold out</p>
           ) : null}
           <div className="mt-8">
-            <AddToCart
-              variants={product.variants}
-              currency={product.currency}
-            />
+            {product.isDemo ? (
+              <>
+                <p className="font-display text-5xl">
+                  {formatCents(
+                    Math.min(...product.variants.map((v) => v.price)),
+                    product.currency,
+                  )}
+                </p>
+                <p className="mt-6 max-w-[40ch] rounded-(--radius) border border-line-strong p-4 text-sm text-muted">
+                  This is a sample listing that shows how products appear in
+                  Domino Market. It isn&apos;t for sale.
+                </p>
+              </>
+            ) : (
+              <AddToCart
+                variants={product.variants}
+                currency={product.currency}
+              />
+            )}
           </div>
           {paragraphs.length ? (
             <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 leading-relaxed text-muted">

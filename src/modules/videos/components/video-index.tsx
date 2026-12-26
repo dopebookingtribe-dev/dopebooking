@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MediaTabs } from "@/components/site/media-tabs";
 import { Container } from "@/components/ui/container";
 import { getPublishedVideos } from "../queries";
@@ -17,7 +18,17 @@ export async function VideoIndex() {
           ))}
         </ul>
       ) : (
-        <p className="mt-10 text-lg text-muted">Aftermovies are in the edit.</p>
+        <p className="mt-10 max-w-prose text-lg text-muted">
+          Aftermovies, live sets and short films appear here once they&apos;re
+          published. Until then, have a look at the{" "}
+          <Link
+            href="/gallery"
+            className="text-text underline underline-offset-4"
+          >
+            photo galleries
+          </Link>
+          .
+        </p>
       )}
     </Container>
   );

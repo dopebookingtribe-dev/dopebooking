@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { VideoPlayer } from "@/modules/videos/components/video-player";
+import { photoCredit } from "@/lib/photo-credit";
 import type { Block, Inline } from "../body";
 import type { EmbedFile } from "../queries";
 
@@ -64,7 +65,7 @@ function Embed({ file, kind }: { file: EmbedFile | undefined; kind: string }) {
         />
         {file.credit ? (
           <figcaption className="mt-2 font-label text-xs text-muted">
-            Photo: {file.credit}
+            {photoCredit(file.credit)}
           </figcaption>
         ) : null}
       </figure>

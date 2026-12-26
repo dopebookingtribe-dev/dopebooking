@@ -22,6 +22,7 @@ import { PostCard } from "@/modules/posts/components/post-card";
 import { getPublishedPosts } from "@/modules/posts/queries";
 import { VideoCard } from "@/modules/videos/components/video-card";
 import { getPublishedVideos } from "@/modules/videos/queries";
+import { photoCredit } from "@/lib/photo-credit";
 import type { CmsImage } from "../queries";
 import type { CmsLink, SectionOf, SectionType } from "../schema";
 
@@ -201,7 +202,7 @@ function Lens({
       </div>
       {image.credit ? (
         <figcaption className="mt-8 text-center font-label text-sm text-muted">
-          Photo: {image.credit}
+          {photoCredit(image.credit)}
         </figcaption>
       ) : null}
     </figure>
@@ -350,7 +351,7 @@ export function HeroSection({
           <Ctas primary={c.primary} secondary={c.secondary} />
           {image.credit ? (
             <p className="mt-12 font-label text-sm text-muted">
-              Photo: {image.credit}
+              {photoCredit(image.credit)}
             </p>
           ) : null}
         </Container>
@@ -511,7 +512,7 @@ export async function EventsSection({
         <ul className="border-t border-line">
           {events.map((event) => (
             <li key={event.id}>
-              <EventRow event={event} />
+              <EventRow event={event} showDemo={showDemo} />
             </li>
           ))}
         </ul>

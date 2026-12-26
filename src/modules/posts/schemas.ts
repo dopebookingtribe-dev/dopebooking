@@ -20,6 +20,8 @@ export const POST_CATEGORIES = [
   "Festival reports",
   "Releases",
   "Behind the scenes",
+  "Guides",
+  "Culture",
 ] as const;
 
 const title = requiredText("post title", 160);

@@ -28,7 +28,7 @@ export default function StorefrontPage({ params }: Props) {
   return (
     <Container className="py-12 sm:py-16">
       <Link href="/shop" className="text-sm text-muted hover:text-text">
-        ← Shop
+        ← Domino Market
       </Link>
       <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
         <Store params={params} />
@@ -94,7 +94,9 @@ async function Store({ params }: { params: Props["params"] }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-12 text-muted">No products yet.</p>
+        <p className="mt-12 text-muted">
+          This shop has no products on sale at the moment.
+        </p>
       )}
     </>
   );

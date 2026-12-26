@@ -33,6 +33,7 @@ import {
 import { LINK_PLATFORMS } from "@/modules/artists/schemas";
 import { ReleaseCard } from "@/modules/music/components/release-card";
 import { getPublishedReleases } from "@/modules/music/queries";
+import { photoCredit } from "@/lib/photo-credit";
 
 type Props = PageProps<"/artists/[slug]">;
 
@@ -200,7 +201,7 @@ async function Profile({ params }: { params: Props["params"] }) {
             </div>
             {artist.portrait?.credit ? (
               <figcaption className="mt-10 text-center font-label text-sm text-muted">
-                Photo: {artist.portrait.credit}
+                {photoCredit(artist.portrait.credit)}
               </figcaption>
             ) : null}
           </figure>

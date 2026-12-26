@@ -33,6 +33,7 @@ import { getSiteSettings } from "@/modules/cms/queries";
 import { mobileSource } from "@/modules/media/image-specs";
 import { VideoCard } from "@/modules/videos/components/video-card";
 import { getPublishedVideos } from "@/modules/videos/queries";
+import { photoCredit } from "@/lib/photo-credit";
 
 type Props = PageProps<"/art-gallery/exhibitions/[slug]">;
 
@@ -271,7 +272,7 @@ async function Exhibition({ params }: { params: Props["params"] }) {
           </div>
           {exhibition.cover?.credit ? (
             <p className="mt-10 text-right font-label text-xs text-text/60">
-              Photo: {exhibition.cover.credit}
+              {photoCredit(exhibition.cover.credit)}
             </p>
           ) : null}
         </Container>

@@ -1123,7 +1123,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
         ],
       },
     ],
-    note: "",
+    note: "Some pictures on this site are AI illustrations, not photos of real events.",
   },
   socials: [],
   contact: { email: "", phone: "", address: "" },

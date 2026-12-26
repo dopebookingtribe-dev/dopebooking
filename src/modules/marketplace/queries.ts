@@ -418,6 +418,7 @@ export async function priceCartLines(
   const { data: products } = await supabase
     .from("products")
     .select("id, slug, title, currency, cover_asset_id")
+    .eq("is_demo", false) // sample products can't be bought
     .in("id", [...new Set(variants.map((variant) => variant.product_id))]);
   const images = await fetchImagesById(
     supabase,

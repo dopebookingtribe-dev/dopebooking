@@ -3,12 +3,18 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Image as ImageData } from "@/lib/media";
+import { photoCredit } from "@/lib/photo-credit";
 
 type Layout = "masonry" | "mosaic" | "filmstrip";
 
-// Mosaic rhythm: every seventh photo takes a 2x2 tile.
-const mosaicSpan = (i: number) =>
-  i % 7 === 0 ? "col-span-2 row-span-2" : i % 7 === 4 ? "col-span-2" : "";
+// Mosaic rhythm: every seventh photo takes a 2x2 tile. A last photo that ends
+// a full set of seven goes wide, so the grid closes without a hole.
+const mosaicSpan = (i: number, count: number) =>
+  i % 7 === 0
+    ? "col-span-2 row-span-2"
+    : i % 7 === 4 || (count === 7 && i === 6)
+      ? "col-span-2"
+      : "";
 
 /** Photos in a masonry, mosaic or filmstrip layout; each opens full screen. */
 export function PhotoGrid({
@@ -82,7 +88,7 @@ export function PhotoGrid({
       {layout === "mosaic" ? (
         <ul className="grid grid-flow-row-dense auto-rows-[38vw] grid-cols-2 gap-2 sm:auto-rows-[22vw] sm:grid-cols-4 sm:gap-3 xl:auto-rows-[17rem]">
           {images.map((image, i) => (
-            <li key={image.id} className={mosaicSpan(i)}>
+            <li key={image.id} className={mosaicSpan(i, images.length)}>
               {trigger(image, i, "size-full")}
             </li>
           ))}
@@ -126,7 +132,7 @@ export function PhotoGrid({
             <div className="flex items-center justify-between px-(--gutter) py-3">
               <p className="font-label text-xs text-muted">
                 {(index ?? 0) + 1} / {images.length}
-                {current.credit ? `. Photo: ${current.credit}` : ""}
+                {current.credit ? `. ${photoCredit(current.credit)}` : ""}
               </p>
               <button
                 type="button"

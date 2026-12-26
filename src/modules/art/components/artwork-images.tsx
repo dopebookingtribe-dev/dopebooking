@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Image as ImageData } from "@/lib/media";
+import { photoCredit } from "@/lib/photo-credit";
 import { ArtViewer, type ViewerItem } from "./art-viewer";
 
 /** An artwork's main image with detail views; any of them opens the viewer. */
@@ -50,7 +51,7 @@ export function ArtworkImages({
       </button>
       {main.credit ? (
         <p className="mt-3 font-label text-xs text-muted">
-          Photo: {main.credit}
+          {photoCredit(main.credit)}
         </p>
       ) : null}
       {images.length > 1 ? (

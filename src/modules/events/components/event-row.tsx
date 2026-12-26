@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DemoBadge } from "@/components/ui/demo-badge";
 import { countryName } from "@/lib/countries";
 import { formatEventRange } from "@/lib/datetime";
 import { CONTAINERS } from "@/modules/media/image-specs";
@@ -14,16 +15,25 @@ export function eventPlace(
 }
 
 /** Editorial list row: date, title, place, with a cover thumbnail. */
-export function EventRow({ event }: { event: EventCard }) {
+export function EventRow({
+  event,
+  showDemo = true,
+}: {
+  event: EventCard;
+  showDemo?: boolean;
+}) {
   const place = eventPlace(event);
   return (
     <Link
       href={`/events/${event.slug}`}
       className="group grid items-center gap-4 border-b border-line py-6 sm:grid-cols-[11rem_1fr_9rem] sm:gap-8"
     >
-      <p className="font-label text-xs text-muted">
-        {formatEventRange(event.startsAt, event.endsAt, event.timezone)}
-      </p>
+      <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+        <p className="font-label text-xs text-muted">
+          {formatEventRange(event.startsAt, event.endsAt, event.timezone)}
+        </p>
+        {event.isDemo && showDemo ? <DemoBadge /> : null}
+      </div>
       <div>
         <h3 className="font-display text-3xl transition-colors group-hover:text-accent sm:text-4xl">
           {event.title}

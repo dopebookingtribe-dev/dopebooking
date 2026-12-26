@@ -145,12 +145,11 @@ export async function MusicStore({
     return (
       <Container className="py-16">
         <div className="rounded-(--radius) border border-line p-8 sm:p-12">
-          <h2 className="font-display text-4xl">
-            The first releases are on their way
-          </h2>
+          <h2 className="font-display text-4xl">No releases on sale yet</h2>
           <p className="mt-4 max-w-xl text-muted">
-            DopeBooking artists are uploading their music. Check back soon, or
-            if you&apos;re one of our artists, put your tracks on sale.
+            Tracks, EPs and albums appear here as soon as DopeBooking artists
+            publish them. If you&apos;re one of our artists, you can put your
+            music on sale from your dashboard.
           </p>
           <ButtonLink
             href="/dashboard/music"

@@ -56,7 +56,7 @@ export async function EventList() {
           <ul className="mt-8 border-t border-line">
             {past.map((event) => (
               <li key={event.id}>
-                <EventRow event={event} />
+                <EventRow event={event} showDemo={settings.showDemoLabels} />
               </li>
             ))}
           </ul>
