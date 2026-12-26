@@ -9,5 +9,7 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function ServicesPage() {
   const content = await getPublishedPage("services");
-  return <PageSections content={content} title="Festival services" />;
+  return (
+    <PageSections page="services" content={content} title="Festival services" />
+  );
 }

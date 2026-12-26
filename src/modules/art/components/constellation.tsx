@@ -221,7 +221,7 @@ export function Constellation({
       </svg>
 
       <div
-        className="mt-6 min-h-16 border-t border-line pt-4 text-sm"
+        className="mt-6 min-h-16 border-t border-line pt-4 text-meta"
         aria-live="polite"
       >
         {activeNode ? (
@@ -263,7 +263,7 @@ export function Constellation({
         )}
       </div>
 
-      <details className="mt-4 text-sm">
+      <details className="mt-4 text-meta">
         <summary className="inline-flex min-h-11 cursor-pointer items-center text-muted hover:text-text">
           Show as a list
         </summary>

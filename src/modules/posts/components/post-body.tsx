@@ -60,11 +60,11 @@ function Embed({ file, kind }: { file: EmbedFile | undefined; kind: string }) {
           width={file.width ?? 1600}
           height={file.height ?? 1000}
           sizes="(min-width: 768px) 46rem, 92vw"
-          className="w-full rounded-(--radius) bg-surface-2"
+          className="w-full rounded-media bg-surface-2"
           style={{ objectPosition: file.position }}
         />
         {file.credit ? (
-          <figcaption className="mt-2 font-label text-xs text-muted">
+          <figcaption className="mt-2 text-label text-muted">
             {photoCredit(file.credit)}
           </figcaption>
         ) : null}
@@ -78,12 +78,12 @@ function Embed({ file, kind }: { file: EmbedFile | undefined; kind: string }) {
           controls
           preload="metadata"
           playsInline
-          className="w-full rounded-(--radius) bg-black"
+          className="w-full rounded-media bg-black"
           aria-label={file.title}
         >
           <source src={file.url} type={file.mimeType ?? undefined} />
         </video>
-        <figcaption className="mt-2 text-sm text-muted">
+        <figcaption className="mt-2 text-label text-muted">
           {file.title}
         </figcaption>
       </figure>
@@ -91,8 +91,8 @@ function Embed({ file, kind }: { file: EmbedFile | undefined; kind: string }) {
   }
   if (kind === "audio" && file.kind === "audio") {
     return (
-      <figure className="my-4 rounded-(--radius) border border-line bg-surface-1 p-4">
-        <figcaption className="mb-3 font-medium text-text">
+      <figure className="my-4 rounded-media border border-line bg-surface-1 p-4">
+        <figcaption className="mb-3 font-semibold text-text">
           {file.title}
         </figcaption>
         <audio controls preload="none" src={file.url} className="w-full" />
@@ -106,7 +106,7 @@ function Embed({ file, kind }: { file: EmbedFile | undefined; kind: string }) {
           href={file.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-3 rounded-(--radius) border border-line-strong px-4 py-3 no-underline! transition-colors hover:border-accent"
+          className="inline-flex items-center gap-3 rounded-media border border-line-strong px-4 py-3 no-underline! transition-colors hover:border-accent"
         >
           <span aria-hidden className="font-display text-accent">
             PDF
@@ -132,7 +132,7 @@ export function PostBody({
 }) {
   return (
     <div
-      className={`flex max-w-prose flex-col gap-5 leading-relaxed text-muted [&_a]:text-text [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-accent ${size === "lg" ? "text-lg" : ""}`}
+      className={`flex max-w-[68ch] flex-col gap-5 text-text/90 [&_a]:text-text [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-accent ${size === "lg" ? "text-lead leading-[1.65]!" : ""}`}
     >
       {blocks.map((block, index) => {
         const key = `b-${index}`;
@@ -145,11 +145,14 @@ export function PostBody({
             );
           case "heading":
             return block.level === 2 ? (
-              <h2 key={key} className="mt-6 font-display text-3xl text-text">
+              <h2
+                key={key}
+                className="mt-5 font-display text-section text-text"
+              >
                 {renderInline(block.content, key)}
               </h2>
             ) : (
-              <h3 key={key} className="mt-4 text-xl font-semibold text-text">
+              <h3 key={key} className="mt-3 text-sub font-semibold text-text">
                 {renderInline(block.content, key)}
               </h3>
             );
@@ -170,7 +173,7 @@ export function PostBody({
             return (
               <blockquote
                 key={key}
-                className="border-l-2 border-accent pl-5 font-display text-2xl text-text"
+                className="border-l-2 border-accent pl-5 font-display text-sub text-text"
               >
                 {renderInline(block.content, key)}
               </blockquote>

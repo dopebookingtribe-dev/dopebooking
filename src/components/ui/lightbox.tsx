@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from "react";
 import { photoCredit } from "@/lib/photo-credit";
+import { Icon } from "./icons";
 
 export type ViewerItem = {
   id: string;
@@ -28,17 +29,21 @@ export type ViewerItem = {
   credit?: string | null;
 };
 
+const control =
+  "inline-flex size-control items-center justify-center rounded-full bg-bg/80 text-text transition-colors duration-(--duration-micro) hover:bg-text hover:text-bg disabled:opacity-35";
+
 /**
- * Full-screen viewer for artworks and exhibition photos. Arrow keys, swipe
- * and buttons step through; a click zooms in where you point (and a second
- * click zooms out); Escape closes. The wall label stays beside the work on
+ * The one full-screen viewer, for photos and artworks. Pictures are always
+ * shown whole. Arrow keys, swipe and buttons step through; a click zooms in
+ * where you point and a second click zooms out; Escape closes and returns
+ * to the picture that opened it. An artwork's wall label stays beside it on
  * large screens and folds under it on phones.
  */
-export function ArtViewer({
+export function Lightbox({
   items,
   index,
   onIndex,
-  label = "Artwork viewer",
+  label = "Picture viewer",
 }: {
   items: ViewerItem[];
   index: number | null;
@@ -100,30 +105,37 @@ export function ArtViewer({
     current?.credits?.length
   );
 
+  const many = items.length > 1;
+
   return (
     <dialog
       ref={dialogRef}
       aria-label={label}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-bg/[0.97] p-0 text-text backdrop:bg-bg/80"
+      className="m-0 h-dvh max-h-none w-screen max-w-none overscroll-contain bg-bg p-0 text-text open:flex"
     >
       {current ? (
-        <div className="flex h-full flex-col lg:flex-row">
-          <div className="relative flex min-h-0 flex-1 flex-col">
-            <div className="flex items-center justify-between gap-4 px-(--gutter) py-3">
-              <p className="font-label text-xs text-muted" aria-live="polite">
-                {(index ?? 0) + 1} / {items.length}
-                {current.credit ? ` · ${photoCredit(current.credit)}` : ""}
+        <div className="fade-in flex size-full flex-col lg:flex-row">
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className="flex items-center justify-between gap-4 px-gutter py-2">
+              <p className="text-meta text-muted" aria-live="polite">
+                {many ? `${(index ?? 0) + 1} of ${items.length}` : null}
+                {current.credit ? (
+                  <span className={many ? "ml-4" : ""}>
+                    {photoCredit(current.credit)}
+                  </span>
+                ) : null}
               </p>
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full font-label text-sm hover:text-accent"
+                className="-mr-3 inline-flex min-h-control items-center gap-2 rounded-control px-3 text-meta font-semibold hover:bg-text/10"
               >
                 Close
+                <Icon name="close" />
               </button>
             </div>
             <div
-              className={`relative min-h-0 flex-1 overflow-hidden ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+              className={`relative min-h-0 flex-1 touch-pan-y overflow-hidden ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
               onPointerDown={(event) => {
                 swipe.current = { x: event.clientX, y: event.clientY };
               }}
@@ -161,55 +173,62 @@ export function ArtViewer({
                       }
                     : undefined
                 }
-                className="art-fade object-contain transition-transform duration-500 ease-(--ease-out) select-none"
+                className="art-fade object-contain transition-transform duration-(--duration-image) ease-out select-none"
               />
             </div>
-            <div className="flex items-center justify-between px-(--gutter) py-2">
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                disabled={items.length < 2}
-                className="inline-flex min-h-11 items-center gap-2 px-2 text-sm hover:text-accent disabled:opacity-30"
-                aria-label="Previous"
-              >
-                <span aria-hidden>←</span> Prev
-              </button>
-              <p className="hidden font-label text-xs text-muted sm:block">
-                Click to zoom · arrow keys to browse
+            <div className="flex items-center justify-between gap-4 px-gutter py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+              <p className="hidden text-label text-muted sm:block">
+                Click the picture to zoom.
+                {many ? " Arrow keys or swipe to browse." : ""}
               </p>
               {hasLabel ? (
                 <button
                   type="button"
                   onClick={() => setInfoOpen((open) => !open)}
                   aria-expanded={infoOpen}
-                  className="inline-flex min-h-11 items-center px-2 text-sm hover:text-accent lg:hidden"
+                  className="inline-flex min-h-control items-center gap-1.5 text-meta font-semibold lg:hidden"
                 >
-                  {infoOpen ? "Hide label" : "Label"}
+                  About this work
+                  <Icon
+                    name="chevron-down"
+                    className={`size-(--icon-sm) transition-transform duration-(--duration-ui) ${infoOpen ? "" : "rotate-180"}`}
+                  />
                 </button>
               ) : null}
-              <button
-                type="button"
-                onClick={() => step(1)}
-                disabled={items.length < 2}
-                className="inline-flex min-h-11 items-center gap-2 px-2 text-sm hover:text-accent disabled:opacity-30"
-                aria-label="Next"
-              >
-                Next <span aria-hidden>→</span>
-              </button>
+              {many ? (
+                <div className="ml-auto flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    className={control}
+                    aria-label="Previous picture"
+                  >
+                    <Icon name="arrow-left" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step(1)}
+                    className={control}
+                    aria-label="Next picture"
+                  >
+                    <Icon name="arrow-right" />
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
 
           {hasLabel ? (
             <aside
-              className={`${infoOpen ? "block" : "hidden"} max-h-[40dvh] overflow-y-auto border-t border-line bg-surface-1 px-(--gutter) py-6 lg:block lg:max-h-none lg:w-[22rem] lg:border-t-0 lg:border-l lg:px-8 lg:py-16`}
+              className={`${infoOpen ? "block" : "hidden"} max-h-[40dvh] overflow-y-auto border-t border-line bg-surface-1 px-gutter py-6 lg:block lg:max-h-none lg:w-[22rem] lg:border-t-0 lg:border-l lg:px-8 lg:py-16`}
             >
               {current.title ? (
-                <h2 className="font-serif-art text-3xl leading-tight italic">
+                <h2 className="font-serif-art text-[2rem] leading-tight italic">
                   {current.title}
                 </h2>
               ) : null}
               {current.credits?.length ? (
-                <p className="mt-3 text-lg">
+                <p className="mt-3 text-lead">
                   {current.credits.map((person, i) => (
                     <span key={person.href}>
                       {i
@@ -228,21 +247,21 @@ export function ArtViewer({
                 </p>
               ) : null}
               {current.lines?.length ? (
-                <ul className="mt-4 flex flex-col gap-1 font-label text-sm text-muted">
+                <ul className="mt-4 flex flex-col gap-1 text-meta text-muted">
                   {current.lines.map((line) => (
                     <li key={line}>{line}</li>
                   ))}
                 </ul>
               ) : null}
               {current.description ? (
-                <p className="mt-6 line-clamp-[10] text-sm leading-relaxed text-text/85">
+                <p className="mt-6 line-clamp-[10] text-meta text-text/85">
                   {current.description}
                 </p>
               ) : null}
               {current.href ? (
                 <Link
                   href={current.href}
-                  className="mt-8 inline-flex min-h-11 items-center text-sm underline decoration-line-strong underline-offset-[6px] hover:text-uv"
+                  className="mt-6 inline-flex min-h-control items-center text-meta font-semibold underline decoration-line-strong underline-offset-[6px] hover:text-accent"
                 >
                   Open the artwork page
                 </Link>

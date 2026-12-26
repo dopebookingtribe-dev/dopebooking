@@ -30,7 +30,7 @@ export function VideoPlayer({
 
   return (
     <div
-      className={`relative ${CONTAINERS.video} overflow-hidden rounded-(--radius) bg-surface-2`}
+      className={`relative ${CONTAINERS.video} overflow-hidden rounded-media bg-surface-2`}
     >
       {playing && source.provider === "file" ? (
         // Uploaded file: the browser's own player, no third party involved.
@@ -66,10 +66,10 @@ export function VideoPlayer({
               fill
               priority={priority}
               sizes="(min-width: 1024px) 70vw, 100vw"
-              className="object-cover opacity-80 transition-opacity group-hover:opacity-100"
+              className="object-cover"
             />
           ) : null}
-          <span className="relative flex size-20 items-center justify-center rounded-full bg-accent text-accent-ink transition-transform duration-300 group-hover:scale-110">
+          <span className="relative flex size-16 items-center justify-center rounded-full bg-accent text-accent-ink transition-colors duration-(--duration-micro) group-hover:bg-accent-hover sm:size-20">
             <svg
               viewBox="0 0 24 24"
               aria-hidden

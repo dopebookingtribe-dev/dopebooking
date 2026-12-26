@@ -210,14 +210,14 @@ export function PlayButton({
   const { current, playing, play, toggle } = usePlayer();
   const isCurrent = current?.id === track.id;
   const active = isCurrent && playing;
-  const sizes = { sm: "size-9", md: "size-11", lg: "size-16" };
+  const sizes = { sm: "size-10", md: "size-11", lg: "size-14" };
   return (
     <button
       type="button"
       aria-label={`${active ? "Pause" : "Play"} preview of ${label}`}
       aria-pressed={active}
       onClick={() => (isCurrent ? toggle() : play(track, queue))}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lg shadow-black/30 transition-transform duration-200 ease-(--ease-spring) hover:scale-110 focus-visible:scale-110 ${sizes[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-colors duration-(--duration-micro) hover:bg-accent-hover ${sizes[size]} ${className}`}
     >
       <PlayIcon playing={active} />
     </button>
@@ -256,12 +256,12 @@ export function PlayerBar() {
       <div aria-hidden className="h-24" />
       <section
         aria-label="Music player"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-line-strong/60 bg-bg/90 backdrop-blur-xl"
+        className="fixed inset-x-0 bottom-0 z-(--z-player) border-t border-line-strong bg-surface-1 pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
+        <div className="mx-auto flex max-w-(--container) items-center gap-3 px-gutter py-2.5 sm:gap-5">
           <Link
             href={current.releaseHref}
-            className="relative size-12 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-2 ring-accent/50 sm:size-14"
+            className="relative size-12 shrink-0 overflow-hidden rounded-full bg-surface-2 sm:size-14"
           >
             {current.cover ? (
               <Image
@@ -277,12 +277,14 @@ export function PlayerBar() {
           </Link>
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="truncate text-sm font-medium">
+              <p className="truncate text-meta font-semibold">
                 {current.title}
-                <span className="text-muted"> · {current.artistName}</span>
+                <span className="ml-2 font-normal text-muted">
+                  {current.artistName}
+                </span>
               </p>
-              <p className="hidden font-label text-xs text-muted tabular-nums sm:block">
-                Preview · {elapsed}
+              <p className="hidden text-label text-muted tabular-nums sm:block">
+                Preview {elapsed}
                 {total}
               </p>
             </div>
@@ -326,7 +328,7 @@ export function PlayerBar() {
               type="button"
               onClick={toggle}
               aria-label={playing ? "Pause" : "Play"}
-              className="inline-flex size-12 items-center justify-center rounded-full bg-accent text-accent-ink transition-transform hover:scale-105"
+              className="inline-flex size-12 items-center justify-center rounded-full bg-accent text-accent-ink transition-colors duration-(--duration-micro) hover:bg-accent-hover"
             >
               <PlayIcon playing={playing} />
             </button>

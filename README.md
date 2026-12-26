@@ -91,7 +91,7 @@ src/app/          routes (thin)
 src/modules/      domain logic per feature (actions, schemas, components)
 src/components/   design-system primitives and site chrome
 src/lib/          env, Supabase clients, auth (Data Access Layer)
-src/styles/       design tokens
+src/styles/       design tokens (guide: docs/DESIGN_SYSTEM.md)
 src/proxy.ts      session refresh + route guards (Next.js 16 "proxy")
 supabase/         migrations and database tests
 e2e/              Playwright tests

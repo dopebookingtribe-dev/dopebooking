@@ -41,13 +41,13 @@ export function ServiceSummary({
   return (
     <div className="flex flex-col gap-6">
       {request.quote_amount !== null ? (
-        <div className="rounded-(--radius) border border-accent/50 p-5">
+        <div className="rounded-panel border border-accent/50 p-5">
           <Meta>Our quote</Meta>
-          <p className="mt-2 font-display text-5xl text-accent">
+          <p className="mt-2 font-display text-section text-accent">
             {formatMoney(request.quote_amount, request.quote_currency)}
           </p>
           {request.quote_note ? (
-            <p className="mt-3 text-sm whitespace-pre-line text-muted">
+            <p className="mt-3 text-meta whitespace-pre-line text-muted">
               {request.quote_note}
             </p>
           ) : null}
@@ -59,7 +59,7 @@ export function ServiceSummary({
           .map(([label, value]) => (
             <div
               key={label}
-              className="grid grid-cols-[9rem_1fr] gap-4 py-3 text-sm"
+              className="grid grid-cols-[9rem_1fr] gap-4 py-3 text-meta"
             >
               <dt className="text-muted">{label}</dt>
               <dd className="break-words">{value}</dd>
@@ -69,7 +69,9 @@ export function ServiceSummary({
       {request.message ? (
         <div>
           <Meta>Message</Meta>
-          <p className="mt-2 text-sm whitespace-pre-line">{request.message}</p>
+          <p className="mt-2 text-meta whitespace-pre-line">
+            {request.message}
+          </p>
         </div>
       ) : null}
     </div>

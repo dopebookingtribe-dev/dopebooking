@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DetailHero } from "@/components/site/detail-hero";
 import { Container } from "@/components/ui/container";
+import { ExternalLink } from "@/components/ui/external-link";
 import { Meta } from "@/components/ui/meta";
+import { EmptyState } from "@/components/ui/section";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import { countryName } from "@/lib/countries";
-import { ProductCard } from "@/modules/marketplace/components/product-card";
+import { ProductGrid } from "@/modules/marketplace/components/product-card";
 import { getStorefront } from "@/modules/marketplace/queries";
 
 type Props = PageProps<"/shop/sellers/[slug]">;
@@ -26,14 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function StorefrontPage({ params }: Props) {
   return (
-    <Container className="py-12 sm:py-16">
-      <Link href="/shop" className="text-sm text-muted hover:text-text">
-        ← Domino Market
-      </Link>
-      <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
-        <Store params={params} />
-      </Suspense>
-    </Container>
+    <Suspense fallback={<DetailSkeleton />}>
+      <Store params={params} />
+    </Suspense>
   );
 }
 
@@ -45,59 +43,56 @@ async function Store({ params }: { params: Props["params"] }) {
 
   return (
     <>
-      <header className="mt-8 flex flex-wrap items-center gap-6">
-        {logo ? (
-          <div className="relative size-20 overflow-hidden rounded-full bg-surface-2">
-            <Image
-              src={logo.url}
-              alt=""
-              fill
-              sizes="5rem"
-              className="object-cover"
-            />
-          </div>
-        ) : null}
-        <div>
+      <DetailHero
+        back={{ href: "/shop", label: "Domino Market" }}
+        title={seller.display_name}
+        facts={
           <Meta>
-            {[countryName(seller.country), `${products.length} products`]
+            {[
+              countryName(seller.country),
+              `${products.length} ${products.length === 1 ? "product" : "products"}`,
+            ]
               .filter(Boolean)
               .join(", ")}
           </Meta>
-          <h1 className="mt-2 font-display text-headline">
-            {seller.display_name}
-          </h1>
-        </div>
-      </header>
-      {seller.bio ? (
-        <p className="mt-6 max-w-2xl text-lg text-muted">{seller.bio}</p>
-      ) : null}
-      {seller.website ? (
-        <a
-          href={seller.website}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="mt-4 inline-block text-sm underline underline-offset-4"
-        >
-          Website <span className="sr-only">(opens in a new tab)</span>
-        </a>
-      ) : null}
-      {products.length ? (
-        <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-          {products.map((product, index) => (
-            <li key={product.id}>
-              <ProductCard
-                product={product}
-                priority={index < 4}
-                showSeller={false}
+        }
+        lead={seller.bio ? <p>{seller.bio}</p> : null}
+        actions={
+          seller.website ? (
+            <ExternalLink
+              href={seller.website}
+              rel="noopener noreferrer nofollow"
+            >
+              Seller&apos;s website
+            </ExternalLink>
+          ) : null
+        }
+        media={
+          logo ? (
+            <div className="relative size-28 overflow-hidden rounded-full bg-surface-2 md:ml-auto md:size-40 lg:size-48">
+              <Image
+                src={logo.url}
+                alt=""
+                fill
+                priority
+                sizes="12rem"
+                className="object-cover"
               />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-12 text-muted">
-          This shop has no products on sale at the moment.
-        </p>
-      )}
+            </div>
+          ) : null
+        }
+      />
+      <Container className="pt-block pb-section">
+        <h2 className="sr-only">Products</h2>
+        {products.length ? (
+          <ProductGrid products={products} priority showSeller={false} />
+        ) : (
+          <EmptyState
+            title="Nothing on sale right now"
+            primary={{ label: "Browse Domino Market", href: "/shop" }}
+          />
+        )}
+      </Container>
     </>
   );
 }

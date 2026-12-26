@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
 import { formatEventRange } from "@/lib/datetime";
 import { CONTAINERS, mobileSource } from "@/modules/media/image-specs";
@@ -14,71 +15,136 @@ function dateStamp(iso: string, timeZone: string) {
   return { day: part({ day: "numeric" }), month: part({ month: "short" }) };
 }
 
-/** Wide cinematic card for the lead event in a showcase. */
+/** The round ticket stamp on an event's picture. The full date is in the text. */
+export function DateStamp({
+  startsAt,
+  timezone,
+  className = "",
+}: {
+  startsAt: string;
+  timezone: string;
+  className?: string;
+}) {
+  const stamp = dateStamp(startsAt, timezone);
+  return (
+    <p
+      aria-hidden
+      className={`flex size-16 shrink-0 flex-col items-center justify-center rounded-full bg-accent leading-none text-accent-ink ${className}`}
+    >
+      <span className="block font-display text-[1.625rem]">{stamp.day}</span>
+      <span className="mt-0.5 block text-label font-semibold">
+        {stamp.month}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * An event with its picture. "lead" puts the words beside a wide picture;
+ * the default card puts them below it.
+ */
 export function EventFeature({
   event,
   priority = false,
   showDemo = true,
-  compact = false,
+  lead = false,
 }: {
   event: EventCard;
   priority?: boolean;
   showDemo?: boolean;
-  compact?: boolean;
+  lead?: boolean;
 }) {
-  const stamp = dateStamp(event.startsAt, event.timezone);
   const place = eventPlace(event);
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="group relative block overflow-hidden rounded-(--radius) bg-surface-2"
+      className={`group ${lead ? "page-grid items-end gap-y-4" : "block"}`}
     >
       <div
-        className={`relative ${compact ? CONTAINERS.eventCompact : CONTAINERS.eventShowcase}`}
+        className={`relative ${lead ? `col-span-full lg:col-span-8 ${CONTAINERS.eventShowcase}` : CONTAINERS.eventCompact} overflow-hidden rounded-media bg-surface-2`}
       >
         {event.cover ? (
           <Picture
             image={event.cover}
-            // Phones get the portrait cover in the tall 4:5 showcase frame.
-            mobile={compact ? null : mobileSource(event.mobileCover, "belowSm")}
+            // Phones get the portrait cover in the tall 4:5 lead frame.
+            mobile={lead ? mobileSource(event.mobileCover, "belowSm") : null}
             decorative
             priority={priority}
-            sizes={compact ? "(min-width: 1024px) 40vw, 92vw" : "100vw"}
-            className="transition-transform duration-1000 ease-(--ease-out) group-hover:scale-[1.03]"
+            sizes={
+              lead
+                ? "(min-width: 1024px) 60vw, 92vw"
+                : "(min-width: 640px) 46vw, 92vw"
+            }
+            className="zoom-on-hover"
           />
         ) : null}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-linear-to-t from-bg via-bg/40 to-bg/0"
+        <DateStamp
+          startsAt={event.startsAt}
+          timezone={event.timezone}
+          className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4"
         />
+        {event.isDemo && showDemo ? (
+          <DemoBadge className="absolute top-2.5 left-2.5" />
+        ) : null}
       </div>
-      {event.isDemo && showDemo ? (
-        <DemoBadge className="absolute top-4 right-4" />
-      ) : null}
-      <div className="absolute inset-x-0 bottom-0 flex items-end gap-5 p-5 sm:gap-8 sm:p-8">
-        <p
-          aria-hidden
-          className="flex size-20 shrink-0 flex-col items-center justify-center rounded-full bg-accent leading-none text-accent-ink sm:size-24"
+      <div className={lead ? "col-span-full lg:col-span-4" : "mt-4"}>
+        <h3
+          className={`font-display text-balance transition-colors duration-(--duration-micro) group-hover:text-accent ${lead ? "text-section" : "text-sub"}`}
         >
-          <span className="block font-display text-3xl sm:text-4xl">
-            {stamp.day}
-          </span>
-          <span className="mt-0.5 block text-sm font-semibold">
-            {stamp.month}
-          </span>
-        </p>
-        <div className="min-w-0">
-          <h3
-            className={`tilt-on-hover font-display leading-none ${compact ? "text-2xl sm:text-3xl" : "text-[clamp(1.8rem,1rem+3vw,4rem)]"}`}
-          >
-            {event.title}
-          </h3>
-          <p className="mt-3 text-sm text-text/80">
-            {formatEventRange(event.startsAt, event.endsAt, event.timezone)}
-            {place ? `, ${place}` : ""}
-          </p>
-        </div>
+          {event.title}
+        </h3>
+        <Meta className="mt-2 text-text!">
+          {formatEventRange(event.startsAt, event.endsAt, event.timezone)}
+        </Meta>
+        {place ? <Meta className="mt-0.5">{place}</Meta> : null}
+        {lead && event.summary ? (
+          <p className="mt-4 max-w-[48ch] text-muted">{event.summary}</p>
+        ) : null}
       </div>
     </Link>
+  );
+}
+
+/**
+ * Events laid out for how many there are: one leads alone, two and three
+ * share the row, more follow a lead.
+ */
+export function EventShowcase({
+  events,
+  priority = false,
+  showDemo = true,
+}: {
+  events: EventCard[];
+  priority?: boolean;
+  showDemo?: boolean;
+}) {
+  const withLead = events.length === 1 || events.length > 3;
+  const rest = withLead ? events.slice(1) : events;
+  return (
+    <div className="flex flex-col gap-10">
+      {withLead ? (
+        <EventFeature
+          event={events[0]}
+          lead
+          priority={priority}
+          showDemo={showDemo}
+        />
+      ) : null}
+      {rest.length ? (
+        <ul
+          className={`grid gap-x-gap gap-y-9 sm:grid-cols-2 ${rest.length === 2 ? "" : "lg:grid-cols-3"}`}
+        >
+          {rest.map((event) => (
+            <li key={event.id}>
+              <EventFeature
+                event={event}
+                priority={priority && !withLead}
+                showDemo={showDemo}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

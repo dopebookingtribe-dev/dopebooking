@@ -1,6 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
+import { Picture } from "@/components/ui/picture";
 import { countryName } from "@/lib/countries";
 import { formatEventRange } from "@/lib/datetime";
 import { CONTAINERS } from "@/modules/media/image-specs";
@@ -14,7 +15,7 @@ export function eventPlace(
     .join(", ");
 }
 
-/** Editorial list row: date, title, place, with a cover thumbnail. */
+/** List row: date, title and place, with a cover thumbnail. */
 export function EventRow({
   event,
   showDemo = true,
@@ -26,30 +27,29 @@ export function EventRow({
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="group grid items-center gap-4 border-b border-line py-6 sm:grid-cols-[11rem_1fr_9rem] sm:gap-8"
+      className="group page-grid items-center gap-y-1 border-b border-line py-4"
     >
-      <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
-        <p className="font-label text-xs text-muted">
-          {formatEventRange(event.startsAt, event.endsAt, event.timezone)}
-        </p>
-        {event.isDemo && showDemo ? <DemoBadge /> : null}
-      </div>
-      <div>
-        <h3 className="font-display text-3xl transition-colors group-hover:text-accent sm:text-4xl">
-          {event.title}
-        </h3>
-        {place ? <p className="mt-1 text-sm text-muted">{place}</p> : null}
+      <Meta className="col-span-3 row-start-1 self-end md:col-span-2 md:self-center lg:col-span-3">
+        {formatEventRange(event.startsAt, event.endsAt, event.timezone)}
+      </Meta>
+      <div className="col-span-3 md:col-span-4 lg:col-span-6">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 className="font-display text-sub transition-colors duration-(--duration-micro) group-hover:text-accent">
+            {event.title}
+          </h3>
+          {event.isDemo && showDemo ? <DemoBadge /> : null}
+        </div>
+        {place ? <Meta className="mt-1">{place}</Meta> : null}
       </div>
       <div
-        className={`relative hidden ${CONTAINERS.eventRow} overflow-hidden rounded-(--radius) bg-surface-2 sm:block`}
+        className={`relative col-span-1 col-start-4 row-span-2 row-start-1 ${CONTAINERS.eventRow} overflow-hidden rounded-media bg-surface-2 md:col-span-2 md:col-start-7 md:row-span-1 lg:col-start-11`}
       >
         {event.cover ? (
-          <Image
-            src={event.cover.url}
-            alt=""
-            fill
-            sizes="9rem"
-            className="object-cover transition-transform duration-700 ease-(--ease-out) group-hover:scale-105"
+          <Picture
+            image={event.cover}
+            decorative
+            sizes="(min-width: 768px) 14rem, 24vw"
+            className="zoom-on-hover"
           />
         ) : null}
       </div>

@@ -323,9 +323,7 @@ function DeviceFrames({
 function companionNote(spec: ImageSpec) {
   if (spec.mobile) {
     const phone = IMAGE_SPECS[spec.mobile];
-    const tablets = phone.frames.some((frame) => frame.when === "portrait");
-    const where = tablets ? "phones and upright tablets" : "phones";
-    return `${where[0].toUpperCase()}${where.slice(1)} get a separate image: ${sizeLabel(phone.size)} (${ratioLabel(...phone.size)}). Leave it empty and this photo is cropped to the centre on ${where}.`;
+    return `Phones get a separate image: ${sizeLabel(phone.size)} (${ratioLabel(...phone.size)}). Leave it empty and phones crop this photo around its focus point.`;
   }
   if (spec.fallbackFor) {
     return `Optional. Without it, the main ${sizeLabel(IMAGE_SPECS[spec.fallbackFor].size)} image is cropped to fit.`;

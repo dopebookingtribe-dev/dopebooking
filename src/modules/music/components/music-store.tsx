@@ -1,12 +1,19 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { FilterChip, FilterGroup } from "@/components/ui/filters";
 import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
+import { EmptyState, SectionHeader } from "@/components/ui/section";
 import { CONTAINERS } from "@/modules/media/image-specs";
-import { ArtistLens } from "@/modules/artists/components/artist-card";
-import { FilterLink } from "@/modules/artists/components/artist-directory";
-import { getPublishedArtists } from "@/modules/artists/queries";
+import {
+  ArtistLens,
+  ArtistRow,
+} from "@/modules/artists/components/artist-card";
+import {
+  getPublishedArtists,
+  type ArtistCard,
+} from "@/modules/artists/queries";
 import { formatCents } from "@/modules/marketplace/schemas";
 import {
   getMusicGenres,
@@ -141,27 +148,7 @@ export async function MusicStore({
     filters.q || filters.genre || filters.type || filters.bpm || params.sort,
   );
 
-  if (!releases.length) {
-    return (
-      <Container className="py-16">
-        <div className="rounded-(--radius) border border-line p-8 sm:p-12">
-          <h2 className="font-display text-4xl">No releases on sale yet</h2>
-          <p className="mt-4 max-w-xl text-muted">
-            Tracks, EPs and albums appear here as soon as DopeBooking artists
-            publish them. If you&apos;re one of our artists, you can put your
-            music on sale from your dashboard.
-          </p>
-          <ButtonLink
-            href="/dashboard/music"
-            variant="secondary"
-            className="mt-8"
-          >
-            Sell your music
-          </ButtonLink>
-        </div>
-      </Container>
-    );
-  }
+  if (!releases.length) return <NoReleases artists={artists} />;
 
   const results = filtering
     ? sortReleases(
@@ -184,19 +171,19 @@ export async function MusicStore({
   );
 
   return (
-    <Container className="py-12 sm:py-16">
+    <Container className="pt-5 pb-section">
       <SearchBar filters={filters} genres={genres} />
 
       {filtering ? (
-        <section aria-labelledby="results" className="mt-12">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 id="results" className="font-display text-3xl">
+        <section aria-labelledby="results" className="mt-block">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="results" className="font-display text-sub" role="status">
               {results.length} {results.length === 1 ? "release" : "releases"}
             </h2>
             <Link
               href="/music"
               scroll={false}
-              className="text-sm text-muted underline underline-offset-4 hover:text-text"
+              className="text-meta underline decoration-line-strong underline-offset-4 hover:decoration-accent"
             >
               Clear filters
             </Link>
@@ -204,62 +191,58 @@ export async function MusicStore({
           {results.length ? (
             <ReleaseGrid releases={results} />
           ) : (
-            <p className="mt-8 text-muted">
-              Nothing matches yet. Try fewer words or another genre.
-            </p>
+            <EmptyState
+              as="p"
+              title="Nothing matches"
+              body="Try fewer words, another genre or any tempo."
+              primary={{ label: "Show all music", href: "/music" }}
+            />
           )}
         </section>
       ) : (
-        <div className="mt-14 flex flex-col gap-24">
+        <div className="mt-block flex flex-col gap-section">
           {featured.length ? <Featured releases={featured} /> : null}
-          {top.length ? <Chart releases={top} /> : null}
           <section aria-labelledby="latest">
-            <Meta>Fresh</Meta>
-            <h2 id="latest" className="mt-3 font-display text-4xl sm:text-5xl">
-              Latest releases
-            </h2>
+            <SectionHeader heading="Latest releases" id="latest" />
             <ReleaseGrid releases={latest} priorityFirst={!featured.length} />
           </section>
+          {top.length ? <Chart releases={top} /> : null}
           {usedGenres.length ? (
             <section aria-labelledby="genres">
-              <h2 id="genres" className="font-display text-3xl">
-                Browse by sound
-              </h2>
-              <ul className="mt-6 flex flex-wrap gap-2">
+              <SectionHeader heading="Browse by sound" id="genres" />
+              <FilterGroup label="Genres">
                 {usedGenres.map(({ genre, count }) => (
                   <li key={genre.id}>
-                    <FilterLink
+                    <FilterChip
                       href={`/music?genre=${genre.slug}`}
                       active={false}
+                      count={count}
                     >
                       {genre.name}
-                      <span className="ml-2 font-label text-xs text-muted">
-                        {count}
-                      </span>
-                    </FilterLink>
+                    </FilterChip>
                   </li>
                 ))}
-              </ul>
+              </FilterGroup>
             </section>
           ) : null}
           {sellingArtists.length ? (
             <section aria-labelledby="music-artists">
-              <h2 id="music-artists" className="font-display text-3xl">
-                Artists on DopeBooking Music
-              </h2>
-              <ul className="mt-8 grid grid-cols-3 gap-6 sm:grid-cols-4 lg:grid-cols-6">
+              <SectionHeader
+                heading="Artists with music here"
+                id="music-artists"
+              />
+              <ul className="grid grid-cols-3 gap-gap sm:grid-cols-4 lg:grid-cols-6">
                 {sellingArtists.map((artist) => (
                   <li key={artist.id}>
                     <Link
                       href={`/artists/${artist.slug}#music`}
-                      className="group block text-center"
+                      className="group block"
                     >
                       <ArtistLens
                         artist={artist}
-                        sizes="(min-width: 1024px) 12vw, 28vw"
-                        className="ring-1 ring-line transition-shadow group-hover:ring-accent"
+                        sizes="(min-width: 1024px) 14vw, 28vw"
                       />
-                      <span className="mt-3 block truncate text-sm font-medium group-hover:text-accent">
+                      <span className="mt-3 block truncate font-semibold group-hover:text-accent">
                         {artist.stageName}
                       </span>
                     </Link>
@@ -268,12 +251,12 @@ export async function MusicStore({
               </ul>
             </section>
           ) : null}
-          <aside className="flex flex-wrap items-center justify-between gap-6 rounded-(--radius) border border-line bg-surface-1 p-8">
+          <aside className="flex flex-wrap items-center justify-between gap-6 border-t border-line pt-6">
             <div>
-              <h2 className="font-display text-3xl">
+              <h2 className="font-display text-sub">
                 Are you a DopeBooking artist?
               </h2>
-              <p className="mt-2 max-w-xl text-muted">
+              <p className="mt-1.5 max-w-[60ch] text-muted">
                 Sell your tracks here and keep most of every sale. Upload, set
                 your price and follow your earnings in one place.
               </p>
@@ -284,6 +267,47 @@ export async function MusicStore({
           </aside>
         </div>
       )}
+    </Container>
+  );
+}
+
+/** Nothing on sale yet: say so once, and lead to the people who make it. */
+function NoReleases({ artists }: { artists: ArtistCard[] }) {
+  return (
+    <Container className="page-grid gap-y-block pt-block pb-section">
+      <div className="col-span-full lg:col-span-6">
+        <EmptyState
+          title="No releases on sale yet"
+          body="Tracks, EPs and albums appear here as soon as our artists publish them."
+        >
+          <p className="mt-6 text-muted">
+            Are you one of our artists?{" "}
+            <Link
+              href="/dashboard/music"
+              className="text-text underline decoration-line-strong underline-offset-4 hover:decoration-accent"
+            >
+              Put your music on sale
+            </Link>
+          </p>
+        </EmptyState>
+      </div>
+      {artists.length ? (
+        <section
+          aria-labelledby="hear-artists"
+          className="col-span-full lg:col-span-5 lg:col-start-8"
+        >
+          <h3 id="hear-artists" className="text-lead font-semibold">
+            Hear our artists on their profiles
+          </h3>
+          <ul className="mt-2 divide-y divide-line border-y border-line">
+            {artists.slice(0, 4).map((artist) => (
+              <li key={artist.id}>
+                <ArtistRow artist={artist} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </Container>
   );
 }
@@ -302,7 +326,7 @@ function topGenres(genres: Genre[], releases: Card[]) {
 function SearchBar({ filters, genres }: { filters: Filters; genres: Genre[] }) {
   const parents = genres.filter((genre) => !genre.parentId);
   const select =
-    "min-h-11 rounded-(--radius) border border-line-strong bg-surface-1 px-3 text-sm text-text";
+    "min-h-control w-full rounded-control border border-line-strong bg-surface-1 px-3 text-meta text-text";
   return (
     <form
       action="/music"
@@ -316,7 +340,7 @@ function SearchBar({ filters, genres }: { filters: Filters; genres: Genre[] }) {
           name="q"
           defaultValue={filters.q}
           placeholder="Artist, track, label…"
-          className="min-h-11 w-full rounded-full border border-line-strong bg-surface-1 px-5 text-base text-text placeholder:text-muted focus-visible:border-accent"
+          className="min-h-control w-full rounded-control border border-line-strong bg-surface-1 px-4 text-base text-text placeholder:text-muted focus-visible:border-accent"
         />
       </label>
       <label>
@@ -369,12 +393,7 @@ function SearchBar({ filters, genres }: { filters: Filters; genres: Genre[] }) {
           ))}
         </select>
       </label>
-      <button
-        type="submit"
-        className="min-h-11 rounded-full bg-accent px-6 text-sm font-semibold text-accent-ink transition-transform hover:scale-105 hover:-rotate-1"
-      >
-        Search
-      </button>
+      <Button type="submit">Search</Button>
     </form>
   );
 }
@@ -387,7 +406,7 @@ function ReleaseGrid({
   priorityFirst?: boolean;
 }) {
   return (
-    <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <ul className="grid grid-cols-2 gap-x-gap gap-y-10 md:grid-cols-3 xl:grid-cols-4">
       {releases.map((release, index) => (
         <li key={release.id}>
           <ReleaseCard
@@ -405,52 +424,50 @@ function Featured({ releases }: { releases: Card[] }) {
   const [lead, ...rest] = releases;
   return (
     <section aria-labelledby="featured">
-      <Meta>Picked by DopeBooking</Meta>
       <h2 id="featured" className="sr-only">
         Featured releases
       </h2>
-      <div className="mt-6 grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="sleeve relative aspect-square max-w-xl">
+      <div className="page-grid items-center gap-y-7">
+        <div className="sleeve relative col-span-full aspect-square md:col-span-4 lg:col-span-5">
           <div
             aria-hidden
-            className="sleeve-disc absolute inset-[3%] rounded-full shadow-2xl shadow-black/60"
+            className="sleeve-disc absolute inset-[3%] rounded-full"
           />
           <Link
             href={releaseHref(lead)}
-            className={`relative block ${CONTAINERS.releaseCover} overflow-hidden rounded-(--radius) bg-surface-2 shadow-2xl shadow-black/50`}
+            className={`relative block ${CONTAINERS.releaseCover} overflow-hidden rounded-media bg-surface-2`}
           >
             {lead.cover ? (
               <Picture
                 image={lead.cover}
                 decorative
                 priority
-                sizes="(min-width: 1024px) 40vw, 92vw"
+                sizes="(min-width: 768px) 42vw, 92vw"
               />
             ) : null}
             <span className="sr-only">{lead.title}</span>
           </Link>
         </div>
-        <div>
-          <p className="font-label text-sm text-accent">
-            {RELEASE_TYPES[lead.type]}
-            {(lead.subgenre ?? lead.genre)
-              ? ` · ${(lead.subgenre ?? lead.genre)!.name}`
-              : ""}
-          </p>
-          <h3 className="mt-3 font-display text-5xl leading-[0.95] sm:text-7xl">
+        <div className="col-span-full md:col-span-4 lg:col-span-6 lg:col-start-7">
+          <h3 className="font-display text-title text-balance">
             <Link href={releaseHref(lead)} className="hover:text-accent">
               {lead.title}
             </Link>
           </h3>
-          <p className="mt-4 text-xl">
+          <p className="mt-3 text-sub">
             <Link
               href={`/artists/${lead.artist.slug}`}
-              className="text-muted hover:text-text"
+              className="hover:text-accent"
             >
               {lead.artist.name}
             </Link>
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-5">
+          <Meta className="mt-1.5">
+            {[RELEASE_TYPES[lead.type], (lead.subgenre ?? lead.genre)?.name]
+              .filter(Boolean)
+              .join(", ")}
+          </Meta>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             {lead.firstPreview ? (
               <PlayButton
                 track={lead.firstPreview}
@@ -466,7 +483,7 @@ function Featured({ releases }: { releases: Card[] }) {
             />
           </div>
           {rest.length ? (
-            <ul className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-3">
+            <ul className="mt-9 grid grid-cols-3 gap-gap">
               {rest.slice(0, 3).map((release) => (
                 <li key={release.id}>
                   <ReleaseCard release={release} />
@@ -480,29 +497,26 @@ function Featured({ releases }: { releases: Card[] }) {
   );
 }
 
-/** Numbered top sellers, chart style. */
+/** Top sellers in order, so the numbers mean something. */
 function Chart({ releases }: { releases: Card[] }) {
   const queue = releases.flatMap((release) =>
     release.firstPreview ? [release.firstPreview] : [],
   );
   return (
     <section aria-labelledby="top-sellers">
-      <Meta>Most bought</Meta>
-      <h2 id="top-sellers" className="mt-3 font-display text-4xl sm:text-5xl">
-        Top sellers
-      </h2>
-      <ol className="mt-8 grid gap-x-10 md:grid-cols-2">
+      <SectionHeader heading="Top sellers" id="top-sellers" />
+      <ol className="grid gap-x-gap border-t border-line md:grid-cols-2">
         {releases.map((release, index) => (
           <li
             key={release.id}
             className="flex items-center gap-4 border-b border-line py-3"
           >
-            <span className="w-8 shrink-0 font-display text-3xl text-muted tabular-nums">
+            <span className="w-7 shrink-0 font-display text-sub text-muted tabular-nums">
               {index + 1}
             </span>
             <Link
               href={releaseHref(release)}
-              className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-surface-2"
+              className="relative size-14 shrink-0 overflow-hidden rounded-badge bg-surface-2"
             >
               {release.cover ? (
                 <Picture image={release.cover} decorative sizes="3.5rem" />
@@ -512,16 +526,14 @@ function Chart({ releases }: { releases: Card[] }) {
             <div className="min-w-0 flex-1">
               <Link
                 href={releaseHref(release)}
-                className="block truncate font-medium hover:text-accent"
+                className="block truncate font-semibold hover:text-accent"
               >
                 {release.title}
               </Link>
-              <p className="truncate text-sm text-muted">
-                {release.artist.name}
-              </p>
+              <Meta className="truncate">{release.artist.name}</Meta>
             </div>
             {release.price !== null ? (
-              <span className="hidden font-label text-sm sm:inline">
+              <span className="hidden text-meta sm:inline">
                 {formatCents(release.price, release.currency)}
               </span>
             ) : null}

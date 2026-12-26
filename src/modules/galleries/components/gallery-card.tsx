@@ -14,31 +14,57 @@ export function GalleryCard({
   showDemo?: boolean;
 }) {
   return (
-    <Link
-      href={`/gallery/${gallery.slug}`}
-      className="group relative block overflow-hidden rounded-(--radius) bg-surface-2"
-    >
-      <div className={`relative ${CONTAINERS.galleryCard}`}>
+    <Link href={`/gallery/${gallery.slug}`} className="group block">
+      <div
+        className={`relative ${CONTAINERS.galleryCard} overflow-hidden rounded-media bg-surface-2`}
+      >
         {gallery.cover ? (
           <Picture
             image={gallery.cover}
             decorative
             priority={priority}
-            sizes="(min-width: 1024px) 45vw, 92vw"
-            className="transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03]"
+            sizes="(min-width: 640px) 46vw, 92vw"
+            className="zoom-on-hover"
           />
         ) : null}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-linear-to-t from-bg/90 via-bg/10 to-transparent"
-        />
+        {gallery.isDemo && showDemo ? (
+          <DemoBadge className="absolute top-2.5 left-2.5" />
+        ) : null}
       </div>
-      {gallery.isDemo && showDemo ? (
-        <DemoBadge className="absolute top-4 left-4" />
-      ) : null}
-      <h3 className="absolute inset-x-0 bottom-0 p-5 font-display text-2xl leading-tight transition-colors group-hover:text-accent sm:p-6 sm:text-3xl">
+      <h3 className="mt-4 font-display text-sub text-balance transition-colors duration-(--duration-micro) group-hover:text-accent">
         {gallery.title}
       </h3>
     </Link>
+  );
+}
+
+/** Galleries for how many there are: one wide, two side by side, then three. */
+export function GalleryGrid({
+  galleries,
+  priority = false,
+  showDemo = true,
+}: {
+  galleries: GalleryCardData[];
+  priority?: boolean;
+  showDemo?: boolean;
+}) {
+  const columns =
+    galleries.length === 1
+      ? "lg:max-w-[60rem]"
+      : galleries.length === 2 || galleries.length === 4
+        ? "sm:grid-cols-2"
+        : "sm:grid-cols-2 lg:grid-cols-3";
+  return (
+    <ul className={`grid gap-x-gap gap-y-10 ${columns}`}>
+      {galleries.map((gallery, index) => (
+        <li key={gallery.id}>
+          <GalleryCard
+            gallery={gallery}
+            priority={priority && index < 2}
+            showDemo={showDemo}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

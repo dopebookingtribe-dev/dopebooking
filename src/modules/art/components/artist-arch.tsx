@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
 import { countryName } from "@/lib/countries";
 import { CONTAINERS } from "@/modules/media/image-specs";
@@ -20,7 +21,7 @@ export function ArtistArch({
 }) {
   return (
     <div
-      className={`relative ${CONTAINERS.artArch} overflow-hidden rounded-t-full rounded-b-lg bg-surface-2 ${className}`}
+      className={`relative ${CONTAINERS.artArch} overflow-hidden rounded-t-full rounded-b-media bg-surface-2 ${className}`}
     >
       {artist.portrait ? (
         <Picture
@@ -28,7 +29,7 @@ export function ArtistArch({
           decorative
           priority={priority}
           sizes={sizes}
-          className="transition-transform duration-[1.2s] ease-(--ease-out) group-hover:scale-[1.06]"
+          className="zoom-on-hover"
         />
       ) : (
         <div
@@ -38,11 +39,6 @@ export function ArtistArch({
           {artist.name.slice(0, 1)}
         </div>
       )}
-      {/* Inner keyline: the niche's edge. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-2 rounded-t-full rounded-b-md border border-text/15 transition-colors duration-500 group-hover:border-accent/70"
-      />
     </div>
   );
 }
@@ -62,7 +58,8 @@ export function ArtArtistCardView({
   priority = false,
   showDemo = true,
   headingLevel = 3,
-  sizes = "(min-width: 1024px) 18rem, (min-width: 640px) 30vw, 45vw",
+  sizes = "(min-width: 1024px) 22vw, 46vw",
+  beside = false,
 }: {
   artist: ArtArtistCard;
   roles?: Role[];
@@ -72,38 +69,100 @@ export function ArtArtistCardView({
   showDemo?: boolean;
   headingLevel?: 2 | 3;
   sizes?: string;
+  /** Text next to the portrait, for a list of one. */
+  beside?: boolean;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const disciplines = disciplineLabels(artist.disciplines).slice(0, 3);
   const place = artistMeta(artist);
   return (
-    <Link href={`/art-gallery/artists/${artist.slug}`} className="group block">
+    <Link
+      href={`/art-gallery/artists/${artist.slug}`}
+      className={
+        beside
+          ? "group grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-gap"
+          : "group block"
+      }
+    >
       <div className="relative">
         <ArtistArch artist={artist} sizes={sizes} priority={priority} />
         {artist.isDemo && showDemo ? (
           <DemoBadge className="absolute bottom-3 left-3" />
         ) : null}
       </div>
-      <Heading className="tilt-on-hover mt-5 font-display text-2xl leading-tight transition-colors group-hover:text-accent">
-        {artist.name}
-      </Heading>
-      {artist.stageName ? (
-        <p className="font-serif-art text-lg text-text/80 italic">
-          {artist.stageName}
-        </p>
-      ) : null}
-      {roles?.length ? (
-        <p className="mt-2 font-label text-sm text-accent">
-          {roles.map((role) => ROLES[role].label).join(" · ")}
-        </p>
-      ) : null}
-      {note ? <p className="mt-1 text-sm text-muted">{note}</p> : null}
-      <p className="mt-2 font-label text-sm text-muted">
-        {artist.kind === "collective"
-          ? `Collective${memberCount ? ` of ${memberCount}` : ""}`
-          : disciplines.join(", ")}
-      </p>
-      {place ? <p className="font-label text-sm text-muted">{place}</p> : null}
+      <div className={beside ? "" : "mt-4"}>
+        <Heading className="font-display text-sub transition-colors duration-(--duration-micro) group-hover:text-accent">
+          {artist.name}
+        </Heading>
+        {artist.stageName ? (
+          <p className="font-serif-art text-[1.25rem] text-text/85 italic">
+            {artist.stageName}
+          </p>
+        ) : null}
+        {roles?.length ? (
+          <Meta className="mt-1.5 text-text!">
+            {roles.map((role) => ROLES[role].label).join(", ")}
+          </Meta>
+        ) : null}
+        {note ? <Meta className="mt-0.5">{note}</Meta> : null}
+        <Meta className="mt-1.5">
+          {artist.kind === "collective"
+            ? `Collective${memberCount ? ` of ${memberCount}` : ""}`
+            : disciplines.join(", ")}
+        </Meta>
+        {place ? <Meta>{place}</Meta> : null}
+      </div>
     </Link>
+  );
+}
+
+/** Artists for how many there are: two or three share the row, then four. */
+export function ArtArtistGrid({
+  artists,
+  memberCounts,
+  priority = false,
+  showDemo = true,
+  headingLevel = 3,
+}: {
+  artists: ArtArtistCard[];
+  memberCounts: Record<string, number>;
+  priority?: boolean;
+  showDemo?: boolean;
+  headingLevel?: 2 | 3;
+}) {
+  if (artists.length === 1) {
+    return (
+      <div className="max-w-[36rem]">
+        <ArtArtistCardView
+          artist={artists[0]}
+          memberCount={memberCounts[artists[0].id]}
+          priority={priority}
+          showDemo={showDemo}
+          headingLevel={headingLevel}
+          beside
+        />
+      </div>
+    );
+  }
+  const columns =
+    artists.length === 2
+      ? "sm:max-w-[42rem]"
+      : artists.length === 3
+        ? "md:grid-cols-3 lg:max-w-[64rem]"
+        : "md:grid-cols-3 lg:grid-cols-4";
+  return (
+    <ul className={`grid grid-cols-2 gap-x-gap gap-y-10 ${columns}`}>
+      {artists.map((artist, index) => (
+        <li key={artist.id}>
+          <ArtArtistCardView
+            artist={artist}
+            memberCount={memberCounts[artist.id]}
+            priority={priority && index < 4}
+            showDemo={showDemo}
+            headingLevel={headingLevel}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

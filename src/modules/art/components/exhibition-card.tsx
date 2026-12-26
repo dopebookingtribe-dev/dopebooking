@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
 import { StringArt } from "@/components/site/string-art";
 import { CONTAINERS, mobileSource } from "@/modules/media/image-specs";
@@ -43,14 +44,15 @@ function Cover({
       decorative
       priority={priority}
       sizes={sizes}
-      className="transition-transform duration-[1.4s] ease-(--ease-out) group-hover:scale-[1.04]"
+      className="zoom-on-hover"
     />
   );
 }
 
 /**
- * An exhibition as a large card. "feature" spans the width with the title
- * over the photo; "default" is a framed 4:5 print with its label below.
+ * An exhibition with its poster. "feature" puts the words beside a large
+ * picture; the default card puts them below a 4:5 print. The exhibition's
+ * own colour runs along the top of the picture.
  */
 export function ExhibitionCardView({
   exhibition,
@@ -68,7 +70,6 @@ export function ExhibitionCardView({
   headingLevel?: 2 | 3;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  const href = `/art-gallery/exhibitions/${exhibition.slug}`;
   const dates = formatDateRange(
     exhibition.startsOn,
     exhibition.endsOn,
@@ -76,102 +77,78 @@ export function ExhibitionCardView({
   );
   const place = placeLabel(exhibition);
   const who = names(exhibition.artistIds, artists);
-  const accent = {
-    "--thread": exhibition.accent ?? "var(--accent)",
-  } as CSSProperties;
-
-  if (variant === "feature") {
-    return (
-      <Link
-        href={href}
-        className="group relative block overflow-hidden rounded-(--radius)"
-        style={accent}
-      >
-        <div
-          className={`relative ${CONTAINERS.artExhibitionFeature} bg-surface-2`}
-        >
-          <Cover
-            exhibition={exhibition}
-            sizes="(min-width: 1280px) 74rem, 100vw"
-            priority={priority}
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-linear-to-t from-bg via-bg/55 to-transparent sm:bg-linear-to-tr sm:from-bg/95 sm:via-bg/40"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-1 bg-(--thread)"
-          />
-          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-10 lg:p-14">
-            <div className="flex flex-wrap items-center gap-2">
-              <TimingBadge timing={exhibition.timing} />
-              {exhibition.isDemo && showDemo ? <DemoBadge /> : null}
-            </div>
-            {exhibition.festival ? (
-              <p className="mt-5 font-label text-sm text-text/85">
-                {exhibition.festival.name}
-              </p>
-            ) : null}
-            <Heading className="mt-2 max-w-4xl font-display text-[clamp(2.25rem,1rem+4.5vw,5.5rem)] leading-[0.95] text-balance">
-              {exhibition.title}
-            </Heading>
-            {exhibition.subtitle ? (
-              <p className="mt-3 max-w-2xl font-serif-art text-xl text-text/85 italic sm:text-2xl">
-                {exhibition.subtitle}
-              </p>
-            ) : null}
-            <p className="mt-5 font-label text-sm text-text/85">
-              {[dates, place].filter(Boolean).join(" · ")}
-            </p>
-            {who ? (
-              <p className="mt-1 hidden text-sm text-text/75 sm:block">
-                With {who}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </Link>
-    );
-  }
+  const feature = variant === "feature";
 
   return (
-    <Link href={href} className="group block" style={accent}>
-      <div className="rounded-(--radius) bg-surface-1 p-2 ring-1 ring-line transition-[box-shadow] duration-500 group-hover:ring-(--thread)">
-        <div
-          className={`relative ${CONTAINERS.artExhibitionCard} overflow-hidden rounded-[calc(var(--radius)-0.375rem)] bg-surface-2`}
-        >
-          <Cover
-            exhibition={exhibition}
-            sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 92vw"
-            priority={priority}
-          />
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2">
-            <TimingBadge timing={exhibition.timing} />
-            {exhibition.isDemo && showDemo ? <DemoBadge /> : null}
-          </div>
+    <Link
+      href={`/art-gallery/exhibitions/${exhibition.slug}`}
+      className={`group ${feature ? "page-grid items-end gap-y-4" : "block"}`}
+      style={
+        {
+          "--thread": exhibition.accent ?? "var(--accent)",
+        } as CSSProperties
+      }
+    >
+      <div
+        className={`relative ${feature ? `col-span-full lg:col-span-8 ${CONTAINERS.artExhibitionFeature}` : CONTAINERS.artExhibitionCard} overflow-hidden rounded-media border-t-4 border-(--thread) bg-surface-2`}
+      >
+        <Cover
+          exhibition={exhibition}
+          sizes={
+            feature
+              ? "(min-width: 1024px) 60vw, 92vw"
+              : "(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"
+          }
+          priority={priority}
+        />
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+          <TimingBadge timing={exhibition.timing} />
+          {exhibition.isDemo && showDemo ? <DemoBadge /> : null}
         </div>
       </div>
-      <div className="mt-5 flex gap-4">
-        <span aria-hidden className="mt-2 h-10 w-px shrink-0 bg-(--thread)" />
-        <div className="min-w-0">
-          {exhibition.festival ? (
-            <p className="font-label text-sm text-muted">
-              {exhibition.festival.name}
-            </p>
-          ) : null}
-          <Heading className="tilt-on-hover font-display text-2xl leading-tight text-balance transition-colors group-hover:text-accent sm:text-3xl">
-            {exhibition.title}
-          </Heading>
-          <p className="mt-2 font-label text-sm text-muted">{dates}</p>
-          {place ? (
-            <p className="font-label text-sm text-muted">{place}</p>
-          ) : null}
-          {who ? (
-            <p className="mt-2 line-clamp-2 text-sm text-text/75">With {who}</p>
-          ) : null}
-        </div>
+      <div className={feature ? "col-span-full lg:col-span-4" : "mt-4"}>
+        <Heading
+          className={`font-display text-balance transition-colors duration-(--duration-micro) group-hover:text-accent ${feature ? "text-section" : "text-sub"}`}
+        >
+          {exhibition.title}
+        </Heading>
+        {feature && exhibition.subtitle ? (
+          <p className="mt-2 font-serif-art text-[1.375rem] text-text/85 italic">
+            {exhibition.subtitle}
+          </p>
+        ) : null}
+        <Meta className="mt-2 text-text!">{dates}</Meta>
+        {exhibition.festival ? <Meta>{exhibition.festival.name}</Meta> : null}
+        {place ? <Meta>{place}</Meta> : null}
+        {who ? <Meta className="mt-2 line-clamp-2">With {who}</Meta> : null}
       </div>
     </Link>
+  );
+}
+
+/** Exhibitions in a grid that fits their number. */
+export function ExhibitionGrid({
+  exhibitions,
+  artists,
+  showDemo = true,
+}: {
+  exhibitions: ArtExhibitionCard[];
+  artists: Map<string, ArtArtistCard>;
+  showDemo?: boolean;
+}) {
+  return (
+    <ul
+      className={`grid gap-x-gap gap-y-10 sm:grid-cols-2 ${exhibitions.length === 2 || exhibitions.length === 4 ? "" : "lg:grid-cols-3"}`}
+    >
+      {exhibitions.map((exhibition) => (
+        <li key={exhibition.id}>
+          <ExhibitionCardView
+            exhibition={exhibition}
+            artists={artists}
+            showDemo={showDemo}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

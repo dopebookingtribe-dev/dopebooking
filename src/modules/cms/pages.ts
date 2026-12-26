@@ -15,7 +15,7 @@ import type {
  */
 
 export const PAGES = {
-  home: { title: "Home page", path: "/", builtins: [] },
+  home: { title: "Home page", path: "/", builtins: ["culture-index"] },
   about: { title: "About", path: "/about", builtins: [] },
   artists: {
     title: "Artists",
@@ -321,6 +321,7 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
       limit: 3,
       layout: "showcase",
     }),
+    builtin("culture", "culture-index"),
     section("dancefloor", "gallery", {
       heading: "From the dancefloor",
       body: "",
@@ -999,6 +1000,34 @@ export const DEFAULT_PAGES: Record<PageKey, PageContent> = {
   ),
 };
 
+/**
+ * Pages saved before a built-in block existed don't list it. This puts it
+ * where the default page has it, so it shows up on the site and in the
+ * editor, where it can be moved or hidden like any other section.
+ */
+export function withBuiltins(key: PageKey, content: PageContent): PageContent {
+  const has = (block: BuiltinBlock) =>
+    content.sections.some(
+      (section) =>
+        section.type === "builtin" && section.content.block === block,
+    );
+  const sections = [...content.sections];
+  const defaults = DEFAULT_PAGES[key].sections;
+  for (const block of PAGES[key].builtins as readonly BuiltinBlock[]) {
+    if (has(block)) continue;
+    const index = defaults.findIndex(
+      (section) =>
+        section.type === "builtin" && section.content.block === block,
+    );
+    const before = defaults[index - 1]?.id;
+    const at = sections.findIndex((section) => section.id === before);
+    sections.splice(at < 0 ? sections.length : at + 1, 0, defaults[index]);
+  }
+  return sections.length === content.sections.length
+    ? content
+    : { ...content, sections };
+}
+
 export const DEFAULT_SETTINGS: SiteSettings = {
   brand: {
     name: "DopeBooking",
@@ -1014,9 +1043,33 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     link: { label: "", href: "" },
     tone: "accent",
   },
+  // Seven items: more no longer fit beside cart, account and booking on a
+  // laptop. Everything else sits one level down, or in the footer.
   nav: [
     { label: "Artists", href: "/artists", children: [] },
     { label: "Events", href: "/events", children: [] },
+    { label: "Music", href: "/music", children: [] },
+    {
+      label: "Media",
+      href: "/gallery",
+      children: [
+        {
+          label: "Photos",
+          href: "/gallery",
+          description: "Festival photography",
+        },
+        {
+          label: "Videos",
+          href: "/videos",
+          description: "Aftermovies and live sets",
+        },
+        {
+          label: "News",
+          href: "/news",
+          description: "Guides, culture and behind the scenes",
+        },
+      ],
+    },
     {
       label: "Peppino Gallery",
       href: "/art-gallery",
@@ -1044,18 +1097,18 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       ],
     },
     {
-      label: "Media",
-      href: "/gallery",
+      label: "Domino Market",
+      href: "/shop",
       children: [
         {
-          label: "Photos",
-          href: "/gallery",
-          description: "Festival photography",
+          label: "All products",
+          href: "/shop",
+          description: "Merch, art and music",
         },
         {
-          label: "Videos",
-          href: "/videos",
-          description: "Aftermovies and live sets",
+          label: "Sell with us",
+          href: "/sell",
+          description: "Open a shop on Domino Market",
         },
       ],
     },
@@ -1063,6 +1116,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       label: "Services",
       href: "/services",
       children: [
+        {
+          label: "All services",
+          href: "/services",
+          description: "What we run besides bookings",
+        },
         {
           label: "Event promotion",
           href: "/services/promotion",
@@ -1078,11 +1136,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
           href: "/services/production",
           description: "Crews who shoot dancefloors",
         },
+        {
+          label: "About DopeBooking",
+          href: "/about",
+          description: "The agency and how to reach us",
+        },
       ],
     },
-    { label: "Music", href: "/music", children: [] },
-    { label: "Domino Market", href: "/shop", children: [] },
-    { label: "About", href: "/about", children: [] },
   ],
   cta: { label: "Book an artist", href: "/artists" },
   footer: {
@@ -1094,17 +1154,17 @@ export const DEFAULT_SETTINGS: SiteSettings = {
         links: [
           { label: "Artists", href: "/artists" },
           { label: "Events", href: "/events" },
-          { label: "Peppino Gallery", href: "/art-gallery" },
+          { label: "Music", href: "/music" },
           { label: "Photos", href: "/gallery" },
           { label: "Videos", href: "/videos" },
           { label: "News", href: "/news" },
+          { label: "Peppino Gallery", href: "/art-gallery" },
         ],
       },
       {
         heading: "Work with us",
         links: [
           { label: "Festival services", href: "/services" },
-          { label: "Music", href: "/music" },
           { label: "Domino Market", href: "/shop" },
           { label: "Sell with us", href: "/sell" },
           { label: "About", href: "/about" },

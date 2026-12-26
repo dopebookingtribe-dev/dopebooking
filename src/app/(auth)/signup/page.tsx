@@ -43,7 +43,7 @@ export default function SignupPage({ searchParams }: PageProps<"/signup">) {
           <NextInput searchParams={searchParams} />
         </Suspense>
       </AuthForm>
-      <p className="mt-8 text-sm text-muted">
+      <p className="mt-8 text-meta text-muted">
         Already have an account?{" "}
         <Link href="/login" className="text-text underline underline-offset-4">
           Sign in

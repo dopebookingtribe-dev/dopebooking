@@ -24,9 +24,9 @@ export function BookingRequestForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-8" noValidate>
-      <fieldset className="flex flex-col gap-6">
-        <legend className="mb-2 font-display text-3xl">The event</legend>
-        <div className="grid gap-6 sm:grid-cols-2">
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-4 font-display text-sub">The event</legend>
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field
             name="event_name"
             label="Event name"
@@ -41,7 +41,7 @@ export function BookingRequestForm({
             error={error("organisation")}
           />
         </div>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-3">
           <Field
             name="event_date"
             label="Date"
@@ -74,7 +74,7 @@ export function BookingRequestForm({
             ))}
           </SelectField>
         </div>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-3">
           <Field
             name="venue_name"
             label="Venue (optional)"
@@ -105,11 +105,11 @@ export function BookingRequestForm({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-6">
-        <legend className="mb-2 font-display text-3xl">
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-4 font-display text-sub">
           Budget &amp; details
         </legend>
-        <div className="grid gap-6 sm:grid-cols-[1fr_8rem]">
+        <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
           <Field
             name="budget_amount"
             label="Budget (optional)"
@@ -154,10 +154,15 @@ export function BookingRequestForm({
 
       <div className="flex flex-col gap-3">
         <FormStatus state={state} />
-        <Button type="submit" disabled={pending} className="self-start">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending}
+          className="sm:self-start"
+        >
           {pending ? "Sending…" : "Send booking request"}
         </Button>
-        <p className="text-sm text-muted">
+        <p className="text-meta text-muted">
           Sending a request is free and doesn&apos;t commit you to anything. We
           reply with availability and a quote.
         </p>

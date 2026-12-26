@@ -1,11 +1,20 @@
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
+import { PageHero } from "@/components/site/page-hero";
 import { StringArt } from "@/components/site/string-art";
-import { TiltHeading } from "@/components/site/tilt-heading";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { FilterBar, FilterChip, FilterGroup } from "@/components/ui/filters";
+import { Meta } from "@/components/ui/meta";
+import {
+  EmptyState,
+  PageSection,
+  SectionHeader,
+} from "@/components/ui/section";
+import { FormSkeleton } from "@/components/ui/skeletons";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { COUNTRIES, countryName } from "@/lib/countries";
+import type { PageFrame } from "@/modules/cms/components/page-frame";
 import { getSiteSettings } from "@/modules/cms/queries";
 import type { SectionOf } from "@/modules/cms/schema";
 import { ServiceRequestForm } from "@/modules/services/components/service-request-form";
@@ -18,13 +27,12 @@ import {
   type ArtCatalog,
 } from "../queries";
 import { disciplineLabels, TIMING_LABELS, type Timing } from "../schemas";
-import { ArtHeader, ArtShell, EmptyArt, TimingBadge } from "./art-ui";
-import { ArtArtistCardView } from "./artist-arch";
+import { ArtHang } from "./art-hang";
+import { ArtArtistGrid } from "./artist-arch";
 import { ArtistFilter } from "./artist-filter";
 import { ArtworkGrid } from "./artwork-grid";
 import { Constellation } from "./constellation";
-import { ExhibitionCardView } from "./exhibition-card";
-import { HeroWall } from "./hero-wall";
+import { ExhibitionCardView, ExhibitionGrid } from "./exhibition-card";
 import { PhotoCollections } from "./photo-collections";
 
 type Props = {
@@ -32,15 +40,17 @@ type Props = {
   showDemo: boolean;
   preview: boolean;
   first: boolean;
-  /** Logo above the headline of the opening wall. */
-  mark?: ReactNode;
+  /** The page's name: the opening is titled with it. */
+  title: string;
+  /** Logo and tabs of the page this opens. */
+  frame?: PageFrame;
 };
 
 function PreviewNote({ preview, text }: { preview: boolean; text: string }) {
   if (!preview) return null;
   return (
     <Container className="py-10">
-      <p className="rounded-(--radius) border border-dashed border-uv/60 p-6 text-sm text-uv">
+      <p className="rounded-panel border border-dashed border-uv/60 p-6 text-meta text-uv">
         {text}
       </p>
     </Container>
@@ -60,7 +70,8 @@ export async function ArtSection({
   showDemo,
   preview,
   first,
-  mark,
+  title,
+  frame,
 }: Props) {
   const c = section.content;
   const catalog = await getArtCatalog();
@@ -72,64 +83,42 @@ export async function ArtSection({
       const works = catalog.works
         .filter((work) => work.image)
         .slice(0, c.limit);
-      const Tag = first ? "h1" : "h2";
-      const text = (
-        <div className="relative z-10">
-          {mark ? <div className="mb-8">{mark}</div> : null}
-          <p className="font-label text-sm text-accent">Peppino Gallery</p>
-          <TiltHeading
-            as={Tag}
-            strength={22}
-            className="mt-5 text-[clamp(2.75rem,1rem+4.4vw,5.75rem)] leading-[0.95] text-balance"
-          >
-            {c.heading || "Peppino Gallery"}
-          </TiltHeading>
-          {c.body ? (
-            <p className="mt-7 max-w-[54ch] text-lg text-text/85 sm:text-xl">
-              {c.body}
-            </p>
-          ) : null}
-          <div className="mt-10 flex flex-wrap gap-3">
-            {c.link.label && c.link.href ? (
-              <ButtonLink href={c.link.href} size="lg">
-                {c.link.label}
-              </ButtonLink>
-            ) : null}
-            {c.secondary.label && c.secondary.href ? (
-              <ButtonLink href={c.secondary.href} variant="secondary" size="lg">
-                {c.secondary.label}
-              </ButtonLink>
-            ) : null}
-          </div>
-        </div>
-      );
       return (
-        <section
-          id={section.id}
-          className="relative isolate overflow-hidden border-b border-line"
-        >
+        <>
+          <PageHero
+            id={section.id}
+            title={title}
+            titleAs={first ? "h1" : "h2"}
+            lead={c.heading !== title ? c.heading : undefined}
+            body={c.body}
+            primary={c.link}
+            secondary={c.secondary}
+            emblem={
+              frame?.emblem ?? <StringArt variant={1} className="size-full" />
+            }
+            tabs={frame?.tabs}
+          />
           {works.length >= 3 ? (
-            <Container className="grid min-h-[86svh] grid-cols-[minmax(0,1fr)] items-center gap-12 py-14 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-              {text}
-              <HeroWall works={works} />
-            </Container>
-          ) : (
-            <>
-              <StringArt className="pointer-events-none absolute top-1/2 -right-48 -z-10 w-[52rem] max-w-none -translate-y-1/2 opacity-50" />
-              <Container className="flex min-h-[70svh] items-center py-20">
-                <div className="max-w-3xl">{text}</div>
+            <section
+              aria-label="Selected artworks"
+              className="page-section pt-block pb-section"
+            >
+              <Container>
+                <h2 className="sr-only">Selected artworks</h2>
+                <ArtHang works={works} />
               </Container>
-              <PreviewNote
-                preview={preview}
-                text={
-                  catalog.ready
-                    ? "The salon wall appears once at least three published artworks have images."
-                    : notReady
-                }
-              />
-            </>
+            </section>
+          ) : (
+            <PreviewNote
+              preview={preview}
+              text={
+                catalog.ready
+                  ? "Selected artworks appear once at least three published artworks have images."
+                  : notReady
+              }
+            />
           )}
-        </section>
+        </>
       );
     }
 
@@ -146,8 +135,8 @@ export async function ArtSection({
       const [lead, ...rest] = list;
       const artists = artistMap(catalog);
       return (
-        <ArtShell id={section.id} label={c.heading || "Exhibitions"}>
-          <ArtHeader heading={c.heading} body={c.body} link={c.link} />
+        <PageSection id={section.id} label={c.heading || "Exhibitions"}>
+          <SectionHeader heading={c.heading} body={c.body} link={c.link} />
           <ExhibitionCardView
             exhibition={lead}
             artists={artists}
@@ -155,19 +144,15 @@ export async function ArtSection({
             showDemo={showDemo}
           />
           {rest.length ? (
-            <ul className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((exhibition) => (
-                <li key={exhibition.id} className="art-reveal">
-                  <ExhibitionCardView
-                    exhibition={exhibition}
-                    artists={artists}
-                    showDemo={showDemo}
-                  />
-                </li>
-              ))}
-            </ul>
+            <div className="mt-10">
+              <ExhibitionGrid
+                exhibitions={rest}
+                artists={artists}
+                showDemo={showDemo}
+              />
+            </div>
           ) : null}
-        </ArtShell>
+        </PageSection>
       );
     }
 
@@ -183,20 +168,14 @@ export async function ArtSection({
       }
       const counts = memberCounts(catalog);
       return (
-        <ArtShell id={section.id} label={c.heading || "Artists"} band>
-          <ArtHeader heading={c.heading} body={c.body} link={c.link} />
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-14 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
-            {list.map((artist) => (
-              <li key={artist.id} className="art-reveal">
-                <ArtArtistCardView
-                  artist={artist}
-                  memberCount={counts[artist.id]}
-                  showDemo={showDemo}
-                />
-              </li>
-            ))}
-          </ul>
-        </ArtShell>
+        <PageSection id={section.id} label={c.heading || "Artists"} band>
+          <SectionHeader heading={c.heading} body={c.body} link={c.link} />
+          <ArtArtistGrid
+            artists={list}
+            memberCounts={counts}
+            showDemo={showDemo}
+          />
+        </PageSection>
       );
     }
 
@@ -211,10 +190,10 @@ export async function ArtSection({
         );
       }
       return (
-        <ArtShell id={section.id} label={c.heading || "Artworks"}>
-          <ArtHeader heading={c.heading} body={c.body} link={c.link} />
+        <PageSection id={section.id} label={c.heading || "Artworks"}>
+          <SectionHeader heading={c.heading} body={c.body} link={c.link} />
           <ArtworkGrid works={list} showDemo={showDemo} />
-        </ArtShell>
+        </PageSection>
       );
     }
 
@@ -233,10 +212,10 @@ export async function ArtSection({
         );
       }
       return (
-        <ArtShell id={section.id} label={c.heading || "Gallery highlights"}>
-          <ArtHeader heading={c.heading} body={c.body} link={c.link} />
+        <PageSection id={section.id} label={c.heading || "Gallery highlights"}>
+          <SectionHeader heading={c.heading} body={c.body} link={c.link} />
           <PhotoCollections photos={photos} showSource />
-        </ArtShell>
+        </PageSection>
       );
     }
 
@@ -269,8 +248,8 @@ export async function ArtSection({
       // Keep ring order stable and readable: alphabetical.
       picked.sort((a, b) => a.name.localeCompare(b.name));
       return (
-        <ArtShell id={section.id} label={c.heading || "Made together"} band>
-          <ArtHeader heading={c.heading} body={c.body} link={c.link} />
+        <PageSection id={section.id} label={c.heading || "Made together"} band>
+          <SectionHeader heading={c.heading} body={c.body} link={c.link} />
           <Constellation
             nodes={picked.map((artist) => ({
               id: artist.id,
@@ -288,7 +267,7 @@ export async function ArtSection({
               works: link.works,
             }))}
           />
-        </ArtShell>
+        </PageSection>
       );
     }
 
@@ -316,30 +295,30 @@ export async function ArtSection({
         );
       }
       return (
-        <ArtShell id={section.id} label={c.heading || "Festivals"}>
-          <ArtHeader heading={c.heading} body={c.body} link={c.link} />
+        <PageSection id={section.id} label={c.heading || "Festivals"}>
+          <SectionHeader heading={c.heading} body={c.body} link={c.link} />
           <ul className="divide-y divide-line border-y border-line">
             {shows.map(({ festival, exhibitions }) => (
               <li
                 key={festival.id}
-                className="grid gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-baseline"
+                className="page-grid gap-y-3 py-5 md:items-baseline"
               >
-                <div>
-                  <h3 className="font-display text-3xl">{festival.name}</h3>
-                  <p className="mt-1 font-label text-sm text-muted">
+                <div className="col-span-full md:col-span-3 lg:col-span-5">
+                  <h3 className="font-display text-sub">{festival.name}</h3>
+                  <Meta className="mt-1">
                     {[festival.city, countryName(festival.country)]
                       .filter(Boolean)
                       .join(", ")}
-                  </p>
+                  </Meta>
                 </div>
-                <ul className="flex flex-wrap gap-2">
+                <ul className="col-span-full md:col-span-5 lg:col-span-7">
                   {exhibitions.map((e) => (
                     <li key={e.id}>
                       <Link
                         href={`/art-gallery/exhibitions/${e.slug}`}
-                        className="inline-flex min-h-11 items-center gap-3 rounded-full border border-line-strong px-4 text-sm transition-colors hover:border-accent hover:text-accent"
+                        className="inline-flex min-h-control items-baseline gap-4 py-2 text-lead underline-offset-4 hover:text-accent hover:underline"
                       >
-                        <span className="font-label text-accent">
+                        <span className="text-meta text-muted">
                           {e.startsOn?.slice(0, 4) ?? "TBA"}
                         </span>
                         {e.title}
@@ -350,7 +329,7 @@ export async function ArtSection({
               </li>
             ))}
           </ul>
-        </ArtShell>
+        </PageSection>
       );
     }
   }
@@ -385,130 +364,127 @@ export async function ArtExhibitionIndex({ view }: { view?: string }) {
     key === "all" ? catalog.exhibitions.length : groups[key].length;
 
   return (
-    <Container className="py-14 sm:py-20">
-      <nav
-        aria-label="Exhibitions by time"
-        className="-mx-(--gutter) mb-14 [scrollbar-width:none] overflow-x-auto px-(--gutter)"
-      >
-        <ul className="flex gap-2">
-          {VIEWS.map((key) => (
-            <li key={key} className="shrink-0">
-              <Link
-                href={
-                  key === "all"
-                    ? "/art-gallery/exhibitions"
-                    : `/art-gallery/exhibitions?view=${key}`
-                }
-                aria-current={active === key ? "page" : undefined}
-                scroll={false}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm transition-colors ${
-                  active === key
-                    ? "border-accent bg-accent text-accent-ink"
-                    : "border-line-strong hover:border-uv hover:text-uv"
-                }`}
-              >
-                {label(key)}
-                <span
-                  className={`font-label text-xs ${active === key ? "text-accent-ink/70" : "text-muted"}`}
+    <Container className="pb-section">
+      {catalog.exhibitions.length ? (
+        <FilterBar
+          result={`${count(active)} ${count(active) === 1 ? "exhibition" : "exhibitions"}`}
+        >
+          <FilterGroup label="Exhibitions by time">
+            {VIEWS.map((key) => (
+              <li key={key}>
+                <FilterChip
+                  href={
+                    key === "all"
+                      ? "/art-gallery/exhibitions"
+                      : `/art-gallery/exhibitions?view=${key}`
+                  }
+                  active={active === key}
+                  count={count(key)}
                 >
-                  {count(key)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {!catalog.exhibitions.length ? (
-        <EmptyArt
-          title="Exhibitions are on their way"
-          body="The first exhibitions will appear here once they are published. Planning a festival? Tell us about it."
-        />
-      ) : null}
-
-      {(active === "all" || active === "current") && groups.current.length ? (
-        <section aria-labelledby="now-heading" className="mb-20">
-          <h2
-            id="now-heading"
-            className="mb-8 flex items-center gap-3 font-display text-3xl"
-          >
-            <TimingBadge timing="current" />{" "}
-            <span className="sr-only">Now on view</span>
-          </h2>
-          <div className="flex flex-col gap-10">
-            {groups.current.map((e, i) => (
-              <ExhibitionCardView
-                key={e.id}
-                exhibition={e}
-                artists={artists}
-                variant="feature"
-                priority={i === 0}
-                showDemo={settings.showDemoLabels}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {(active === "all" || active === "upcoming") && groups.upcoming.length ? (
-        <section aria-labelledby="upcoming-heading" className="mb-20">
-          <ArtHeader heading="Upcoming" id="upcoming-heading" />
-          <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {groups.upcoming.map((e) => (
-              <li key={e.id} className="art-reveal">
-                <ExhibitionCardView
-                  exhibition={e}
-                  artists={artists}
-                  showDemo={settings.showDemoLabels}
-                />
+                  {label(key)}
+                </FilterChip>
               </li>
             ))}
-          </ul>
-        </section>
-      ) : null}
+          </FilterGroup>
+        </FilterBar>
+      ) : (
+        <NoExhibitions
+          works={catalog.works.filter((work) => work.image).slice(0, 4)}
+        />
+      )}
 
-      {(active === "all" || active === "past") && groups.past.length ? (
-        <section aria-labelledby="archive-heading">
-          <ArtHeader
-            heading="Archive"
-            id="archive-heading"
-            body="Every exhibition we have curated, with its artists, works and photography."
-          />
-          {years.map((year) => (
-            <div
-              key={year}
-              className="grid gap-6 border-t border-line py-10 lg:grid-cols-[10rem_minmax(0,1fr)]"
-            >
-              <h3 className="font-display text-5xl text-accent lg:sticky lg:top-24 lg:self-start">
-                {year}
-              </h3>
-              <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
-                {groups.past
-                  .filter(
-                    (e) => (e.startsOn?.slice(0, 4) ?? "Undated") === year,
-                  )
-                  .map((e) => (
-                    <li key={e.id} className="art-reveal">
-                      <ExhibitionCardView
-                        exhibition={e}
-                        artists={artists}
-                        showDemo={settings.showDemoLabels}
-                      />
-                    </li>
-                  ))}
-              </ul>
+      <div className="flex flex-col gap-section">
+        {(active === "all" || active === "current") && groups.current.length ? (
+          <section aria-labelledby="now-heading">
+            <SectionHeader heading="Now on view" id="now-heading" />
+            <div className="flex flex-col gap-10">
+              {groups.current.map((e, i) => (
+                <ExhibitionCardView
+                  key={e.id}
+                  exhibition={e}
+                  artists={artists}
+                  variant="feature"
+                  priority={i === 0}
+                  showDemo={settings.showDemoLabels}
+                />
+              ))}
             </div>
-          ))}
-        </section>
-      ) : null}
+          </section>
+        ) : null}
 
-      {catalog.exhibitions.length && active !== "all" && !count(active) ? (
-        <EmptyArt
+        {(active === "all" || active === "upcoming") &&
+        groups.upcoming.length ? (
+          <section aria-labelledby="upcoming-heading">
+            <SectionHeader heading="Upcoming" id="upcoming-heading" />
+            <ExhibitionGrid
+              exhibitions={groups.upcoming}
+              artists={artists}
+              showDemo={settings.showDemoLabels}
+            />
+          </section>
+        ) : null}
+
+        {(active === "all" || active === "past") && groups.past.length ? (
+          <section aria-labelledby="archive-heading">
+            <SectionHeader
+              heading="Archive"
+              id="archive-heading"
+              body="Every exhibition we have curated, with its artists, works and photography."
+            />
+            {years.map((year) => (
+              <div
+                key={year}
+                className="page-grid gap-y-5 border-t border-line py-7"
+              >
+                <h3 className="col-span-full font-display text-section lg:sticky lg:top-24 lg:col-span-2 lg:self-start">
+                  {year}
+                </h3>
+                <div className="col-span-full lg:col-span-10">
+                  <ExhibitionGrid
+                    exhibitions={groups.past.filter(
+                      (e) => (e.startsOn?.slice(0, 4) ?? "Undated") === year,
+                    )}
+                    artists={artists}
+                    showDemo={settings.showDemoLabels}
+                  />
+                </div>
+              </div>
+            ))}
+          </section>
+        ) : null}
+      </div>
+
+      {catalog.exhibitions.length && !count(active) ? (
+        <EmptyState
           title={`Nothing ${active === "past" ? "in the archive" : label(active).toLowerCase()} right now`}
-          body="See all exhibitions for the full list."
+          primary={{
+            label: "Show all exhibitions",
+            href: "/art-gallery/exhibitions",
+          }}
         />
       ) : null}
     </Container>
+  );
+}
+
+/** No exhibition published yet: say so and show works that already are. */
+function NoExhibitions({ works }: { works: ArtCatalog["works"] }) {
+  return (
+    <div className="pt-block">
+      <EmptyState
+        title="No exhibitions published yet"
+        body="Dates, artists and photos of each exhibition get a permanent page here."
+        primary={{ label: "Meet the artists", href: "/art-gallery/artists" }}
+      />
+      {works.length ? (
+        <section aria-labelledby="works-meanwhile" className="mt-block">
+          <h3 id="works-meanwhile" className="mb-5 text-lead font-semibold">
+            Works by our artists
+          </h3>
+          <ArtHang works={works} />
+        </section>
+      ) : null}
+    </div>
   );
 }
 
@@ -518,7 +494,7 @@ export async function ArtArtistIndex({ discipline }: { discipline?: string }) {
     getSiteSettings(),
   ]);
   return (
-    <Container className="py-14 sm:py-20">
+    <Container className="pb-section">
       {catalog.artists.length ? (
         <ArtistFilter
           artists={catalog.artists}
@@ -527,10 +503,16 @@ export async function ArtArtistIndex({ discipline }: { discipline?: string }) {
           showDemo={settings.showDemoLabels}
         />
       ) : (
-        <EmptyArt
-          title="Artist profiles are on their way"
-          body="Profiles appear here as soon as they are published."
-        />
+        <div className="pt-block">
+          <EmptyState
+            title="No artist profiles yet"
+            body="Painters, sculptors and digital artists who show with us get a page here."
+            primary={{
+              label: "Collaborate with us",
+              href: "/art-gallery/collaborate",
+            }}
+          />
+        </div>
       )}
     </Container>
   );
@@ -547,19 +529,19 @@ async function InquiryForm({ artist }: { artist?: string }) {
       `/art-gallery/collaborate${invited ? `?artist=${invited.slug}` : ""}#inquiry`,
     );
     return (
-      <div className="mt-8">
+      <div className="mt-6">
         {invited ? (
-          <p className="mb-4 max-w-lg text-lg">
+          <p className="mb-3 max-w-[56ch] text-lead">
             You&apos;re inviting{" "}
             <span className="text-accent">{invited.name}</span>. We&apos;ll add
             them to your inquiry.
           </p>
         ) : null}
-        <p className="max-w-lg text-lg text-muted">
+        <p className="max-w-[56ch] text-lead text-muted">
           Create a free account or sign in to send your inquiry. You&apos;ll
           follow its status and talk to our team in one place.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink href={`/signup?next=${next}`}>Create account</ButtonLink>
           <ButtonLink href={`/login?next=${next}`} variant="secondary">
             Sign in
@@ -569,7 +551,7 @@ async function InquiryForm({ artist }: { artist?: string }) {
     );
   }
   return (
-    <div className="mt-10">
+    <div className="mt-8">
       <ServiceRequestForm
         types={["art_gallery"]}
         countries={COUNTRIES}
@@ -584,20 +566,23 @@ async function InquiryForm({ artist }: { artist?: string }) {
 
 export function ArtInquiryArea({ artist }: { artist?: string }) {
   return (
-    <Container className="py-16 sm:py-24">
-      <div className="max-w-3xl rounded-(--radius) border border-line bg-surface-1 p-6 sm:p-10">
-        <p className="font-label text-sm text-accent">Collaboration inquiry</p>
-        <h2 className="mt-3 font-display text-headline">
-          Tell us about your event
-        </h2>
-        <p className="mt-4 max-w-[56ch] text-muted">
-          The date, the place and what you imagine. Approximate answers are
-          fine; we reply with a concept, artists and a quote.
-        </p>
-        <Suspense fallback={<p className="mt-8 text-muted">Loading…</p>}>
-          <InquiryForm artist={artist} />
-        </Suspense>
+    <PageSection label="Collaboration inquiry">
+      <div className="section-rule page-grid gap-y-6">
+        <div className="col-span-full lg:col-span-4">
+          <h2 className="font-display text-section text-balance">
+            Tell us about your event
+          </h2>
+          <p className="mt-3 max-w-[44ch] text-lead text-muted">
+            The date, the place and what you imagine. Approximate answers are
+            fine; we reply with a concept, artists and a quote.
+          </p>
+        </div>
+        <div className="col-span-full lg:col-span-7 lg:col-start-6">
+          <Suspense fallback={<FormSkeleton />}>
+            <InquiryForm artist={artist} />
+          </Suspense>
+        </div>
       </div>
-    </Container>
+    </PageSection>
   );
 }

@@ -1,30 +1,35 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Kaleidoscope } from "@/components/site/kaleidoscope";
+import { HomeHero } from "@/components/site/home-hero";
+import { Mandala } from "@/components/site/mandala";
+import { PageHero } from "@/components/site/page-hero";
 import { StringArt } from "@/components/site/string-art";
-import { TiltHeading } from "@/components/site/tilt-heading";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { Meta } from "@/components/ui/meta";
+import { Icon } from "@/components/ui/icons";
 import { Picture } from "@/components/ui/picture";
+import { PageSection, SectionHeader } from "@/components/ui/section";
 import { CONTAINERS, mobileSource } from "@/modules/media/image-specs";
 import {
   ArtistCard,
+  ArtistGrid,
   ArtistRow,
 } from "@/modules/artists/components/artist-card";
 import { getPublishedArtists } from "@/modules/artists/queries";
-import { EventFeature } from "@/modules/events/components/event-feature";
+import { EventShowcase } from "@/modules/events/components/event-feature";
 import { EventRow } from "@/modules/events/components/event-row";
 import { getPublishedEvents } from "@/modules/events/queries";
 import { PhotoGrid } from "@/modules/galleries/components/photo-grid";
-import { ProductCard } from "@/modules/marketplace/components/product-card";
+import { ProductGrid } from "@/modules/marketplace/components/product-card";
 import { getShopProducts } from "@/modules/marketplace/queries";
-import { PostCard } from "@/modules/posts/components/post-card";
+import { PostGrid } from "@/modules/posts/components/post-card";
 import { getPublishedPosts } from "@/modules/posts/queries";
 import { VideoCard } from "@/modules/videos/components/video-card";
 import { getPublishedVideos } from "@/modules/videos/queries";
 import { photoCredit } from "@/lib/photo-credit";
 import type { CmsImage } from "../queries";
 import type { CmsLink, SectionOf, SectionType } from "../schema";
+import type { PageFrame } from "./page-frame";
 
 export type SectionProps<T extends SectionType> = {
   section: SectionOf<T>;
@@ -84,69 +89,20 @@ export function Paragraphs({
   );
 }
 
-function Shell({
-  id,
-  label,
-  band = false,
-  children,
-}: {
-  id: string;
-  label: string;
-  band?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      id={id}
-      aria-label={label}
-      className={`scroll-mt-20 py-20 sm:py-28 ${band ? "bg-surface-1" : ""}`}
-    >
-      <Container>{children}</Container>
-    </section>
-  );
-}
-
-function Header({
-  heading,
-  body,
-  link,
-}: {
-  heading: string;
-  body?: string;
-  link?: CmsLink;
-}) {
-  if (!heading && !body && !(link && hasLink(link))) return null;
-  return (
-    <div className="mb-12 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 sm:mb-14">
-      <div className="max-w-3xl">
-        {heading ? (
-          <h2 className="font-display text-headline text-balance">{heading}</h2>
-        ) : null}
-        {body ? (
-          <p className="mt-5 max-w-[60ch] text-lg text-muted">{body}</p>
-        ) : null}
-      </div>
-      {link && hasLink(link) ? (
-        <ButtonLink href={link.href} variant="text">
-          {link.label}
-        </ButtonLink>
-      ) : null}
-    </div>
-  );
-}
-
 function Ctas({
   primary,
   secondary,
-  size = "lg",
+  size = "md",
+  className = "mt-6",
 }: {
   primary: CmsLink;
   secondary?: CmsLink;
   size?: "md" | "lg";
+  className?: string;
 }) {
   if (!hasLink(primary) && !(secondary && hasLink(secondary))) return null;
   return (
-    <div className="mt-10 flex flex-wrap gap-3">
+    <div className={`flex flex-wrap gap-3 ${className}`}>
       {hasLink(primary) ? (
         <ButtonLink href={primary.href} size={size}>
           {primary.label}
@@ -165,7 +121,7 @@ function EmptyNote({ preview, text }: { preview: boolean; text: string }) {
   if (!preview) return null;
   return (
     <Container className="py-10">
-      <p className="rounded-(--radius) border border-dashed border-uv/60 p-6 text-sm text-uv">
+      <p className="rounded-panel border border-dashed border-uv/60 p-6 text-meta text-uv">
         {text}
       </p>
     </Container>
@@ -176,236 +132,74 @@ function EmptyNote({ preview, text }: { preview: boolean; text: string }) {
 // Hero
 // ---------------------------------------------------------------------------
 
-/** A round lens: the photo seen through a circle with a ring that opens. */
-function Lens({
-  image,
-  sizes,
-  priority = false,
-  className = "",
-}: {
-  image: CmsImage;
-  sizes: string;
-  priority?: boolean;
-  className?: string;
-}) {
-  return (
-    <figure className={`group/lens relative ${className}`}>
-      <div
-        className={`relative ${CONTAINERS.lens} overflow-hidden rounded-full bg-surface-2 outline-2 outline-offset-[10px] outline-line transition-[outline-color,outline-offset] duration-500 ease-(--ease-out) group-hover/lens:outline-offset-[18px] group-hover/lens:outline-accent`}
-      >
-        <Picture
-          image={image}
-          sizes={sizes}
-          priority={priority}
-          className="transition-transform duration-[1.2s] ease-(--ease-out) group-hover/lens:scale-110 group-hover/lens:rotate-3"
-        />
-      </div>
-      {image.credit ? (
-        <figcaption className="mt-8 text-center font-label text-sm text-muted">
-          {photoCredit(image.credit)}
-        </figcaption>
-      ) : null}
-    </figure>
-  );
-}
-
+/**
+ * Home uses the "kaleidoscope" layout; every other layout is the same page
+ * opening with a different right-hand side, so pages line up with each other.
+ */
 export function HeroSection({
   section,
   images,
   first,
-  mark,
+  frame,
 }: SectionProps<"hero"> & {
-  /** A logo for the compact layout, shown whole instead of the photo circle. */
-  mark?: ReactNode;
+  /** Logo, tabs and picture treatment of the page this opens. */
+  frame?: PageFrame;
 }) {
   const c = section.content;
   const image = c.image ? images[c.image] : undefined;
-  const layout =
-    (c.layout === "image" ||
-      c.layout === "split" ||
-      c.layout === "kaleidoscope") &&
-    !image
-      ? "string-art"
-      : c.layout;
-  const headingTag = first ? "h1" : "h2";
+  const titleAs = first ? "h1" : "h2";
 
-  if (layout === "compact") {
+  if (c.layout === "kaleidoscope") {
     return (
-      <section
+      <HomeHero
         id={section.id}
-        className="relative isolate overflow-hidden border-b border-line"
-      >
-        <Container className="grid items-center gap-10 py-14 sm:py-20 md:grid-cols-[minmax(0,1fr)_auto]">
-          <div>
-            <TiltHeading
-              as={headingTag}
-              strength={24}
-              className="max-w-4xl text-display text-balance"
-            >
-              {c.heading}
-            </TiltHeading>
-            {c.body ? (
-              <p className="mt-6 max-w-[56ch] text-lg text-muted">{c.body}</p>
-            ) : null}
-            <Ctas primary={c.primary} secondary={c.secondary} size="md" />
-          </div>
-          {mark ? (
-            <div className="order-first md:order-none">{mark}</div>
-          ) : image ? (
-            <div
-              aria-hidden
-              className="relative hidden size-64 overflow-hidden rounded-full outline-2 outline-offset-8 outline-line md:block lg:size-80"
-            >
-              <Kaleidoscope
-                src={image.url}
-                segments={8}
-                centerX={0.5}
-                centerY={0.5}
-                className="absolute inset-0 size-full"
-              />
-            </div>
-          ) : (
-            <StringArt
-              variant={1}
-              className="pointer-events-none hidden size-64 opacity-60 md:block lg:size-80"
-            />
-          )}
-        </Container>
-      </section>
+        title={c.heading}
+        titleAs={titleAs}
+        body={c.body}
+        primary={c.primary}
+        secondary={c.secondary}
+        image={image}
+      />
     );
   }
 
-  if (layout === "kaleidoscope" && image) {
-    return (
-      <section
-        id={section.id}
-        className="relative isolate flex min-h-[90svh] flex-col justify-end overflow-hidden border-b border-line"
-      >
-        <Kaleidoscope
-          src={image.url}
-          open={first}
-          spotlight
-          className="absolute inset-0 -z-20 size-full"
-        />
-        <div
-          aria-hidden
-          className="spot-veil absolute inset-0 -z-10 hidden sm:block"
-          style={{
-            background: `linear-gradient(90deg, var(--bg) 18%, color-mix(in oklab, var(--bg) ${c.overlay + 10}%, transparent) 46%, transparent 78%), linear-gradient(0deg, var(--bg) 4%, transparent 42%)`,
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-t from-bg from-45% via-bg/70 via-60% to-transparent to-80% sm:hidden"
-        />
-        <div aria-hidden className="spot-ring -z-10 hidden sm:block" />
-        <Container className="pt-36 pb-16 sm:pb-24">
-          <TiltHeading
-            as={headingTag}
-            letters
-            className="max-w-[12ch] text-display"
-          >
-            {c.heading}
-          </TiltHeading>
-          {c.body ? (
-            <p className="mt-8 max-w-[34rem] text-lg text-text/80">{c.body}</p>
-          ) : null}
-          <Ctas primary={c.primary} secondary={c.secondary} />
-        </Container>
-      </section>
-    );
-  }
+  const shared = {
+    id: section.id,
+    title: c.heading,
+    titleAs,
+    body: c.body,
+    primary: c.primary,
+    secondary: c.secondary,
+    tabs: frame?.tabs,
+  } as const;
+  const asPhoto =
+    c.layout === "image" ||
+    c.layout === "split" ||
+    (c.layout === "compact" &&
+      !frame?.emblem &&
+      frame?.compactPicture === "photo");
 
-  if (layout === "image" && image) {
-    const overlay = c.overlay;
+  if (asPhoto && image) {
     const mobileImage = c.mobileImage ? images[c.mobileImage] : undefined;
     return (
-      <section
-        id={section.id}
-        className="relative isolate flex min-h-[88svh] items-end overflow-hidden border-b border-line"
-      >
-        <Picture
-          image={image}
-          mobile={mobileSource(mobileImage, "portrait")}
-          sizes="100vw"
-          priority={first}
-          className="-z-20"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10"
-          style={{
-            background: `linear-gradient(to top, var(--bg) 0%, color-mix(in oklab, var(--bg) ${overlay}%, transparent) 42%, color-mix(in oklab, var(--bg) ${Math.round(overlay / 3)}%, transparent) 100%), linear-gradient(to right, color-mix(in oklab, var(--bg) ${overlay}%, transparent), transparent 70%)`,
-          }}
-        />
-        <Container className="pt-40 pb-16 sm:pb-24">
-          <TiltHeading
-            as={headingTag}
-            className="max-w-[13ch] text-display text-balance"
-          >
-            {c.heading}
-          </TiltHeading>
-          {c.body ? (
-            <p className="mt-8 max-w-[34rem] text-lg text-text/85">{c.body}</p>
-          ) : null}
-          <Ctas primary={c.primary} secondary={c.secondary} />
-          {image.credit ? (
-            <p className="mt-12 font-label text-sm text-muted">
-              {photoCredit(image.credit)}
-            </p>
-          ) : null}
-        </Container>
-      </section>
+      <PageHero
+        {...shared}
+        photo={{ image, mobile: mobileSource(mobileImage, "belowMd") }}
+      />
     );
   }
-
-  if (layout === "split" && image) {
-    return (
-      <section
-        id={section.id}
-        className="relative isolate overflow-hidden border-b border-line"
-      >
-        <Container className="grid items-center gap-16 py-16 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
-          <div>
-            <TiltHeading as={headingTag} className="text-display text-balance">
-              {c.heading}
-            </TiltHeading>
-            {c.body ? (
-              <p className="mt-8 max-w-[34rem] text-lg text-muted">{c.body}</p>
-            ) : null}
-            <Ctas primary={c.primary} secondary={c.secondary} />
-          </div>
-          <Lens
-            image={image}
-            priority={first}
-            sizes="(min-width: 1024px) 40vw, 80vw"
-            className="mx-auto w-full max-w-[30rem]"
-          />
-        </Container>
-      </section>
-    );
-  }
-
-  // No photo yet: the string-art figure stands in.
   return (
-    <section
-      id={section.id}
-      className="relative isolate overflow-hidden border-b border-line"
-    >
-      <StringArt className="pointer-events-none absolute top-0 -right-[30%] -z-10 w-[92%] max-w-none -translate-y-[16%] opacity-90 sm:top-1/2 sm:-right-[40%] sm:w-[85%] sm:-translate-y-1/2 sm:opacity-50 lg:-right-[6%] lg:w-[56%] lg:opacity-100" />
-      <Container className="flex min-h-[82svh] flex-col justify-end pt-40 pb-16 sm:justify-center sm:py-28">
-        <TiltHeading
-          as={headingTag}
-          className="max-w-[11ch] text-display text-balance"
-        >
-          {c.heading}
-        </TiltHeading>
-        {c.body ? (
-          <p className="mt-8 max-w-[34rem] text-lg text-muted">{c.body}</p>
-        ) : null}
-        <Ctas primary={c.primary} secondary={c.secondary} />
-      </Container>
-    </section>
+    <PageHero
+      {...shared}
+      emblem={
+        frame?.emblem ??
+        (image && c.layout === "compact" ? (
+          <Mandala image={image} resolution={640} className="size-full" />
+        ) : (
+          <StringArt variant={1} className="size-full" />
+        ))
+      }
+    />
   );
 }
 
@@ -438,19 +232,19 @@ export async function ArtistsSection({
 
   const [lead, ...rest] = artists;
   return (
-    <Shell id={section.id} label={c.heading || "Artists"}>
-      <Header heading={c.heading} body={c.body} link={c.link} />
-      {c.layout === "editorial" && artists.length >= 2 ? (
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
+    <PageSection id={section.id} label={c.heading || "Artists"}>
+      <SectionHeader heading={c.heading} body={c.body} link={c.link} />
+      {c.layout === "editorial" && artists.length >= 3 ? (
+        <div className="page-grid items-center gap-y-8">
+          <div className="col-span-full md:col-span-4 lg:col-span-5">
             <ArtistCard
               artist={lead}
-              size="feature"
               headingLevel={3}
               showDemo={showDemo}
+              sizes="(min-width: 768px) 42vw, 92vw"
             />
           </div>
-          <ul className="flex flex-col divide-y divide-line border-y border-line lg:col-span-5 lg:self-center">
+          <ul className="col-span-full flex flex-col divide-y divide-line border-y border-line md:col-span-4 lg:col-span-6 lg:col-start-7">
             {rest.map((artist) => (
               <li key={artist.id}>
                 <ArtistRow artist={artist} showDemo={showDemo} />
@@ -459,19 +253,9 @@ export async function ArtistsSection({
           </ul>
         </div>
       ) : (
-        <ul className="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-4">
-          {artists.map((artist) => (
-            <li key={artist.id}>
-              <ArtistCard
-                artist={artist}
-                headingLevel={3}
-                showDemo={showDemo}
-              />
-            </li>
-          ))}
-        </ul>
+        <ArtistGrid artists={artists} headingLevel={3} showDemo={showDemo} />
       )}
-    </Shell>
+    </PageSection>
   );
 }
 
@@ -491,23 +275,11 @@ export async function EventsSection({
       />
     );
   }
-  const [lead, ...rest] = events;
   return (
-    <Shell id={section.id} label={c.heading || "Events"}>
-      <Header heading={c.heading} body={c.body} link={c.link} />
+    <PageSection id={section.id} label={c.heading || "Events"}>
+      <SectionHeader heading={c.heading} body={c.body} link={c.link} />
       {c.layout === "showcase" ? (
-        <>
-          <EventFeature event={lead} showDemo={showDemo} />
-          {rest.length ? (
-            <ul className="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-6">
-              {rest.map((event) => (
-                <li key={event.id}>
-                  <EventFeature event={event} showDemo={showDemo} compact />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </>
+        <EventShowcase events={events} showDemo={showDemo} />
       ) : (
         <ul className="border-t border-line">
           {events.map((event) => (
@@ -517,7 +289,7 @@ export async function EventsSection({
           ))}
         </ul>
       )}
-    </Shell>
+    </PageSection>
   );
 }
 
@@ -537,10 +309,10 @@ export function GallerySection({
     );
   }
   return (
-    <Shell id={section.id} label={c.heading || "Photos"}>
-      <Header heading={c.heading} body={c.body} link={c.link} />
+    <PageSection id={section.id} label={c.heading || "Photos"}>
+      <SectionHeader heading={c.heading} body={c.body} link={c.link} />
       <PhotoGrid images={photos} layout={c.layout} />
-    </Shell>
+    </PageSection>
   );
 }
 
@@ -563,16 +335,10 @@ export async function PostsSection({
     );
   }
   return (
-    <Shell id={section.id} label={c.heading || "Latest news"}>
-      <Header heading={c.heading} body={c.body} link={c.link} />
-      <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => (
-          <li key={post.id}>
-            <PostCard post={post} showDemo={showDemo} />
-          </li>
-        ))}
-      </ul>
-    </Shell>
+    <PageSection id={section.id} label={c.heading || "Latest news"}>
+      <SectionHeader heading={c.heading} body={c.body} link={c.link} />
+      <PostGrid posts={posts} showDemo={showDemo} />
+    </PageSection>
   );
 }
 
@@ -592,12 +358,12 @@ export async function VideosSection({
   }
   const [lead, ...rest] = videos;
   return (
-    <Shell id={section.id} label={c.heading || "Videos"} band>
-      <Header heading={c.heading} body={c.body} link={c.link} />
+    <PageSection id={section.id} label={c.heading || "Videos"} band>
+      <SectionHeader heading={c.heading} body={c.body} link={c.link} />
       {c.layout === "feature" && rest.length ? (
-        <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid gap-gap lg:grid-cols-[2fr_1fr]">
           <VideoCard video={lead} />
-          <ul className="flex flex-col gap-8">
+          <ul className="grid gap-gap sm:grid-cols-2 lg:grid-cols-1">
             {rest.map((video) => (
               <li key={video.id}>
                 <VideoCard video={video} />
@@ -606,7 +372,9 @@ export async function VideosSection({
           </ul>
         </div>
       ) : (
-        <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          className={`grid gap-x-gap gap-y-10 ${videos.length === 1 ? "lg:max-w-[60rem]" : videos.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}
+        >
           {videos.map((video) => (
             <li key={video.id}>
               <VideoCard video={video} />
@@ -614,7 +382,7 @@ export async function VideosSection({
           ))}
         </ul>
       )}
-    </Shell>
+    </PageSection>
   );
 }
 
@@ -641,19 +409,10 @@ export async function ProductsSection({
     );
   }
   return (
-    <Shell id={section.id} label={c.heading || "Domino Market"}>
-      <Header heading={c.heading} body={c.body} link={c.link} />
-      <ul className="-mx-(--gutter) flex snap-x snap-mandatory gap-4 overflow-x-auto px-(--gutter) pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-        {products.map((product) => (
-          <li
-            key={product.id}
-            className="w-[72vw] shrink-0 snap-start sm:w-auto"
-          >
-            <ProductCard product={product} showDemo={showDemo} />
-          </li>
-        ))}
-      </ul>
-    </Shell>
+    <PageSection id={section.id} label={c.heading || "Domino Market"}>
+      <SectionHeader heading={c.heading} body={c.body} link={c.link} />
+      <ProductGrid products={products} showDemo={showDemo} />
+    </PageSection>
   );
 }
 
@@ -667,46 +426,55 @@ export function ServicesSection({ section, images }: SectionProps<"services">) {
 
   if (c.layout === "rows") {
     return (
-      <Shell id={section.id} label={c.heading || "Services"}>
-        <Header heading={c.heading} body={c.body} />
-        <ul className="border-t border-line">
+      <PageSection
+        id={section.id}
+        label={c.heading || "Services"}
+        className={c.heading ? "" : "pt-4!"}
+      >
+        <SectionHeader heading={c.heading} body={c.body} />
+        <ul className={c.heading ? "border-t border-line" : ""}>
           {c.items.map((item) => {
             const image = item.image ? images[item.image] : undefined;
             const inner = (
               <>
-                <h3 className="font-display text-3xl transition-colors group-hover:text-accent sm:text-4xl">
-                  {item.title}
-                </h3>
-                <div>
-                  <p className="max-w-[60ch] text-muted">{item.body}</p>
-                  {item.href ? (
-                    <span className="mt-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">
-                      Learn more and request a quote
-                    </span>
-                  ) : null}
-                </div>
                 {image ? (
                   <div
-                    className={`relative hidden ${CONTAINERS.serviceRow} overflow-hidden rounded-(--radius) bg-surface-2 md:block`}
+                    className={`relative col-span-full ${CONTAINERS.serviceRow} overflow-hidden rounded-media bg-surface-2 md:col-span-3 lg:col-span-4`}
                   >
                     <Picture
                       image={image}
                       decorative
-                      sizes="16rem"
-                      className="transition-transform duration-700 ease-(--ease-out) group-hover:scale-105"
+                      sizes="(min-width: 768px) 34vw, 92vw"
+                      className="zoom-on-hover"
                     />
                   </div>
-                ) : (
-                  <span aria-hidden className="hidden md:block" />
+                ) : null}
+                <div
+                  className={
+                    image
+                      ? "col-span-full md:col-span-5 lg:col-span-8 lg:pl-6"
+                      : "col-span-full md:col-span-3 lg:col-span-5"
+                  }
+                >
+                  <h3
+                    className={`font-display text-balance transition-colors duration-(--duration-micro) group-hover:text-accent ${image ? "text-section" : "text-sub"}`}
+                  >
+                    {item.title}
+                  </h3>
+                  {image ? <RowText item={item} /> : null}
+                </div>
+                {image ? null : (
+                  <div className="col-span-full md:col-span-5 lg:col-span-7">
+                    <RowText item={item} flush />
+                  </div>
                 )}
               </>
             );
-            const className =
-              "group grid gap-3 border-b border-line py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_14rem] md:items-center md:gap-10";
+            const className = `page-grid gap-y-4 border-b border-line ${image ? "items-center py-6 lg:py-7" : "items-baseline py-6"}`;
             return (
               <li key={item.title}>
                 {item.href ? (
-                  <Link href={item.href} className={className}>
+                  <Link href={item.href} className={`group ${className}`}>
                     {inner}
                   </Link>
                 ) : (
@@ -716,27 +484,29 @@ export function ServicesSection({ section, images }: SectionProps<"services">) {
             );
           })}
         </ul>
-      </Shell>
+      </PageSection>
     );
   }
 
   return (
-    <Shell id={section.id} label={c.heading || "Services"}>
-      <Header heading={c.heading} body={c.body} />
-      <ul className="grid gap-6 md:grid-cols-3">
+    <PageSection id={section.id} label={c.heading || "Services"}>
+      <SectionHeader heading={c.heading} body={c.body} />
+      <ul
+        className={`grid gap-x-gap gap-y-9 ${c.items.length === 2 || c.items.length === 4 ? "sm:grid-cols-2" : "md:grid-cols-3"}`}
+      >
         {c.items.map((item, index) => {
           const image = item.image ? images[item.image] : undefined;
           const inner = (
             <>
               <div
-                className={`relative ${CONTAINERS.serviceTile} overflow-hidden rounded-(--radius) bg-surface-2`}
+                className={`relative ${CONTAINERS.serviceTile} overflow-hidden rounded-media bg-surface-2`}
               >
                 {image ? (
                   <Picture
                     image={image}
                     decorative
-                    sizes="(min-width: 768px) 30vw, 92vw"
-                    className="transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.04]"
+                    sizes="(min-width: 768px) 31vw, 92vw"
+                    className="zoom-on-hover"
                   />
                 ) : (
                   <StringArt
@@ -745,10 +515,10 @@ export function ServicesSection({ section, images }: SectionProps<"services">) {
                   />
                 )}
               </div>
-              <h3 className="mt-6 font-display text-2xl leading-tight transition-colors group-hover:text-accent">
+              <h3 className="mt-4 font-display text-sub text-balance transition-colors duration-(--duration-micro) group-hover:text-accent">
                 {item.title}
               </h3>
-              <p className="mt-3 text-muted">{item.body}</p>
+              <p className="mt-2 max-w-[48ch] text-muted">{item.body}</p>
             </>
           );
           return (
@@ -764,7 +534,30 @@ export function ServicesSection({ section, images }: SectionProps<"services">) {
           );
         })}
       </ul>
-    </Shell>
+    </PageSection>
+  );
+}
+
+function RowText({
+  item,
+  flush = false,
+}: {
+  item: { body: string; href: string };
+  flush?: boolean;
+}) {
+  return (
+    <>
+      <p
+        className={`max-w-[60ch] text-lead text-pretty text-muted ${flush ? "" : "mt-3"}`}
+      >
+        {item.body}
+      </p>
+      {item.href ? (
+        <span className="mt-4 inline-flex items-center gap-2 text-meta font-semibold underline decoration-line-strong underline-offset-[6px] transition-colors duration-(--duration-micro) group-hover:text-accent group-hover:decoration-accent">
+          {item.href.startsWith("/services/") ? "Details and quote" : "Details"}
+        </span>
+      ) : null}
+    </>
   );
 }
 
@@ -775,35 +568,54 @@ export function EditorialSection({
   const c = section.content;
   const image = c.image ? images[c.image] : undefined;
   const text = (
-    <div>
-      <h2 className="font-display text-headline text-balance">{c.heading}</h2>
-      <div className="mt-8 flex max-w-[60ch] flex-col gap-5 text-lg leading-relaxed text-muted">
+    <>
+      <h2 className="font-display text-section text-balance">{c.heading}</h2>
+      <div className="mt-4 flex max-w-[60ch] flex-col gap-4 text-lead text-pretty text-muted">
         <Paragraphs text={c.body} />
       </div>
       {hasLink(c.link) ? (
-        <ButtonLink href={c.link.href} variant="secondary" className="mt-10">
+        <ButtonLink href={c.link.href} variant="secondary" className="mt-6">
           {c.link.label}
         </ButtonLink>
       ) : null}
-    </div>
+    </>
   );
+  if (!image) {
+    return (
+      <PageSection id={section.id} label={c.heading}>
+        <div className="max-w-[46rem]">{text}</div>
+      </PageSection>
+    );
+  }
+  const left = c.imageSide === "left";
   return (
-    <Shell id={section.id} label={c.heading}>
-      {image ? (
-        <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
-          <div className={c.imageSide === "left" ? "lg:order-2" : ""}>
-            {text}
+    <PageSection id={section.id} label={c.heading}>
+      <div className="page-grid items-center gap-y-7">
+        <figure
+          className={`col-span-full md:col-span-4 lg:col-span-6 ${left ? "" : "md:order-2 lg:col-start-7"}`}
+        >
+          <div
+            className={`relative ${CONTAINERS.editorial} overflow-hidden rounded-media bg-surface-2`}
+          >
+            <Picture
+              image={image}
+              sizes="(min-width: 768px) 46vw, 92vw"
+              className="object-cover"
+            />
           </div>
-          <Lens
-            image={image}
-            sizes="(min-width: 1024px) 40vw, 80vw"
-            className="mx-auto w-full max-w-[30rem]"
-          />
+          {image.credit ? (
+            <figcaption className="mt-2 text-label text-muted">
+              {photoCredit(image.credit)}
+            </figcaption>
+          ) : null}
+        </figure>
+        <div
+          className={`col-span-full md:col-span-4 lg:col-span-5 ${left ? "lg:col-start-8" : ""}`}
+        >
+          {text}
         </div>
-      ) : (
-        <div className="max-w-4xl">{text}</div>
-      )}
-    </Shell>
+      </div>
+    </PageSection>
   );
 }
 
@@ -811,34 +623,29 @@ export function PackagesSection({ section }: SectionProps<"packages">) {
   const c = section.content;
   if (!c.items.length) return null;
   return (
-    <Shell id={section.id} label={c.heading || "Packages"} band>
-      <Header heading={c.heading} body={c.body} />
-      <ul className="grid gap-6 lg:grid-cols-3">
+    <PageSection id={section.id} label={c.heading || "Packages"}>
+      <SectionHeader heading={c.heading} body={c.body} />
+      {/* One table-like row of columns; the highlighted one is raised. */}
+      <ul className="grid border-y border-line max-lg:divide-y max-lg:divide-line lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-line">
         {c.items.map((item) => (
           <li
             key={item.name}
-            className={`flex flex-col rounded-(--radius) border p-7 sm:p-8 ${
-              item.highlighted
-                ? "border-accent bg-bg shadow-[0_0_48px_-12px_color-mix(in_oklab,var(--accent)_45%,transparent)]"
-                : "border-line bg-bg/60"
-            }`}
+            className={`flex flex-col px-5 py-7 sm:px-7 sm:py-8 ${item.highlighted ? "bg-surface-1" : ""}`}
           >
-            <h3 className="font-display text-2xl">{item.name}</h3>
+            <h3 className="font-display text-sub">{item.name}</h3>
             {item.price ? (
-              <p className="mt-3 font-label text-2xl text-accent">
+              <p className="mt-2 text-meta font-semibold text-accent">
                 {item.price}
               </p>
             ) : null}
-            {item.summary ? (
-              <p className="mt-4 text-muted">{item.summary}</p>
-            ) : null}
+            {item.summary ? <p className="mt-3">{item.summary}</p> : null}
             {item.features.length ? (
-              <ul className="mt-6 flex flex-col gap-3 border-t border-line pt-6 text-sm">
+              <ul className="mt-5 flex flex-col gap-2.5 text-meta text-muted">
                 {item.features.map((feature) => (
                   <li key={feature} className="flex gap-3">
                     <span
                       aria-hidden
-                      className="mt-2.5 h-px w-3 shrink-0 bg-accent"
+                      className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent"
                     />
                     {feature}
                   </li>
@@ -846,11 +653,8 @@ export function PackagesSection({ section }: SectionProps<"packages">) {
               </ul>
             ) : null}
             {hasLink(item.cta) ? (
-              <div className="mt-auto pt-8">
-                <ButtonLink
-                  href={item.cta.href}
-                  variant={item.highlighted ? "primary" : "secondary"}
-                >
+              <div className="mt-auto pt-7">
+                <ButtonLink href={item.cta.href} variant="secondary">
                   {item.cta.label}
                 </ButtonLink>
               </div>
@@ -858,7 +662,7 @@ export function PackagesSection({ section }: SectionProps<"packages">) {
           </li>
         ))}
       </ul>
-    </Shell>
+    </PageSection>
   );
 }
 
@@ -866,97 +670,103 @@ export function StatsSection({ section }: SectionProps<"stats">) {
   const c = section.content;
   if (!c.items.length) return null;
   return (
-    <Shell id={section.id} label={c.heading || "Key facts"}>
-      <Header heading={c.heading} body={c.body} />
-      <dl className="grid gap-10 sm:grid-cols-3">
-        {c.items.map((item) => (
-          <div key={item.label} className="border-t-2 border-accent pt-6">
-            <dt className="sr-only">{item.label}</dt>
-            <dd>
-              <span className="block font-display text-7xl leading-none text-accent sm:text-8xl">
+    <PageSection id={section.id} label={c.heading || "Key facts"}>
+      <div className="page-grid gap-y-6 border-t border-line pt-6 lg:pt-8">
+        <div className="col-span-full lg:col-span-4">
+          <SectionHeader heading={c.heading} body={c.body} className="" />
+        </div>
+        <dl className="col-span-full grid gap-gap sm:grid-cols-3 lg:col-span-7 lg:col-start-6">
+          {c.items.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-baseline gap-4 sm:flex-col sm:gap-2"
+            >
+              <dt className="order-2 max-w-[26ch] text-muted">{item.label}</dt>
+              <dd className="order-1 min-w-10 font-display text-section">
                 {item.value}
-              </span>
-              <span className="mt-4 block max-w-[28ch] text-muted">
-                {item.label}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </Shell>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </PageSection>
   );
 }
 
+/** A real sequence, so it is numbered, and a line joins the steps. */
 export function StepsSection({ section }: SectionProps<"steps">) {
   const c = section.content;
   if (!c.items.length) return null;
+  const count = c.items.length;
   return (
-    <Shell id={section.id} label={c.heading || "Steps"} band>
-      <Header heading={c.heading} />
-      <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
+    <PageSection id={section.id} label={c.heading || "Steps"} band>
+      <SectionHeader heading={c.heading} className="mb-6 sm:mb-8" />
+      <ol
+        className={`grid gap-y-6 ${count === 2 ? "md:grid-cols-2" : count === 4 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"}`}
+      >
         {c.items.map((step, index) => (
-          <li key={step.title} className="border-t-2 border-accent pt-6">
-            <p aria-hidden className="font-display text-6xl text-accent">
+          <li
+            key={step.title}
+            className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 md:block"
+          >
+            <p
+              aria-hidden
+              className="font-display text-section leading-none text-accent md:flex md:items-center md:gap-4"
+            >
               {index + 1}
+              {index < count - 1 ? (
+                <span className="hidden h-px flex-1 bg-line-strong md:mr-4 md:block" />
+              ) : null}
             </p>
-            <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
-            <p className="mt-2 max-w-[32ch] text-muted">{step.body}</p>
+            <div className="md:mt-4 md:pr-8">
+              <h3 className="text-card font-semibold">{step.title}</h3>
+              <p className="mt-1.5 max-w-[42ch] text-muted">{step.body}</p>
+            </div>
           </li>
         ))}
       </ol>
-    </Shell>
+    </PageSection>
   );
 }
 
+/** The closing call on a page: one question, one action, the string star. */
 export function CtaSection({ section, images }: SectionProps<"cta">) {
   const c = section.content;
   const image = c.image ? images[c.image] : undefined;
-  if (c.layout === "image" && image) {
-    const mobileImage = c.mobileImage ? images[c.mobileImage] : undefined;
-    return (
-      <section
-        id={section.id}
-        aria-label={c.heading}
-        className="relative isolate overflow-hidden"
-      >
-        <Picture
-          image={image}
-          mobile={mobileSource(mobileImage, "belowMd")}
-          sizes="100vw"
-          decorative
-          className="-z-20"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-r from-bg via-bg/80 to-bg/30"
-        />
-        <Container className="py-28 sm:py-36">
-          <h2 className="max-w-[16ch] font-display text-headline text-balance">
-            {c.heading}
-          </h2>
-          {c.body ? (
-            <p className="mt-6 max-w-[44ch] text-lg text-text/85">{c.body}</p>
-          ) : null}
-          <Ctas primary={c.primary} secondary={c.secondary} />
-        </Container>
-      </section>
-    );
-  }
+  const asPhoto = c.layout === "image" && image;
+  const mobileImage = c.mobileImage ? images[c.mobileImage] : undefined;
   return (
     <section
       id={section.id}
       aria-label={c.heading}
-      className="relative isolate overflow-hidden border-y border-line"
+      className="page-section is-band relative overflow-hidden py-0!"
     >
-      <StringArt className="pointer-events-none absolute top-1/2 -right-48 -z-10 w-[36rem] max-w-none -translate-y-1/2 opacity-40 sm:-right-24 sm:opacity-80" />
-      <Container className="py-24 sm:py-32">
-        <h2 className="max-w-[16ch] font-display text-headline text-balance">
-          {c.heading}
-        </h2>
-        {c.body ? (
-          <p className="mt-6 max-w-[44ch] text-lg text-muted">{c.body}</p>
-        ) : null}
-        <Ctas primary={c.primary} secondary={c.secondary} />
+      <Container className="page-grid items-center gap-y-7">
+        <div className="col-span-full pt-section md:col-span-5 md:pb-section lg:col-span-7">
+          <h2 className="font-display text-section text-balance">
+            {c.heading}
+          </h2>
+          {c.body ? (
+            <p className="mt-3 max-w-[52ch] text-lead text-balance text-muted">
+              {c.body}
+            </p>
+          ) : null}
+          <Ctas primary={c.primary} secondary={c.secondary} size="lg" />
+        </div>
+        {asPhoto ? (
+          <div className="relative col-span-full -mx-gutter h-56 self-stretch md:col-span-3 md:mr-[calc((min(100vw,var(--container))-100vw)/2-var(--gutter))] md:ml-0 md:h-auto lg:col-span-5">
+            <Picture
+              image={image}
+              mobile={mobileSource(mobileImage, "belowMd")}
+              sizes="(min-width: 768px) 46vw, 100vw"
+              decorative
+            />
+          </div>
+        ) : (
+          <div className="col-span-full mx-auto -mb-36 w-72 md:col-span-3 md:mx-0 md:mb-0 md:w-full md:justify-self-end lg:col-span-4 lg:col-start-9 lg:w-80">
+            <StringArt variant={1} className="block w-full" />
+          </div>
+        )}
       </Container>
     </section>
   );
@@ -969,21 +779,21 @@ export function PortfolioSection({
   const c = section.content;
   if (!c.items.length) return null;
   return (
-    <Shell id={section.id} label={c.heading || "Portfolio"}>
-      <Header heading={c.heading} body={c.body} />
-      <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <PageSection id={section.id} label={c.heading || "Portfolio"}>
+      <SectionHeader heading={c.heading} body={c.body} />
+      <ul className="grid gap-x-gap gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
         {c.items.map((item, index) => {
           const image = item.image ? images[item.image] : undefined;
           const inner = (
             <>
               <div
-                className={`relative ${CONTAINERS.portfolio} overflow-hidden rounded-(--radius) bg-surface-2`}
+                className={`relative ${CONTAINERS.portfolio} overflow-hidden rounded-media bg-surface-2`}
               >
                 {image ? (
                   <Picture
                     image={image}
-                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                    className="transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.04]"
+                    sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"
+                    className="zoom-on-hover"
                   />
                 ) : (
                   <StringArt
@@ -992,16 +802,12 @@ export function PortfolioSection({
                   />
                 )}
               </div>
-              {item.role ? (
-                <p className="mt-5 font-label text-sm text-accent">
-                  {item.role}
-                </p>
-              ) : null}
-              <h3 className="mt-1 font-display text-2xl leading-tight transition-colors group-hover:text-accent">
+              <h3 className="mt-4 font-display text-sub text-balance transition-colors duration-(--duration-micro) group-hover:text-accent">
                 {item.name}
               </h3>
+              {item.role ? <Meta className="mt-1">{item.role}</Meta> : null}
               {item.body ? (
-                <p className="mt-3 text-muted">{item.body}</p>
+                <p className="mt-2 max-w-[48ch] text-muted">{item.body}</p>
               ) : null}
             </>
           );
@@ -1012,13 +818,13 @@ export function PortfolioSection({
                   {inner}
                 </Link>
               ) : (
-                <div className="group">{inner}</div>
+                <div>{inner}</div>
               )}
             </li>
           );
         })}
       </ul>
-    </Shell>
+    </PageSection>
   );
 }
 
@@ -1026,23 +832,23 @@ export function FaqSection({ section }: SectionProps<"faq">) {
   const c = section.content;
   if (!c.items.length) return null;
   return (
-    <Shell id={section.id} label={c.heading || "Questions"}>
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <h2 className="font-display text-headline lg:sticky lg:top-28 lg:self-start">
+    <PageSection id={section.id} label={c.heading || "Questions"}>
+      <div className="page-grid gap-y-5">
+        <h2 className="col-span-full font-display text-section lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
           {c.heading || "Questions"}
         </h2>
-        <ul className="border-t border-line">
+        <ul className="col-span-full border-t border-line lg:col-span-7 lg:col-start-6">
           {c.items.map((item) => (
             <li key={item.question} className="border-b border-line">
               <details className="group">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-control cursor-pointer list-none items-center justify-between gap-6 py-4 text-lead font-semibold marker:hidden hover:text-accent [&::-webkit-details-marker]:hidden">
                   {item.question}
-                  <span
-                    aria-hidden
-                    className="relative size-4 shrink-0 before:absolute before:top-1/2 before:left-0 before:h-px before:w-4 before:bg-accent after:absolute after:top-0 after:left-1/2 after:h-4 after:w-px after:bg-accent after:transition-transform after:duration-300 group-open:after:scale-y-0"
+                  <Icon
+                    name="chevron-down"
+                    className="size-(--icon-md) text-muted transition-transform duration-(--duration-ui) group-open:rotate-180"
                   />
                 </summary>
-                <div className="flex max-w-[64ch] flex-col gap-4 pb-8 text-muted">
+                <div className="flex max-w-[64ch] flex-col gap-4 pb-6 text-muted">
                   <Paragraphs text={item.answer} />
                 </div>
               </details>
@@ -1050,47 +856,47 @@ export function FaqSection({ section }: SectionProps<"faq">) {
           ))}
         </ul>
       </div>
-    </Shell>
+    </PageSection>
   );
 }
 
 export function ContactSection({ section }: SectionProps<"contact">) {
   const c = section.content;
   return (
-    <Shell id={section.id} label={c.heading} band>
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
-        <div>
-          <h2 className="font-display text-headline">{c.heading}</h2>
+    <PageSection id={section.id} label={c.heading} band>
+      <div className="page-grid gap-y-6">
+        <h2 className="col-span-full font-display text-section lg:col-span-4">
+          {c.heading}
+        </h2>
+        <div className="col-span-full lg:col-span-7 lg:col-start-6">
           {c.body ? (
-            <div className="mt-6 flex max-w-[52ch] flex-col gap-4 text-lg text-muted">
+            <div className="flex max-w-[60ch] flex-col gap-4 text-lead text-muted">
               <Paragraphs text={c.body} />
             </div>
           ) : null}
-        </div>
-        <div className="flex flex-col items-start justify-end gap-6">
-          {c.email ? (
-            <a
-              href={`mailto:${c.email}`}
-              className="font-display text-[clamp(1.4rem,0.9rem+2.2vw,2.6rem)] break-all underline decoration-accent decoration-2 underline-offset-8 hover:text-accent"
-            >
-              {c.email}
-            </a>
+          {c.email || c.phone ? (
+            <p className="mt-5 flex flex-col items-start gap-2">
+              {c.email ? (
+                <a
+                  href={`mailto:${c.email}`}
+                  className="font-display text-sub break-all underline decoration-line-strong decoration-1 underline-offset-8 hover:text-accent hover:decoration-accent"
+                >
+                  {c.email}
+                </a>
+              ) : null}
+              {c.phone ? (
+                <a
+                  href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}
+                  className="inline-flex min-h-control items-center text-lead hover:text-accent"
+                >
+                  {c.phone}
+                </a>
+              ) : null}
+            </p>
           ) : null}
-          {c.phone ? (
-            <a
-              href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}
-              className="font-label text-2xl hover:text-accent"
-            >
-              {c.phone}
-            </a>
-          ) : null}
-          {hasLink(c.primary) ? (
-            <ButtonLink href={c.primary.href} size="lg">
-              {c.primary.label}
-            </ButtonLink>
-          ) : null}
+          <Ctas primary={c.primary} />
         </div>
       </div>
-    </Shell>
+    </PageSection>
   );
 }

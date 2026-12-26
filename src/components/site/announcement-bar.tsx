@@ -19,7 +19,7 @@ export async function AnnouncementBar() {
       aria-label="Announcement"
       className={`relative z-[51] ${TONES[announcement.tone]}`}
     >
-      <p className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-(--gutter) py-2 text-center text-sm font-medium">
+      <p className="mx-auto flex max-w-(--container) flex-wrap items-center justify-center gap-x-3 gap-y-1 px-gutter py-2 text-center text-meta font-medium">
         <span>{announcement.text}</span>
         {hasLink ? (
           external ? (

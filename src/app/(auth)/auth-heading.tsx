@@ -6,9 +6,11 @@ export function AuthHeading({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="mb-10">
-      <h1 className="font-display text-headline">{title}</h1>
-      {children ? <p className="mt-4 text-muted">{children}</p> : null}
+    <header className="mb-7">
+      <h1 className="font-display text-title text-balance">{title}</h1>
+      {children ? (
+        <p className="mt-3 text-lead text-muted">{children}</p>
+      ) : null}
     </header>
   );
 }

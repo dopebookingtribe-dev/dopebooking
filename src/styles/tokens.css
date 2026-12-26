@@ -1,30 +1,103 @@
 /*
- * DopeBooking design tokens: "Kaleidoscope".
+ * DopeBooking design tokens. The one place where the visual language is set;
+ * globals.css maps these to Tailwind utilities (bg-surface-1, text-title,
+ * py-section, rounded-media…). See docs/DESIGN_SYSTEM.md.
+ *
  * A deep lagoon night lit by festival colour seen through a lens. Saffron is
- * the one action colour; UV violet marks hover, focus companions and
- * highlights; cyan only appears inside artwork.
+ * the one action colour; UV violet marks hover and sample content; cyan only
+ * appears inside artwork.
  * Contrast (WCAG 2.x, on --bg): text 16.3, muted 8.7, accent 10.1,
  * violet 7.9, line-strong 3.4 (form borders). --line is decorative only.
  */
 :root {
   color-scheme: dark;
 
+  /* Surfaces */
   --bg: #06171a;
   --surface-1: #0b2326;
   --surface-2: #123134;
   --line: #1d3b3b;
   --line-strong: #4e706a;
+
+  /* Text */
   --text: #eef6f1;
   --text-muted: #9db8b1;
+
+  /* Action, highlight and states */
   --accent: #ffb13b;
+  --accent-hover: #ffc263;
   --accent-ink: #2a1600;
   --uv: #b39bff;
   --thread-cyan: #5ce1d6;
   --danger: #ff7a70;
+  --warning: #ffd27a;
   --success: #5be3a1;
 
-  --radius: 1rem;
-  --gutter: clamp(1rem, 4vw, 3rem);
+  /* Type: fluid from 390 px to 1440 px, in rem so browser zoom works. */
+  --type-home: clamp(2.75rem, 1.5rem + 4.9vw, 5.75rem);
+  --type-title: clamp(2.375rem, 1.6rem + 3.2vw, 4.75rem);
+  --type-section: clamp(1.75rem, 1.4rem + 1.5vw, 2.875rem);
+  --type-sub: clamp(1.375rem, 1.22rem + 0.65vw, 1.875rem);
+  --type-card: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --type-lead: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --type-body: 1.0625rem;
+  --type-meta: 0.9375rem;
+  --type-label: 0.8125rem;
+
+  /* Space: 4 px steps; the named ones are the page rhythm. */
+  --space-section: clamp(3rem, 2.1rem + 3.4vw, 5.5rem);
+  --space-block: clamp(1.5rem, 1.25rem + 1vw, 2.5rem);
+  --space-group: clamp(1.5rem, 1.35rem + 0.6vw, 2rem);
+  --space-stack: 1rem;
+
+  /* Grid: 4 columns on phones, 8 on tablets, 12 from 1024 px. */
+  --container: 88rem;
+  --gutter: clamp(1.125rem, 0.4rem + 3vw, 3.5rem);
+  --gap: clamp(0.875rem, 0.6rem + 1.2vw, 2rem);
+
+  /* Corners. Circles are for emblems, artists and dates only. */
+  --radius-badge: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-media: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius: var(--radius-media);
+
+  /* Controls: 36, 44 and 52 px high. */
+  --control-sm: 2.25rem;
+  --control-md: 2.75rem;
+  --control-lg: 3.25rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+
+  /* Page frame */
+  --header-h: 3.75rem;
+  --tabs-h: 3rem;
+  --emblem: 5.5rem;
+
+  /* Depth */
+  --shadow-float: 0 24px 48px -20px rgb(0 0 0 / 0.75);
+  --z-raised: 10;
+  --z-player: 40;
+  --z-header: 50;
+  --z-toast: 60;
+
+  /* Motion */
+  --duration-micro: 160ms;
+  --duration-ui: 240ms;
+  --duration-image: 480ms;
+  --duration-signature: 900ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --emblem: 10rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 4.25rem;
+    --emblem: 14rem;
+  }
 }

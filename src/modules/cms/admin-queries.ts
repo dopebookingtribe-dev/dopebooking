@@ -8,6 +8,7 @@ import {
   DEFAULT_SETTINGS,
   PAGE_KEYS,
   PAGES,
+  withBuiltins,
   type PageKey,
 } from "./pages";
 import { getPublishedPage, getSiteSettings } from "./queries";
@@ -66,7 +67,9 @@ export async function getPageForEdit(
   }
   const parsed = parsePageContent(data.draft);
   return {
-    content: parsed.success ? parsed.data : DEFAULT_PAGES[key],
+    content: parsed.success
+      ? withBuiltins(key, parsed.data)
+      : DEFAULT_PAGES[key],
     isNew: false,
     hasUnpublished: !same(data.draft, data.published),
     recovered: !parsed.success,

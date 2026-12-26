@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { choiceClass } from "@/components/ui/field";
 import { addToCart } from "../cart-store";
 import { formatCents, MAX_LINE_QUANTITY } from "../schemas";
 
@@ -24,21 +25,18 @@ export function AddToCart({
   if (!selected) return <p className="text-muted">Currently unavailable.</p>;
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="font-display text-5xl">
+    <div className="flex flex-col gap-5">
+      <p className="font-display text-section">
         {formatCents(selected.price, currency)}
       </p>
       {variants.length > 1 ? (
         <fieldset>
-          <legend id={groupId} className="mb-3 text-sm font-medium">
+          <legend id={groupId} className="mb-2 text-meta font-semibold">
             Option
           </legend>
           <div className="flex flex-wrap gap-2">
             {variants.map((variant) => (
-              <label
-                key={variant.id}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 text-sm has-checked:border-accent has-checked:text-accent has-disabled:cursor-not-allowed has-disabled:opacity-40"
-              >
+              <label key={variant.id} className={choiceClass}>
                 <input
                   type="radio"
                   name="variant"
@@ -59,12 +57,12 @@ export function AddToCart({
         </fieldset>
       ) : null}
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-2 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-meta font-semibold">
           Quantity
           <select
             value={quantity}
             onChange={(event) => setQuantity(Number(event.target.value))}
-            className="min-h-11 rounded-(--radius) border border-line-strong bg-surface-1 px-3 text-base"
+            className="min-h-control-lg rounded-control border border-line-strong bg-surface-1 px-3 text-base"
           >
             {Array.from(
               { length: MAX_LINE_QUANTITY },
@@ -77,6 +75,8 @@ export function AddToCart({
           </select>
         </label>
         <Button
+          size="lg"
+          className="flex-1 sm:flex-none"
           disabled={!selected.inStock}
           onClick={() => {
             addToCart(selected.id, quantity);
@@ -86,10 +86,10 @@ export function AddToCart({
           {selected.inStock ? "Add to cart" : "Sold out"}
         </Button>
       </div>
-      <p role="status" className="min-h-6 text-sm text-success">
+      <p role="status" className="min-h-6 text-meta text-success">
         {added ? (
           <>
-            Added.{" "}
+            Added to your cart.{" "}
             <Link
               href="/cart"
               className="text-text underline underline-offset-4"

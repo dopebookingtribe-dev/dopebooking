@@ -11,12 +11,13 @@ import { Container } from "@/components/ui/container";
 import { Meta } from "@/components/ui/meta";
 import { countryName } from "@/lib/countries";
 import { formatEventRange } from "@/lib/datetime";
-import { Kaleidoscope } from "@/components/site/kaleidoscope";
-import { StringArt } from "@/components/site/string-art";
-import { TiltHeading } from "@/components/site/tilt-heading";
+import { DetailHero } from "@/components/site/detail-hero";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { ExternalLink } from "@/components/ui/external-link";
+import { PageSection, SectionHeader } from "@/components/ui/section";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import {
-  ArtistCard,
+  ArtistGrid,
   ArtistLens,
   genreLabels,
 } from "@/modules/artists/components/artist-card";
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ArtistPage({ params }: Props) {
   return (
-    <Suspense fallback={<ProfileSkeleton />}>
+    <Suspense fallback={<DetailSkeleton />}>
       <Profile params={params} />
     </Suspense>
   );
@@ -82,10 +83,10 @@ async function Profile({ params }: { params: Props["params"] }) {
   const artist = await getPublishedArtist(slug);
   if (!artist) notFound();
 
-  const meta = [
-    [artist.basedIn, countryName(artist.country)].filter(Boolean).join(", "),
-    ...genreLabels(artist.genres),
-  ].filter(Boolean);
+  const place = [artist.basedIn, countryName(artist.country)]
+    .filter(Boolean)
+    .join(", ");
+  const styles = genreLabels(artist.genres).join(", ");
   const [shows, videos, settings, music] = await Promise.all([
     getUpcomingEventsForArtist(artist.id),
     getPublishedVideos({ artistId: artist.id }),
@@ -95,10 +96,11 @@ async function Profile({ params }: { params: Props["params"] }) {
   const releases = music.releases.filter(
     (release) => release.artist.id === artist.id,
   );
-  const gallery = artist.images.filter(
-    (image) =>
-      image.id !== artist.portrait?.id && image.id !== artist.cover?.id,
-  );
+  // The cover leads the photos; the portrait is already in the header.
+  const gallery = [
+    ...(artist.cover ? [artist.cover] : []),
+    ...artist.images.filter((image) => image.id !== artist.cover?.id),
+  ].filter((image) => image.id !== artist.portrait?.id);
   const paragraphs = (artist.bio ?? "")
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
@@ -118,7 +120,6 @@ async function Profile({ params }: { params: Props["params"] }) {
     sameAs: artist.links.map((link) => link.url),
   };
 
-  const hero = artist.cover ?? artist.portrait;
   const others = (await getPublishedArtists())
     .filter((other) => other.id !== artist.id)
     .slice(0, 3);
@@ -133,89 +134,53 @@ async function Profile({ params }: { params: Props["params"] }) {
         }}
       />
 
-      <section className="relative isolate overflow-hidden border-b border-line">
-        {hero ? (
-          <Kaleidoscope
-            src={hero.url}
-            centerX={0.78}
-            centerY={0.5}
-            segments={12}
-            open
-            className="absolute inset-0 -z-20 size-full"
-          />
-        ) : (
-          <StringArt className="pointer-events-none absolute top-1/2 -right-40 -z-20 w-[48rem] max-w-none -translate-y-1/2 opacity-60" />
-        )}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 hidden sm:block"
-          style={{
-            background:
-              "linear-gradient(90deg, var(--bg) 20%, color-mix(in oklab, var(--bg) 70%, transparent) 50%, color-mix(in oklab, var(--bg) 25%, transparent) 100%), linear-gradient(0deg, var(--bg) 2%, transparent 35%)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-t from-bg from-40% via-bg/75 to-bg/30 sm:hidden"
-        />
-        <Container className="grid min-h-[78svh] items-center gap-14 pt-16 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <div>
-            <Link
-              href="/artists"
-              className="text-sm text-text/80 transition-colors hover:text-text"
-            >
-              ← All artists
-            </Link>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              {meta.length ? (
-                <Meta className="text-text/85">{meta.join(", ")}</Meta>
-              ) : null}
-              {artist.isDemo && settings.showDemoLabels ? <DemoBadge /> : null}
-            </div>
-            <TiltHeading className="mt-4 text-[clamp(3rem,1rem+8vw,8.5rem)] leading-[0.9] text-balance">
-              {artist.stageName}
-            </TiltHeading>
-            {artist.tagline ? (
-              <p className="mt-6 max-w-2xl text-xl text-text/85">
-                {artist.tagline}
-              </p>
-            ) : null}
-            <div className="mt-10 flex flex-wrap gap-3">
-              <ButtonLink href={`/book/${artist.slug}`} size="lg">
-                Request booking
+      <DetailHero
+        back={{ href: "/artists", label: "All artists" }}
+        title={artist.stageName}
+        facts={
+          <>
+            {styles ? <Meta className="text-text!">{styles}</Meta> : null}
+            {place ? <Meta>{place}</Meta> : null}
+          </>
+        }
+        badges={artist.isDemo && settings.showDemoLabels ? <DemoBadge /> : null}
+        lead={artist.tagline ? <p>{artist.tagline}</p> : null}
+        actions={
+          <>
+            <ButtonLink href={`/book/${artist.slug}`} size="lg">
+              Request booking
+            </ButtonLink>
+            {artist.links.length ? (
+              <ButtonLink href="#listen" variant="secondary" size="lg">
+                Listen
               </ButtonLink>
-              {artist.links.length ? (
-                <ButtonLink href="#listen" variant="secondary" size="lg">
-                  Listen
-                </ButtonLink>
-              ) : null}
-            </div>
-          </div>
-          <figure className="mx-auto w-full max-w-[26rem]">
-            <div className="rounded-full outline-2 outline-offset-[14px] outline-accent/70">
-              <ArtistLens
-                artist={artist}
-                priority
-                sizes="(min-width: 1024px) 26rem, 80vw"
-              />
-            </div>
+            ) : null}
+          </>
+        }
+        media={
+          <figure className="max-w-64 sm:max-w-72 md:max-w-none">
+            <ArtistLens
+              artist={artist}
+              priority
+              sizes="(min-width: 1024px) 27rem, 18rem"
+            />
             {artist.portrait?.credit ? (
-              <figcaption className="mt-10 text-center font-label text-sm text-muted">
+              <figcaption className="mt-3 text-label text-muted md:text-center">
                 {photoCredit(artist.portrait.credit)}
               </figcaption>
             ) : null}
           </figure>
-        </Container>
-      </section>
+        }
+      />
 
-      <Container className="grid gap-14 py-16 sm:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
-        <div>
+      <Container className="page-grid gap-y-block py-section">
+        <div className="col-span-full flex flex-col gap-section lg:col-span-7">
           {paragraphs.length ? (
             <section aria-labelledby="bio-heading">
-              <h2 id="bio-heading" className="font-display text-headline">
+              <h2 id="bio-heading" className="font-display text-section">
                 About
               </h2>
-              <div className="mt-8 flex max-w-[64ch] flex-col gap-5 text-lg leading-relaxed text-text/90">
+              <div className="mt-5 flex max-w-[66ch] flex-col gap-4 text-lead text-text/90">
                 {paragraphs.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
@@ -223,60 +188,51 @@ async function Profile({ params }: { params: Props["params"] }) {
             </section>
           ) : null}
 
-          {shows.length ? (
-            <section aria-labelledby="shows-heading" className="mt-16">
-              <h2 id="shows-heading" className="font-display text-2xl">
-                Upcoming shows
+          {artist.links.length ? (
+            <section id="listen" aria-labelledby="links-heading">
+              <h2 id="links-heading" className="font-display text-section">
+                Listen and follow
               </h2>
-              <ul className="mt-6 divide-y divide-line border-y border-line">
-                {shows.map((show) => (
-                  <li key={show.id}>
-                    <Link
-                      href={`/events/${show.slug}`}
-                      className="group flex min-h-16 flex-col justify-center gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"
+              <ul className="mt-4 flex flex-wrap gap-x-7">
+                {artist.links.map((link) => (
+                  <li key={link.url}>
+                    <ExternalLink
+                      href={link.url}
+                      rel="noopener noreferrer nofollow"
+                      className="text-lead"
                     >
-                      <span className="font-display text-xl transition-colors group-hover:text-accent">
-                        {show.title}
-                      </span>
-                      <span className="font-label text-muted">
-                        {formatEventRange(
-                          show.startsAt,
-                          show.endsAt,
-                          show.timezone,
-                        )}
-                        {eventPlace(show) ? `, ${eventPlace(show)}` : ""}
-                      </span>
-                    </Link>
+                      {LINK_PLATFORMS[link.platform]}
+                    </ExternalLink>
                   </li>
                 ))}
               </ul>
             </section>
           ) : null}
 
-          {artist.links.length ? (
-            <section
-              id="listen"
-              aria-labelledby="links-heading"
-              className="mt-16 scroll-mt-24"
-            >
-              <h2 id="links-heading" className="font-display text-2xl">
-                Listen and follow
+          {shows.length ? (
+            <section aria-labelledby="shows-heading">
+              <h2 id="shows-heading" className="font-display text-section">
+                Upcoming shows
               </h2>
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {artist.links.map((link) => (
-                  <li key={link.url}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm transition-colors hover:border-accent hover:text-accent"
+              <ul className="mt-5 border-t border-line">
+                {shows.map((show) => (
+                  <li key={show.id} className="border-b border-line">
+                    <Link
+                      href={`/events/${show.slug}`}
+                      className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                     >
-                      {LINK_PLATFORMS[link.platform]}
-                      <span aria-hidden className="text-muted">
-                        ↗
+                      <span className="font-display text-card transition-colors duration-(--duration-micro) group-hover:text-accent">
+                        {show.title}
                       </span>
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                      <Meta>
+                        {formatEventRange(
+                          show.startsAt,
+                          show.endsAt,
+                          show.timezone,
+                        )}
+                        {eventPlace(show) ? `, ${eventPlace(show)}` : ""}
+                      </Meta>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -284,40 +240,36 @@ async function Profile({ params }: { params: Props["params"] }) {
           ) : null}
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-(--radius) border border-line bg-surface-1 p-6 sm:p-8">
-            <h2 className="font-display text-2xl">Book {artist.stageName}</h2>
-            {artist.bookingInfo ? (
-              <div className="mt-5 flex flex-col gap-3 text-muted">
-                {artist.bookingInfo
+        <aside className="col-span-full lg:sticky lg:top-24 lg:col-span-4 lg:col-start-9 lg:self-start">
+          <div className="rounded-panel bg-surface-1 p-6 sm:p-7">
+            <h2 className="font-display text-sub">Book {artist.stageName}</h2>
+            <div className="mt-3 flex flex-col gap-3 text-muted">
+              {artist.bookingInfo ? (
+                artist.bookingInfo
                   .split(/\n\s*\n|\n/)
                   .filter((line) => line.trim())
-                  .map((line, index) => (
-                    <p key={index}>{line}</p>
-                  ))}
-              </div>
-            ) : (
-              <p className="mt-5 text-muted">
-                Send your date, city and stage. We check availability and reply
-                with a quote.
-              </p>
-            )}
-            <ButtonLink href={`/book/${artist.slug}`} className="mt-8 w-full">
+                  .map((line, index) => <p key={index}>{line}</p>)
+              ) : (
+                <p>
+                  Send your date, city and stage. We check availability and
+                  reply with a quote.
+                </p>
+              )}
+            </div>
+            <ButtonLink href={`/book/${artist.slug}`} className="mt-5 w-full">
               Request booking
             </ButtonLink>
             {artist.availability.length ? (
-              <div className="mt-8 border-t border-line pt-6">
-                <h3 className="font-label text-sm text-accent">
-                  Dates and availability
-                </h3>
-                <ul className="mt-3 flex flex-col gap-3 text-sm">
+              <div className="mt-6 border-t border-line pt-5">
+                <h3 className="font-semibold">Dates and availability</h3>
+                <ul className="mt-3 flex flex-col gap-3 text-meta">
                   {artist.availability.map((window) => (
                     <li
                       key={`${window.startsOn}-${window.endsOn}-${window.status}`}
                     >
-                      <span className="block font-medium">
+                      <span className="block font-semibold">
                         {formatDateRange(window.startsOn, window.endsOn)}
-                        {window.location ? ` · ${window.location}` : ""}
+                        {window.location ? `, ${window.location}` : ""}
                       </span>
                       <span className="block text-muted">
                         {AVAILABILITY_STATUSES[window.status]}
@@ -329,119 +281,66 @@ async function Profile({ params }: { params: Props["params"] }) {
               </div>
             ) : null}
             {artist.pressKit ? (
-              <a
+              <ExternalLink
                 href={artist.pressKit.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 hover:text-accent"
+                className="mt-4 text-meta"
               >
                 Download press kit (PDF)
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              </ExternalLink>
             ) : null}
           </div>
         </aside>
       </Container>
 
       {releases.length ? (
-        <section
-          id="music"
-          aria-labelledby="music-heading"
-          className="scroll-mt-24 pb-20 sm:pb-28"
-        >
-          <Container>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="music-heading" className="font-display text-headline">
-                Music
-              </h2>
-              <ButtonLink href="/music" variant="text">
-                Music store
-              </ButtonLink>
-            </div>
-            <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
-              {releases.map((release) => (
-                <li key={release.id}>
-                  <ReleaseCard release={release} showArtist={false} />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
+        <PageSection id="music" label="Music">
+          <SectionHeader
+            heading="Music"
+            link={{ label: "Music store", href: "/music" }}
+          />
+          <ul className="grid grid-cols-2 gap-x-gap gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+            {releases.map((release) => (
+              <li key={release.id}>
+                <ReleaseCard release={release} showArtist={false} />
+              </li>
+            ))}
+          </ul>
+        </PageSection>
       ) : null}
 
       {gallery.length ? (
-        <section aria-labelledby="gallery-heading" className="pb-20 sm:pb-28">
-          <Container>
-            <h2 id="gallery-heading" className="font-display text-headline">
-              Photos
-            </h2>
-            <div className="mt-10">
-              <PhotoGrid images={gallery} layout="mosaic" />
-            </div>
-          </Container>
-        </section>
+        <PageSection label="Photos">
+          <SectionHeader heading="Photos" />
+          <PhotoGrid images={gallery} />
+        </PageSection>
       ) : null}
 
       {videos.length ? (
-        <section
-          aria-labelledby="videos-heading"
-          className="bg-surface-1 py-20 sm:py-28"
-        >
-          <Container>
-            <h2 id="videos-heading" className="font-display text-headline">
-              Videos
-            </h2>
-            <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2">
-              {videos.map((video) => (
-                <li key={video.id}>
-                  <VideoCard video={video} />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
+        <PageSection label="Videos" band>
+          <SectionHeader heading="Videos" />
+          <ul className="grid gap-x-gap gap-y-10 sm:grid-cols-2">
+            {videos.map((video) => (
+              <li key={video.id}>
+                <VideoCard video={video} />
+              </li>
+            ))}
+          </ul>
+        </PageSection>
       ) : null}
 
       {others.length ? (
-        <section aria-labelledby="more-heading" className="py-20 sm:py-28">
-          <Container>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="more-heading" className="font-display text-headline">
-                More from the roster
-              </h2>
-              <ButtonLink href="/artists" variant="text">
-                All artists
-              </ButtonLink>
-            </div>
-            <ul className="mt-14 grid gap-x-10 gap-y-16 sm:grid-cols-3">
-              {others.map((other) => (
-                <li key={other.id}>
-                  <ArtistCard
-                    artist={other}
-                    headingLevel={3}
-                    showDemo={settings.showDemoLabels}
-                  />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
+        <PageSection label="More artists" className="border-t border-line">
+          <SectionHeader
+            heading="More from the roster"
+            link={{ label: "All artists", href: "/artists" }}
+          />
+          <ArtistGrid
+            artists={others}
+            headingLevel={3}
+            showDemo={settings.showDemoLabels}
+          />
+        </PageSection>
       ) : null}
     </>
-  );
-}
-
-function ProfileSkeleton() {
-  return (
-    <Container
-      aria-hidden
-      className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16"
-    >
-      <div className="aspect-[4/5] animate-pulse rounded-(--radius) bg-surface-1" />
-      <div className="flex flex-col gap-4 pt-16">
-        <div className="h-4 w-40 rounded bg-surface-1" />
-        <div className="h-20 w-3/4 rounded bg-surface-1" />
-      </div>
-    </Container>
   );
 }

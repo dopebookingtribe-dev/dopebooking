@@ -2,7 +2,12 @@
 
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, SelectField, TextareaField } from "@/components/ui/field";
+import {
+  choiceClass,
+  Field,
+  SelectField,
+  TextareaField,
+} from "@/components/ui/field";
 import { fieldError, fieldValue } from "@/components/ui/form-helpers";
 import { FormStatus } from "@/components/ui/form-status";
 import { initialFormState, type FormState } from "@/lib/forms";
@@ -87,16 +92,13 @@ function DetailInput({
       const selected = (state.values?.[name] as string[] | undefined) ?? [];
       return (
         <fieldset className="flex flex-col gap-3 sm:col-span-full">
-          <legend className="mb-3 text-sm font-medium">
+          <legend className="mb-2 text-meta font-semibold">
             {field.label}
             {field.required ? "" : " (optional)"}
           </legend>
           <div className="flex flex-wrap gap-2">
             {Object.entries(field.options).map(([key, label]) => (
-              <label
-                key={key}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 text-sm has-checked:border-accent has-checked:text-accent"
-              >
+              <label key={key} className={choiceClass}>
                 <input
                   type="checkbox"
                   name={name}
@@ -108,7 +110,7 @@ function DetailInput({
               </label>
             ))}
           </div>
-          {error ? <p className="text-sm text-danger">{error}</p> : null}
+          {error ? <p className="text-meta text-danger">{error}</p> : null}
         </fieldset>
       );
     }
@@ -143,15 +145,12 @@ export function ServiceRequestForm({
     <form action={formAction} className="flex flex-col gap-10" noValidate>
       {types.length > 1 ? (
         <fieldset>
-          <legend className="mb-4 font-display text-3xl">
+          <legend className="mb-4 font-display text-sub">
             What do you need?
           </legend>
           <div className="flex flex-wrap gap-2">
             {types.map((option) => (
-              <label
-                key={option}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-5 text-sm has-checked:border-accent has-checked:text-accent"
-              >
+              <label key={option} className={choiceClass}>
                 <input
                   type="radio"
                   name="service_type"
@@ -169,9 +168,9 @@ export function ServiceRequestForm({
         <input type="hidden" name="service_type" value={types[0]} />
       )}
 
-      <fieldset className="flex flex-col gap-6">
-        <legend className="mb-2 font-display text-3xl">{eventLegend}</legend>
-        <div className="grid gap-6 sm:grid-cols-2">
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-4 font-display text-sub">{eventLegend}</legend>
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field
             name="event_name"
             label="Event name"
@@ -186,7 +185,7 @@ export function ServiceRequestForm({
             error={error("organisation")}
           />
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field
             name="event_start"
             label="Starts"
@@ -204,7 +203,7 @@ export function ServiceRequestForm({
             error={error("event_end")}
           />
         </div>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-3">
           <Field
             name="city"
             label="City"
@@ -250,12 +249,12 @@ export function ServiceRequestForm({
           key={option}
           disabled={option !== type}
           hidden={option !== type}
-          className="flex flex-col gap-6"
+          className="flex flex-col gap-5"
         >
-          <legend className="mb-2 font-display text-3xl">
+          <legend className="mb-4 font-display text-sub">
             {SERVICE_LABELS[option]}
           </legend>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             {DETAIL_FIELDS[option].map((field) => (
               <DetailInput
                 key={field.name}
@@ -268,11 +267,11 @@ export function ServiceRequestForm({
         </fieldset>
       ))}
 
-      <fieldset className="flex flex-col gap-6">
-        <legend className="mb-2 font-display text-3xl">
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-4 font-display text-sub">
           Budget &amp; contact
         </legend>
-        <div className="grid gap-6 sm:grid-cols-[1fr_8rem]">
+        <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
           <Field
             name="budget_amount"
             label="Budget (optional)"
@@ -315,14 +314,19 @@ export function ServiceRequestForm({
       <div className="flex flex-col gap-3">
         <FormStatus state={state} />
         {state.status === "error" && !state.message ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-meta text-danger">
             Please check the highlighted fields.
           </p>
         ) : null}
-        <Button type="submit" disabled={pending} className="self-start">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending}
+          className="sm:self-start"
+        >
           {pending ? "Sending…" : submitLabel}
         </Button>
-        <p className="text-sm text-muted">
+        <p className="text-meta text-muted">
           Free and without obligation. We reply with a quote.
         </p>
       </div>

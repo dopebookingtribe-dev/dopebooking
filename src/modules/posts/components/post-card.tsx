@@ -1,6 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
+import { StringArt } from "@/components/site/string-art";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
+import { Picture } from "@/components/ui/picture";
 import { CONTAINERS } from "@/modules/media/image-specs";
 import type { PostCard as PostCardData } from "../queries";
 
@@ -13,63 +15,118 @@ export function formatPostDate(iso: string) {
   });
 }
 
+/** Category, date and reading time, the same on cards and articles. */
+export function PostMeta({
+  post,
+  className = "",
+}: {
+  post: Pick<
+    PostCardData,
+    "category" | "publishedAt" | "readingMinutes" | "authorName"
+  >;
+  className?: string;
+}) {
+  return (
+    <Meta className={`flex flex-wrap gap-x-4 gap-y-0.5 ${className}`}>
+      {post.category ? (
+        <span className="font-semibold text-text">{post.category}</span>
+      ) : null}
+      <time dateTime={post.publishedAt}>
+        {formatPostDate(post.publishedAt)}
+      </time>
+      <span>{post.readingMinutes} min read</span>
+    </Meta>
+  );
+}
+
+/** An article. "lead" puts the words beside a large picture. */
 export function PostCard({
   post,
-  large = false,
+  lead = false,
   priority = false,
   showDemo = true,
 }: {
   post: PostCardData;
-  large?: boolean;
+  lead?: boolean;
   priority?: boolean;
   showDemo?: boolean;
 }) {
   return (
-    <Link href={`/news/${post.slug}`} className="group flex h-full flex-col">
+    <Link
+      href={`/news/${post.slug}`}
+      className={`group ${lead ? "page-grid items-center gap-y-4" : "block"}`}
+    >
       <div
-        className={`relative overflow-hidden rounded-(--radius) bg-surface-2 ${large ? CONTAINERS.newsLead : CONTAINERS.newsCard}`}
+        className={`relative overflow-hidden rounded-media bg-surface-2 ${lead ? `col-span-full lg:col-span-7 ${CONTAINERS.newsLead}` : CONTAINERS.newsCard}`}
       >
         {post.cover ? (
-          <Image
-            src={post.cover.url}
-            alt=""
-            fill
+          <Picture
+            image={post.cover}
+            decorative
             priority={priority}
             sizes={
-              large
-                ? "(min-width: 1024px) 60vw, 92vw"
-                : "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+              lead
+                ? "(min-width: 1024px) 54vw, 92vw"
+                : "(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"
             }
-            style={{ objectPosition: post.cover.position }}
-            className="object-cover transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03]"
+            className="zoom-on-hover"
           />
         ) : (
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,color-mix(in_oklab,var(--uv)_35%,transparent),transparent_60%),radial-gradient(circle_at_70%_70%,color-mix(in_oklab,var(--accent)_30%,transparent),transparent_55%)]"
+          <StringArt
+            variant={2}
+            className="absolute inset-0 m-auto size-[80%] opacity-50"
           />
         )}
         {post.isDemo && showDemo ? (
-          <DemoBadge className="absolute top-3 left-3" />
+          <DemoBadge className="absolute top-2.5 left-2.5" />
         ) : null}
       </div>
-      <p className="mt-4 font-label text-sm text-muted">
-        {post.category ? (
-          <span className="text-accent">{post.category} · </span>
+      <div className={lead ? "col-span-full lg:col-span-5 lg:pl-2" : "mt-4"}>
+        <h3
+          className={`font-display transition-colors duration-(--duration-micro) group-hover:text-accent ${lead ? "text-section text-pretty" : "text-card text-balance"}`}
+        >
+          {post.title}
+        </h3>
+        <PostMeta post={post} className={lead ? "mt-3" : "mt-2"} />
+        {post.excerpt ? (
+          <p
+            className={`text-pretty text-muted ${lead ? "mt-4 line-clamp-4 max-w-[52ch] text-lead" : "mt-2 line-clamp-2"}`}
+          >
+            {post.excerpt}
+          </p>
         ) : null}
-        <time dateTime={post.publishedAt}>
-          {formatPostDate(post.publishedAt)}
-        </time>{" "}
-        · {post.readingMinutes} min read
-      </p>
-      <h3
-        className={`mt-2 font-display transition-colors group-hover:text-accent ${large ? "text-4xl sm:text-5xl" : "text-3xl"}`}
-      >
-        {post.title}
-      </h3>
-      {post.excerpt ? (
-        <p className="mt-3 line-clamp-3 text-muted">{post.excerpt}</p>
-      ) : null}
+      </div>
     </Link>
+  );
+}
+
+export function PostGrid({
+  posts,
+  priority = false,
+  showDemo = true,
+}: {
+  posts: PostCardData[];
+  priority?: boolean;
+  showDemo?: boolean;
+}) {
+  if (posts.length === 1) {
+    return (
+      <PostCard post={posts[0]} lead priority={priority} showDemo={showDemo} />
+    );
+  }
+  return (
+    <ul
+      className={`grid gap-x-gap gap-y-10 sm:grid-cols-2 ${posts.length === 2 || posts.length === 4 ? "" : "lg:grid-cols-3"}`}
+    >
+      {posts.map((post, index) => (
+        <li key={post.id}>
+          <PostCard
+            post={post}
+            priority={priority && index < 3}
+            showDemo={showDemo}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -2,21 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { TiltHeading } from "@/components/site/tilt-heading";
+import { DetailHero } from "@/components/site/detail-hero";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { DemoBadge } from "@/components/ui/demo-badge";
-import { Picture } from "@/components/ui/picture";
+import { ExternalLink } from "@/components/ui/external-link";
+import { FactList } from "@/components/ui/facts";
+import { Meta } from "@/components/ui/meta";
+import { PageSection, SectionHeader } from "@/components/ui/section";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import {
-  ArtHeader,
   ArtParagraphs,
-  ArtShell,
   JsonLd,
   siteUrl,
   TimingBadge,
 } from "@/modules/art/components/art-ui";
 import {
-  ArtArtistCardView,
+  ArtArtistGrid,
   ArtistArch,
   artistMeta,
 } from "@/modules/art/components/artist-arch";
@@ -76,11 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ArtArtistPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <div aria-hidden className="min-h-[70svh] animate-pulse bg-surface-1" />
-      }
-    >
+    <Suspense fallback={<DetailSkeleton />}>
       <Profile params={params} />
     </Suspense>
   );
@@ -131,6 +129,9 @@ async function Profile({ params }: { params: Props["params"] }) {
       return other ? [{ other, link: c }] : [];
     })
     .slice(0, 8);
+  const memberCounts = Object.fromEntries(
+    Object.entries(catalog.members).map(([id, list]) => [id, list.length]),
+  );
   const festivals = [
     ...new Set(
       shows.flatMap((s) =>
@@ -138,7 +139,6 @@ async function Profile({ params }: { params: Props["params"] }) {
       ),
     ),
   ];
-  const banner = artist.cover ?? works.find((w) => w.image)?.image ?? null;
   const disciplines = disciplineLabels(artist.disciplines);
   const place = artistMeta(artist);
   const invite = `/art-gallery/collaborate?artist=${artist.slug}#inquiry`;
@@ -185,218 +185,175 @@ async function Profile({ params }: { params: Props["params"] }) {
     ],
   };
 
+  // The wide cover leads the photos.
+  const photos = [...(artist.cover ? [artist.cover] : []), ...artist.images];
+
   return (
     <>
       <JsonLd data={jsonLd} />
 
-      {/* Header: a mood band from the cover, the arch portrait over it */}
-      <section className="relative isolate overflow-hidden border-b border-line">
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 -z-20 h-[22rem] sm:h-[26rem] lg:h-[min(70svh,36rem)]"
-        >
-          {banner ? (
-            <Picture image={banner} decorative priority sizes="100vw" />
-          ) : null}
-          <div className="absolute inset-0 bg-linear-to-b from-bg/40 via-bg/75 to-bg" />
-        </div>
-        <Container className="grid gap-10 pt-12 pb-16 sm:pt-16 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-end md:gap-14 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:pt-40">
-          <div className="max-w-[17.5rem] md:max-w-none">
-            <Link
-              href="/art-gallery/artists"
-              className="text-sm text-text/80 hover:text-text md:hidden"
-            >
-              ← All artists
-            </Link>
+      <DetailHero
+        back={{ href: "/art-gallery/artists", label: "All artists" }}
+        title={artist.name}
+        facts={
+          <>
+            <Meta className="text-text!">
+              {artist.kind === "collective"
+                ? "Collective"
+                : disciplines.slice(0, 3).join(", ") || "Artist"}
+            </Meta>
+            {place ? <Meta>{place}</Meta> : null}
+          </>
+        }
+        badges={artist.isDemo && settings.showDemoLabels ? <DemoBadge /> : null}
+        lead={
+          artist.stageName || artist.tagline ? (
+            <>
+              {artist.stageName ? (
+                <p className="mb-1.5 font-serif-art text-[1.5rem] text-text italic">
+                  Also known as {artist.stageName}
+                </p>
+              ) : null}
+              {artist.tagline ? <p>{artist.tagline}</p> : null}
+            </>
+          ) : null
+        }
+        actions={
+          <>
+            {artist.inquiriesEnabled ? (
+              <ButtonLink href={invite} size="lg">
+                Invite to your festival
+              </ButtonLink>
+            ) : null}
+            {works.length ? (
+              <ButtonLink href="#portfolio" variant="secondary" size="lg">
+                See the works
+              </ButtonLink>
+            ) : null}
+          </>
+        }
+        media={
+          <figure className="max-w-52 sm:max-w-60 md:ml-auto lg:max-w-[20rem]">
             <ArtistArch
               artist={artist}
               priority
-              sizes="(min-width: 1024px) 24rem, (min-width: 768px) 20rem, 70vw"
-              className="mt-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)] md:mt-0"
+              sizes="(min-width: 1024px) 20rem, 15rem"
             />
             {artist.portrait?.credit ? (
-              <p className="mt-3 font-label text-xs text-muted">
+              <figcaption className="mt-2 text-label text-muted">
                 {photoCredit(artist.portrait.credit)}
-              </p>
+              </figcaption>
             ) : null}
-          </div>
-          <div className="pb-2">
-            <Link
-              href="/art-gallery/artists"
-              className="hidden text-sm text-text/80 hover:text-text md:inline"
-            >
-              ← All artists
-            </Link>
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              <p className="font-label text-sm text-accent">
-                {artist.kind === "collective"
-                  ? "Collective"
-                  : disciplines.slice(0, 3).join(", ") || "Artist"}
-              </p>
-              {artist.isDemo && settings.showDemoLabels ? <DemoBadge /> : null}
-            </div>
-            <TiltHeading className="mt-3 text-[clamp(2.75rem,1rem+6vw,7rem)] leading-[0.92] text-balance">
-              {artist.name}
-            </TiltHeading>
-            {artist.stageName ? (
-              <p className="mt-2 font-serif-art text-2xl text-text/85 italic">
-                also known as {artist.stageName}
-              </p>
-            ) : null}
-            {artist.tagline ? (
-              <p className="mt-6 max-w-2xl text-xl text-text/85">
-                {artist.tagline}
-              </p>
-            ) : null}
-            {place ? (
-              <p className="mt-4 font-label text-muted">{place}</p>
-            ) : null}
-            <div className="mt-8 flex flex-wrap gap-3">
-              {artist.inquiriesEnabled ? (
-                <ButtonLink href={invite} size="lg">
-                  Invite to your festival
-                </ButtonLink>
-              ) : null}
-              {works.length ? (
-                <ButtonLink href="#portfolio" variant="secondary" size="lg">
-                  View portfolio
-                </ButtonLink>
-              ) : null}
-            </div>
-          </div>
-        </Container>
-      </section>
+          </figure>
+        }
+      />
 
-      {artist.statement ? (
-        <section
-          aria-labelledby="statement-heading"
-          className="border-b border-line py-20 sm:py-28"
-        >
-          <Container>
-            <h2
-              id="statement-heading"
-              className="font-label text-sm text-accent"
-            >
-              Artist statement
-            </h2>
-            <blockquote className="relative mt-6 max-w-5xl">
-              <span
-                aria-hidden
-                className="absolute -top-10 -left-2 font-serif-art text-[8rem] leading-none text-accent/30 select-none sm:-left-10"
-              >
-                “
-              </span>
-              <div className="flex flex-col gap-5 font-serif-art text-[clamp(1.75rem,1rem+2.2vw,3rem)] leading-[1.15] text-balance italic">
-                <ArtParagraphs text={artist.statement} />
-              </div>
-            </blockquote>
-          </Container>
-        </section>
+      {works.length ? (
+        <PageSection id="portfolio" label="Works">
+          <SectionHeader
+            heading="Works"
+            body={
+              works.some((work) => work.credits.length > 1)
+                ? "Works made with others name every artist."
+                : undefined
+            }
+          />
+          <ArtworkGrid
+            works={works}
+            showCredits={works.some((work) => work.credits.length > 1)}
+            showDemo={settings.showDemoLabels}
+          />
+        </PageSection>
       ) : null}
 
-      <Container className="grid gap-14 py-16 sm:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
-        <div>
+      <Container
+        className={`page-grid gap-y-block pb-section ${works.length ? "" : "pt-section"}`}
+      >
+        <div className="col-span-full flex flex-col gap-section lg:col-span-7">
+          {artist.statement ? (
+            <section aria-labelledby="statement-heading">
+              <h2 id="statement-heading" className="font-display text-section">
+                Artist statement
+              </h2>
+              <blockquote className="mt-5 flex max-w-[34ch] flex-col gap-4 font-serif-art text-[clamp(1.625rem,1.2rem+1.4vw,2.375rem)] leading-[1.2] text-pretty italic">
+                <ArtParagraphs text={artist.statement} />
+              </blockquote>
+            </section>
+          ) : null}
           {artist.bio ? (
             <section aria-labelledby="bio-heading">
-              <h2 id="bio-heading" className="font-display text-headline">
+              <h2 id="bio-heading" className="font-display text-section">
                 Biography
               </h2>
-              <div className="mt-8 flex max-w-[64ch] flex-col gap-5 text-lg leading-relaxed text-text/90">
+              <div className="mt-5 flex max-w-[66ch] flex-col gap-4 text-lead text-text/90">
                 <ArtParagraphs text={artist.bio} />
               </div>
             </section>
           ) : null}
           {artist.techniques ? (
-            <section aria-labelledby="style-heading" className="mt-14">
-              <h2 id="style-heading" className="font-display text-2xl">
+            <section aria-labelledby="style-heading">
+              <h2 id="style-heading" className="font-display text-section">
                 Style and techniques
               </h2>
-              <div className="mt-5 flex max-w-[64ch] flex-col gap-4 text-text/85">
+              <div className="mt-5 flex max-w-[66ch] flex-col gap-4 text-text/90">
                 <ArtParagraphs text={artist.techniques} />
               </div>
             </section>
           ) : null}
-          {!artist.bio && !artist.techniques ? (
-            <p className="text-lg text-muted">
+          {!artist.bio && !artist.techniques && !artist.statement ? (
+            <p className="text-lead text-muted">
               A full biography is coming soon.
             </p>
           ) : null}
         </div>
 
-        <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
-          <dl className="rounded-(--radius) border border-line bg-surface-1 p-6 sm:p-8">
-            {[
+        <aside className="col-span-full flex flex-col gap-7 lg:sticky lg:top-24 lg:col-span-4 lg:col-start-9 lg:self-start">
+          <FactList
+            facts={[
               ["Disciplines", disciplines.join(", ")],
               ["Specialisation", artist.specialization],
               ["Based in", place],
               ["Exhibitions", shows.length ? String(shows.length) : null],
               ["Festivals", festivals.join(", ")],
-            ]
-              .filter((row): row is [string, string] => !!row[1])
-              .map(([term, value]) => (
-                <div
-                  key={term}
-                  className="border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0"
-                >
-                  <dt className="font-label text-xs text-muted">{term}</dt>
-                  <dd className="mt-1">{value}</dd>
-                </div>
-              ))}
-          </dl>
+              [
+                "Music",
+                artist.musicArtist ? (
+                  <Link
+                    href={`/artists/${artist.musicArtist.slug}`}
+                    className="underline decoration-line-strong underline-offset-4 hover:text-accent"
+                  >
+                    {artist.musicArtist.stageName} on our roster
+                  </Link>
+                ) : null,
+              ],
+            ]}
+          />
           {artist.links.length || artist.websiteUrl ? (
             <div>
-              <h2 className="font-label text-sm text-muted">Follow</h2>
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <h2 className="font-semibold">Follow {artist.name}</h2>
+              <ul className="mt-1 flex flex-wrap gap-x-6">
                 {artist.websiteUrl ? (
                   <li>
-                    <a
-                      href={artist.websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm hover:border-accent hover:text-accent"
-                    >
-                      Website{" "}
-                      <span aria-hidden className="text-muted">
-                        ↗
-                      </span>
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                    <ExternalLink href={artist.websiteUrl}>
+                      Website
+                    </ExternalLink>
                   </li>
                 ) : null}
                 {artist.links.map((link) => (
                   <li key={link.url}>
-                    <a
+                    <ExternalLink
                       href={link.url}
-                      target="_blank"
                       rel="noopener noreferrer nofollow"
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm hover:border-accent hover:text-accent"
                     >
-                      {ART_LINK_PLATFORMS[link.platform]}{" "}
-                      <span aria-hidden className="text-muted">
-                        ↗
-                      </span>
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                      {ART_LINK_PLATFORMS[link.platform]}
+                    </ExternalLink>
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
-          {artist.musicArtist ? (
-            <Link
-              href={`/artists/${artist.musicArtist.slug}`}
-              className="group rounded-(--radius) border border-line p-5 hover:border-uv"
-            >
-              <span className="font-label text-xs text-muted">
-                Also on our music roster
-              </span>
-              <span className="mt-1 block font-display text-xl group-hover:text-uv">
-                {artist.musicArtist.stageName} →
-              </span>
-            </Link>
-          ) : null}
           {artist.inquiriesEnabled ? (
-            <div className="rounded-(--radius) border border-line p-5">
+            <div className="rounded-panel bg-surface-1 p-6">
               <p className="text-muted">
                 Bring {artist.name} to your festival, gallery or event: live
                 painting, an installation or a place in a group show.
@@ -414,12 +371,12 @@ async function Profile({ params }: { params: Props["params"] }) {
       </Container>
 
       {members.length || collectives.length ? (
-        <ArtShell
+        <PageSection
           id="collective"
           label={members.length ? "Members" : "Collectives"}
           band
         >
-          <ArtHeader
+          <SectionHeader
             heading={
               members.length
                 ? "Members"
@@ -431,52 +388,36 @@ async function Profile({ params }: { params: Props["params"] }) {
                 : undefined
             }
           />
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-14 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
-            {(members.length ? members : collectives).map((a) => (
-              <li key={a.id}>
-                <ArtArtistCardView
-                  artist={a}
-                  showDemo={settings.showDemoLabels}
-                  memberCount={catalog.members[a.id]?.length}
-                />
-              </li>
-            ))}
-          </ul>
-        </ArtShell>
-      ) : null}
-
-      {works.length ? (
-        <ArtShell id="portfolio" label="Portfolio">
-          <ArtHeader
-            heading="Portfolio"
-            body={`${plural(works.length, "work")} shown in our galleries. Shared works name every artist.`}
+          <ArtArtistGrid
+            artists={members.length ? members : collectives}
+            memberCounts={memberCounts}
+            showDemo={settings.showDemoLabels}
           />
-          <ArtworkGrid works={works} showDemo={settings.showDemoLabels} />
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {shows.length ? (
-        <ArtShell
+        <PageSection
           id="exhibitions"
           label="Exhibitions and festival appearances"
           band
         >
-          <ArtHeader heading="Exhibitions and festivals" />
+          <SectionHeader heading="Exhibitions and festivals" />
           <ol className="divide-y divide-line border-y border-line">
             {shows.map(({ exhibition, roles, note }) => (
               <li key={exhibition.id}>
                 <Link
                   href={`/art-gallery/exhibitions/${exhibition.slug}`}
-                  className="group grid gap-2 py-6 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-8"
+                  className="group grid gap-1 py-4 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-gap"
                 >
-                  <span className="font-display text-3xl text-accent">
+                  <span className="font-display text-sub text-muted">
                     {exhibition.startsOn?.slice(0, 4) ?? "TBA"}
                   </span>
                   <span>
-                    <span className="block font-display text-2xl transition-colors group-hover:text-accent">
+                    <span className="block font-display text-card transition-colors duration-(--duration-micro) group-hover:text-accent">
                       {exhibition.title}
                     </span>
-                    <span className="mt-1 block font-label text-sm text-muted">
+                    <span className="mt-0.5 block text-meta text-muted">
                       {[
                         exhibition.festival?.name,
                         formatDateRange(
@@ -486,11 +427,11 @@ async function Profile({ params }: { params: Props["params"] }) {
                         ),
                       ]
                         .filter(Boolean)
-                        .join(" · ")}
+                        .join(", ")}
                     </span>
-                    <span className="mt-1 block text-sm text-text/80">
+                    <span className="mt-0.5 block text-meta">
                       {roles.map((r) => ROLES[r].label).join(", ")}
-                      {note ? ` · ${note}` : ""}
+                      {note ? `. ${note}` : ""}
                     </span>
                   </span>
                   <TimingBadge
@@ -501,32 +442,32 @@ async function Profile({ params }: { params: Props["params"] }) {
               </li>
             ))}
           </ol>
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {collaborators.length ? (
-        <ArtShell id="collaborations" label="Collaborations">
-          <ArtHeader
+        <PageSection id="collaborations" label="Collaborations">
+          <SectionHeader
             heading="Made together with"
             body="Artists who shared an exhibition or created a work with them."
           />
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-gap sm:grid-cols-2 lg:grid-cols-4">
             {collaborators.map(({ other, link }) => (
               <li key={other.id}>
                 <Link
                   href={`/art-gallery/artists/${other.slug}`}
-                  className="group flex items-center gap-4 rounded-(--radius) border border-line p-3 transition-colors hover:border-accent"
+                  className="group flex items-center gap-4"
                 >
                   <ArtistArch
                     artist={other}
                     sizes="4rem"
-                    className="w-14 shrink-0"
+                    className="w-16 shrink-0"
                   />
                   <span className="min-w-0">
-                    <span className="block truncate font-display text-lg group-hover:text-accent">
+                    <span className="block truncate font-display text-card group-hover:text-accent">
                       {other.name}
                     </span>
-                    <span className="block font-label text-xs text-muted">
+                    <span className="block text-meta text-muted">
                       {[
                         link.exhibitions.length
                           ? plural(link.exhibitions.length, "show")
@@ -536,54 +477,48 @@ async function Profile({ params }: { params: Props["params"] }) {
                           : null,
                       ]
                         .filter(Boolean)
-                        .join(" · ")}
+                        .join(", ")}
                     </span>
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
-        </ArtShell>
+        </PageSection>
       ) : null}
 
-      {artist.images.length ? (
-        <ArtShell id="studio" label="In the studio and on site" band>
-          <ArtHeader heading="In the studio and on site" />
-          <PhotoGrid images={artist.images} layout="mosaic" />
-        </ArtShell>
+      {photos.length ? (
+        <PageSection id="studio" label="In the studio and on site" band>
+          <SectionHeader heading="In the studio and on site" />
+          <PhotoGrid images={photos} />
+        </PageSection>
       ) : null}
 
       {videos.length ? (
-        <ArtShell id="videos" label="Videos">
-          <ArtHeader heading="Videos" />
-          <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+        <PageSection id="videos" label="Videos">
+          <SectionHeader heading="Videos" />
+          <ul className="grid gap-x-gap gap-y-10 sm:grid-cols-2">
             {videos.map((video) => (
               <li key={video.id}>
                 <VideoCard video={video} />
               </li>
             ))}
           </ul>
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {others.length ? (
-        <ArtShell id="more" label="More artists" band>
-          <ArtHeader
+        <PageSection id="more" label="More artists" band>
+          <SectionHeader
             heading="More artists"
             link={{ label: "All artists", href: "/art-gallery/artists" }}
           />
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-14 sm:grid-cols-4 sm:gap-x-6 lg:gap-x-8">
-            {others.map((a) => (
-              <li key={a.id}>
-                <ArtArtistCardView
-                  artist={a}
-                  showDemo={settings.showDemoLabels}
-                  memberCount={catalog.members[a.id]?.length}
-                />
-              </li>
-            ))}
-          </ul>
-        </ArtShell>
+          <ArtArtistGrid
+            artists={others}
+            memberCounts={memberCounts}
+            showDemo={settings.showDemoLabels}
+          />
+        </PageSection>
       ) : null}
     </>
   );

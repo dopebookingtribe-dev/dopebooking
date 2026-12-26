@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { Image as ImageData } from "@/lib/media";
 import { photoCredit } from "@/lib/photo-credit";
-import { ArtViewer, type ViewerItem } from "./art-viewer";
+import { Lightbox, type ViewerItem } from "@/components/ui/lightbox";
 
 /** An artwork's main image with detail views; any of them opens the viewer. */
 export function ArtworkImages({
@@ -32,10 +32,10 @@ export function ArtworkImages({
       <button
         type="button"
         onClick={() => setOpen(selected)}
-        className="group relative mx-auto block max-h-[80svh] w-full cursor-zoom-in overflow-hidden bg-surface-1 shadow-[0_50px_90px_-50px_rgb(0_0_0/0.95)]"
+        className="relative block max-h-[78svh] w-full cursor-zoom-in overflow-hidden bg-surface-1"
         style={{
           aspectRatio: `${main.width} / ${main.height}`,
-          maxWidth: `calc(80svh * ${main.width / main.height})`,
+          maxWidth: `calc(78svh * ${main.width / main.height})`,
         }}
       >
         <Image
@@ -50,13 +50,11 @@ export function ArtworkImages({
         <span className="sr-only">View full screen</span>
       </button>
       {main.credit ? (
-        <p className="mt-3 font-label text-xs text-muted">
-          {photoCredit(main.credit)}
-        </p>
+        <p className="mt-2 text-label text-muted">{photoCredit(main.credit)}</p>
       ) : null}
       {images.length > 1 ? (
         <ul
-          className="mt-6 flex flex-wrap gap-3"
+          className="mt-3 flex flex-wrap gap-3"
           aria-label="Views of this work"
         >
           {images.map((image, i) => (
@@ -66,10 +64,10 @@ export function ArtworkImages({
                 onClick={() => setSelected(i)}
                 aria-pressed={i === selected}
                 aria-label={i === 0 ? "Main view" : `Detail ${i}`}
-                className={`relative block size-20 overflow-hidden bg-surface-2 ring-offset-2 ring-offset-bg transition ${
+                className={`relative block size-20 overflow-hidden border-2 bg-surface-2 transition-colors duration-(--duration-micro) ${
                   i === selected
-                    ? "ring-2 ring-accent"
-                    : "opacity-70 hover:opacity-100"
+                    ? "border-text"
+                    : "border-transparent hover:border-line-strong"
                 }`}
               >
                 <Image
@@ -84,7 +82,7 @@ export function ArtworkImages({
           ))}
         </ul>
       ) : null}
-      <ArtViewer items={items} index={open} onIndex={setOpen} />
+      <Lightbox items={items} index={open} onIndex={setOpen} />
     </div>
   );
 }

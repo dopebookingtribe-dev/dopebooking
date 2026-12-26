@@ -3,16 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
+import { PageHero } from "@/components/site/page-hero";
 import { StringArt } from "@/components/site/string-art";
-import { TiltHeading } from "@/components/site/tilt-heading";
+import { BackLink } from "@/components/ui/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { DemoBadge } from "@/components/ui/demo-badge";
-import { Picture } from "@/components/ui/picture";
+import { ExternalLink } from "@/components/ui/external-link";
+import { FactList } from "@/components/ui/facts";
+import { PageSection, SectionHeader } from "@/components/ui/section";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import {
-  ArtHeader,
   ArtParagraphs,
-  ArtShell,
   JsonLd,
   placeLabel,
   siteUrl,
@@ -20,20 +22,17 @@ import {
 } from "@/modules/art/components/art-ui";
 import { ArtArtistCardView } from "@/modules/art/components/artist-arch";
 import { ArtworkGrid } from "@/modules/art/components/artwork-grid";
-import { ExhibitionCardView } from "@/modules/art/components/exhibition-card";
+import { ExhibitionGrid } from "@/modules/art/components/exhibition-card";
 import { PhotoCollections } from "@/modules/art/components/photo-collections";
 import { getArtCatalog, getArtExhibitionDetail } from "@/modules/art/queries";
 import {
   disciplineLabels,
   formatDateRange,
   PARTNER_KINDS,
-  ROLES,
 } from "@/modules/art/schemas";
 import { getSiteSettings } from "@/modules/cms/queries";
-import { mobileSource } from "@/modules/media/image-specs";
 import { VideoCard } from "@/modules/videos/components/video-card";
 import { getPublishedVideos } from "@/modules/videos/queries";
-import { photoCredit } from "@/lib/photo-credit";
 
 type Props = PageProps<"/art-gallery/exhibitions/[slug]">;
 
@@ -64,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       placeLabel(exhibition),
     ]
       .filter(Boolean)
-      .join(" · ");
+      .join(", ");
   return {
     title: detail.seoTitle ?? exhibition.title,
     description,
@@ -88,11 +87,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ExhibitionPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <div aria-hidden className="min-h-[86svh] animate-pulse bg-surface-1" />
-      }
-    >
+    <Suspense fallback={<DetailSkeleton />}>
       <Exhibition params={params} />
     </Suspense>
   );
@@ -211,192 +206,116 @@ async function Exhibition({ params }: { params: Props["params"] }) {
     <div style={{ "--thread": accent } as CSSProperties}>
       <JsonLd data={jsonLd} />
 
-      {/* Header: the exhibition's cover, full screen */}
-      <section className="relative isolate flex min-h-[86svh] items-end overflow-hidden border-b border-line">
-        {exhibition.cover ? (
-          <Picture
-            image={exhibition.cover}
-            mobile={mobileSource(exhibition.mobileCover, "belowSm")}
-            priority
-            sizes="100vw"
-            className="-z-20"
-          />
-        ) : (
-          <StringArt className="pointer-events-none absolute top-1/2 -right-40 -z-20 w-[52rem] max-w-none -translate-y-1/2 opacity-60" />
-        )}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-t from-bg via-bg/70 to-bg/10 sm:bg-linear-to-tr sm:from-bg sm:via-bg/60 sm:to-transparent"
-        />
-        <Container className="pt-28 pb-12 sm:pb-16">
-          <Link
-            href="/art-gallery/exhibitions"
-            className="text-sm text-text/80 hover:text-text"
-          >
-            ← All exhibitions
-          </Link>
-          <div className="mt-8 flex gap-5 sm:gap-7">
-            <span
-              aria-hidden
-              className="w-1 shrink-0 rounded-full bg-(--thread)"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <TimingBadge timing={exhibition.timing} />
-                {exhibition.isDemo && settings.showDemoLabels ? (
-                  <DemoBadge />
-                ) : null}
-              </div>
-              {exhibition.festival ? (
-                <p className="mt-5 font-label text-text/85">
-                  {exhibition.festival.name}
-                </p>
-              ) : null}
-              <TiltHeading className="mt-2 max-w-5xl text-[clamp(2.75rem,1rem+6.5vw,7.5rem)] leading-[0.92] text-balance">
-                {exhibition.title}
-              </TiltHeading>
-              {exhibition.subtitle ? (
-                <p className="mt-4 max-w-3xl font-serif-art text-2xl text-text/90 italic sm:text-3xl">
-                  {exhibition.subtitle}
-                </p>
-              ) : null}
-              <p className="mt-6 font-label text-text/85">
-                {[dates, place].filter(Boolean).join(" · ")}
-              </p>
-              {curators.length ? (
-                <p className="mt-1 text-text/80">
-                  Curated by {curators.map((c) => c.artist.name).join(" & ")}
-                </p>
-              ) : null}
-            </div>
+      <PageHero
+        above={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <BackLink href="/art-gallery/exhibitions">All exhibitions</BackLink>
+            <TimingBadge timing={exhibition.timing} />
+            {exhibition.isDemo && settings.showDemoLabels ? (
+              <DemoBadge />
+            ) : null}
           </div>
-          {exhibition.cover?.credit ? (
-            <p className="mt-10 text-right font-label text-xs text-text/60">
-              {photoCredit(exhibition.cover.credit)}
+        }
+        title={exhibition.title}
+        lead={
+          exhibition.subtitle ? (
+            <span className="font-serif-art text-[1.5rem] italic lg:text-[1.75rem]">
+              {exhibition.subtitle}
+            </span>
+          ) : undefined
+        }
+        body={
+          <>
+            <p className="font-semibold text-text">
+              {[dates, place].filter(Boolean).join(", ")}
             </p>
-          ) : null}
-        </Container>
-      </section>
+            {exhibition.festival ? <p>{exhibition.festival.name}</p> : null}
+            {curators.length ? (
+              <p>Curated by {curators.map((c) => c.artist.name).join(" & ")}</p>
+            ) : null}
+          </>
+        }
+        actions={
+          detail.event ? (
+            <ButtonLink href={`/events/${detail.event.slug}`}>
+              Line-up and tickets
+            </ButtonLink>
+          ) : undefined
+        }
+        photo={
+          exhibition.cover
+            ? {
+                image: exhibition.cover,
+              }
+            : null
+        }
+        emblem={<StringArt variant={1} className="size-full" />}
+      />
 
       {/* Overview, concept and facts */}
-      <Container className="grid gap-14 py-16 sm:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
-        <div>
+      <Container className="page-grid gap-y-block py-section">
+        <div className="col-span-full flex flex-col gap-block lg:col-span-7">
           {exhibition.summary ? (
-            <p className="max-w-[40ch] font-display text-3xl leading-tight text-balance sm:text-4xl">
+            <p className="max-w-[44ch] text-sub text-pretty">
               {exhibition.summary}
             </p>
           ) : null}
           {detail.overview ? (
-            <section
-              aria-labelledby="overview-heading"
-              className={exhibition.summary ? "mt-12" : ""}
-            >
-              <h2
-                id="overview-heading"
-                className="font-label text-sm text-accent"
-              >
+            <section aria-labelledby="overview-heading">
+              <h2 id="overview-heading" className="font-display text-section">
                 About the exhibition
               </h2>
-              <div className="mt-5 flex max-w-[64ch] flex-col gap-5 text-lg leading-relaxed text-text/90">
+              <div className="mt-5 flex max-w-[66ch] flex-col gap-4 text-lead text-text/90">
                 <ArtParagraphs text={detail.overview} />
               </div>
             </section>
           ) : null}
           {detail.concept ? (
-            <section aria-labelledby="concept-heading" className="mt-14">
-              <h2
-                id="concept-heading"
-                className="font-label text-sm text-accent"
-              >
+            <section aria-labelledby="concept-heading">
+              <h2 id="concept-heading" className="font-display text-section">
                 Artistic concept
               </h2>
-              <blockquote className="mt-5 border-l border-(--thread) pl-6 sm:pl-8">
-                <div className="flex max-w-[56ch] flex-col gap-4 font-serif-art text-2xl leading-snug text-text/95 italic sm:text-[1.75rem]">
-                  <ArtParagraphs text={detail.concept} />
-                </div>
-              </blockquote>
+              <div className="mt-5 flex max-w-[44ch] flex-col gap-4 border-l-2 border-(--thread) pl-6 font-serif-art text-[1.625rem] leading-snug italic">
+                <ArtParagraphs text={detail.concept} />
+              </div>
             </section>
           ) : null}
           {!exhibition.summary && !detail.overview && !detail.concept ? (
-            <p className="text-lg text-muted">
+            <p className="text-lead text-muted">
               More about this exhibition soon.
             </p>
           ) : null}
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <dl className="rounded-(--radius) border border-line bg-surface-1 p-6 sm:p-8">
-            {[
+        <aside className="col-span-full lg:sticky lg:top-24 lg:col-span-4 lg:col-start-9 lg:self-start">
+          <FactList
+            facts={[
               ["Festival", exhibition.festival?.name],
               ["Dates", dates],
               ["Place", place],
               ["Artists", lineup.length ? String(lineup.length) : null],
               ["Works", works.length ? String(works.length) : null],
-            ]
-              .filter((row): row is [string, string] => !!row[1])
-              .map(([term, value]) => (
-                <div
-                  key={term}
-                  className="flex justify-between gap-6 border-b border-line py-3 first:pt-0"
-                >
-                  <dt className="text-muted">{term}</dt>
-                  <dd className="text-right">{value}</dd>
-                </div>
-              ))}
-            {disciplines.length ? (
-              <div className="py-4">
-                <dt className="text-muted">Disciplines</dt>
-                <dd className="mt-3 flex flex-wrap gap-2">
-                  {disciplineLabels(disciplines).map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-full border border-line-strong px-3 py-1 font-label text-xs"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            ) : null}
-            <div className="mt-4 flex flex-col gap-3">
-              {detail.event ? (
-                <ButtonLink
-                  href={`/events/${detail.event.slug}`}
-                  variant="secondary"
-                  className="w-full"
-                >
-                  Line-up &amp; tickets
-                </ButtonLink>
-              ) : null}
-              {detail.externalUrl ? (
-                <a
-                  href={detail.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 text-sm underline decoration-line-strong underline-offset-[6px] hover:text-uv"
-                >
-                  Festival website <span aria-hidden>↗</span>
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              ) : exhibition.festival?.websiteUrl ? (
-                <a
-                  href={exhibition.festival.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 text-sm underline decoration-line-strong underline-offset-[6px] hover:text-uv"
-                >
-                  {exhibition.festival.name} website <span aria-hidden>↗</span>
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              ) : null}
-            </div>
-          </dl>
+              ["Disciplines", disciplineLabels(disciplines).join(", ")],
+            ]}
+          />
+          {detail.externalUrl || exhibition.festival?.websiteUrl ? (
+            <ExternalLink
+              href={
+                detail.externalUrl ?? exhibition.festival?.websiteUrl ?? "#"
+              }
+              className="mt-3"
+            >
+              {detail.externalUrl
+                ? "Festival website"
+                : `${exhibition.festival?.name} website`}
+            </ExternalLink>
+          ) : null}
         </aside>
       </Container>
 
       {lineup.length ? (
-        <ArtShell id="artists" label="Participating artists" band>
-          <ArtHeader
+        <PageSection id="artists" label="Participating artists" band>
+          <SectionHeader
             heading="The artists"
             body={
               lineup.length > 1
@@ -404,9 +323,9 @@ async function Exhibition({ params }: { params: Props["params"] }) {
                 : undefined
             }
           />
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-14 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
+          <ul className="grid grid-cols-2 gap-x-gap gap-y-10 md:grid-cols-3 lg:grid-cols-4">
             {lineup.map((p) => (
-              <li key={p.artistId} className="art-reveal">
+              <li key={p.artistId}>
                 <ArtArtistCardView
                   artist={p.artist}
                   roles={p.roles}
@@ -417,33 +336,26 @@ async function Exhibition({ params }: { params: Props["params"] }) {
               </li>
             ))}
           </ul>
-          <p className="mt-14 max-w-[70ch] text-sm text-muted">
-            Roles in this exhibition:{" "}
-            {[...new Set(lineup.flatMap((p) => p.roles))]
-              .map((r) => ROLES[r].label)
-              .join(", ")}
-            .
-          </p>
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {works.length ? (
-        <ArtShell id="collection" label="The collection">
-          <ArtHeader
+        <PageSection id="collection" label="The collection">
+          <SectionHeader
             heading="The collection"
-            body="Every work shown, at its own shape. Select one to see it full screen with its label."
+            body="Select a work to see it full screen with its label."
           />
           <ArtworkGrid works={works} showDemo={settings.showDemoLabels} />
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {madeTogether.length ? (
-        <ArtShell id="made-together" label="Made together" band>
-          <ArtHeader
+        <PageSection id="made-together" label="Made together" band>
+          <SectionHeader
             heading="Made together"
             body="Collaborative works and special projects created by several artists for this exhibition."
           />
-          <ul className="grid gap-10 md:grid-cols-2">
+          <ul className="grid gap-x-gap gap-y-9 md:grid-cols-2">
             {madeTogether.map((work) => (
               <li
                 key={work.id}
@@ -471,14 +383,14 @@ async function Exhibition({ params }: { params: Props["params"] }) {
                 <div>
                   <Link
                     href={`/art-gallery/works/${work.slug}`}
-                    className="font-serif-art text-2xl italic hover:text-accent"
+                    className="font-serif-art text-[1.5rem] italic hover:text-accent"
                   >
                     {work.title}
                   </Link>
-                  <p className="mt-2 text-sm">
+                  <p className="mt-1 text-meta">
                     {work.credits.map((c, i) => (
                       <span key={c.artist.id}>
-                        {i ? " × " : ""}
+                        {i ? " & " : ""}
                         <Link
                           href={`/art-gallery/artists/${c.artist.slug}`}
                           className="underline decoration-line-strong underline-offset-4 hover:text-accent"
@@ -492,7 +404,7 @@ async function Exhibition({ params }: { params: Props["params"] }) {
                     ))}
                   </p>
                   {work.description ? (
-                    <p className="mt-3 line-clamp-4 text-sm text-muted">
+                    <p className="mt-3 line-clamp-4 text-meta text-muted">
                       {work.description}
                     </p>
                   ) : null}
@@ -500,42 +412,42 @@ async function Exhibition({ params }: { params: Props["params"] }) {
               </li>
             ))}
           </ul>
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {detail.photos.length ? (
-        <ArtShell id="photos" label="Exhibition photography">
-          <ArtHeader
+        <PageSection id="photos" label="Exhibition photography">
+          <SectionHeader
             heading="In the space"
             body="The exhibition as it was lived: installations, close-ups, festival moments and the work behind them."
           />
           <PhotoCollections photos={detail.photos} />
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {videos.length ? (
-        <ArtShell id="videos" label="Videos" band>
-          <ArtHeader heading="Videos" />
-          <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+        <PageSection id="videos" label="Videos" band>
+          <SectionHeader heading="Videos" />
+          <ul className="grid gap-x-gap gap-y-10 sm:grid-cols-2">
             {videos.map((video) => (
               <li key={video.id}>
                 <VideoCard video={video} />
               </li>
             ))}
           </ul>
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {partnerGroups.length ? (
-        <ArtShell id="partners" label="Partners">
-          <ArtHeader heading="With thanks to" />
-          <div className="flex flex-col gap-10">
+        <PageSection id="partners" label="Partners">
+          <SectionHeader heading="With thanks to" />
+          <div className="flex flex-col gap-7">
             {partnerGroups.map((group) => (
               <div
                 key={group.kind}
                 className="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-center"
               >
-                <h3 className="font-label text-sm text-muted">
+                <h3 className="text-meta text-muted">
                   {PARTNER_KINDS[group.kind]}
                 </h3>
                 <ul className="flex flex-wrap items-center gap-x-10 gap-y-6">
@@ -547,10 +459,10 @@ async function Exhibition({ params }: { params: Props["params"] }) {
                         width={partner.logo.width}
                         height={partner.logo.height}
                         sizes="10rem"
-                        className="h-auto max-h-14 w-auto max-w-40 object-contain opacity-85 transition-opacity hover:opacity-100"
+                        className="h-auto max-h-14 w-auto max-w-40 object-contain"
                       />
                     ) : (
-                      <span className="font-display text-xl">
+                      <span className="font-display text-card">
                         {partner.name}
                       </span>
                     );
@@ -578,48 +490,39 @@ async function Exhibition({ params }: { params: Props["params"] }) {
               </div>
             ))}
           </div>
-        </ArtShell>
+        </PageSection>
       ) : null}
 
       {related.length ? (
-        <ArtShell id="more" label="More exhibitions" band>
-          <ArtHeader
+        <PageSection id="more" label="More exhibitions" band>
+          <SectionHeader
             heading="More exhibitions"
             link={{
               label: "All exhibitions",
               href: "/art-gallery/exhibitions",
             }}
           />
-          <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((e) => (
-              <li key={e.id}>
-                <ExhibitionCardView
-                  exhibition={e}
-                  artists={artistById}
-                  showDemo={settings.showDemoLabels}
-                />
-              </li>
-            ))}
-          </ul>
-        </ArtShell>
+          <ExhibitionGrid
+            exhibitions={related}
+            artists={artistById}
+            showDemo={settings.showDemoLabels}
+          />
+        </PageSection>
       ) : null}
 
-      <section className="border-t border-line py-20 sm:py-28">
-        <Container className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="font-display text-headline text-balance">
-              Want a gallery like this at your festival?
-            </h2>
-            <p className="mt-4 max-w-[52ch] text-lg text-muted">
-              Tell us about your event and the space you have. We reply with a
-              concept, artists and a quote.
-            </p>
-          </div>
-          <ButtonLink href="/art-gallery/collaborate" size="lg">
-            Collaborate with us
-          </ButtonLink>
-        </Container>
-      </section>
+      <PageSection
+        label="Collaborate with us"
+        className="border-t border-line pt-section!"
+      >
+        <SectionHeader
+          heading="Want a gallery like this at your festival?"
+          body="Tell us about your event and the space you have. We reply with a concept, artists and a quote."
+          className="mb-6"
+        />
+        <ButtonLink href="/art-gallery/collaborate" size="lg">
+          Collaborate with us
+        </ButtonLink>
+      </PageSection>
     </div>
   );
 }

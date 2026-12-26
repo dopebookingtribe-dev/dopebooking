@@ -9,5 +9,5 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const content = await getPublishedPage("home");
-  return <PageSections content={content} title="DopeBooking" />;
+  return <PageSections page="home" content={content} title="DopeBooking" />;
 }

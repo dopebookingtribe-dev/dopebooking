@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FormSkeleton } from "@/components/ui/skeletons";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { pageMetadata } from "@/modules/cms/metadata";
 import { getPublishedPage } from "@/modules/cms/queries";
@@ -37,12 +38,13 @@ async function Offer({ params }: { params: Props["params"] }) {
 
   return (
     <PageSections
+      page={offer}
       content={content}
       title={OFFERS[offer].title}
       builtins={{
         "request-form": (
           <RequestShell>
-            <Suspense fallback={<p className="mt-8 text-muted">Loading…</p>}>
+            <Suspense fallback={<FormSkeleton />}>
               <RequestArea offer={offer} />
             </Suspense>
           </RequestShell>

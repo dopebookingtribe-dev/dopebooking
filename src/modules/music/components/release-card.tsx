@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
 import { CONTAINERS } from "@/modules/media/image-specs";
 import { formatCents } from "@/modules/marketplace/schemas";
@@ -22,11 +24,11 @@ export function ReleaseCard({
       <div className="relative aspect-square">
         <div
           aria-hidden
-          className="sleeve-disc absolute inset-[3%] rounded-full shadow-2xl shadow-black/60"
+          className="sleeve-disc absolute inset-[3%] rounded-full"
         />
         <Link
           href={href}
-          className={`relative block ${CONTAINERS.releaseCover} overflow-hidden rounded-(--radius) bg-surface-2 shadow-xl shadow-black/40`}
+          className={`relative block ${CONTAINERS.releaseCover} overflow-hidden rounded-media bg-surface-2`}
         >
           {release.cover ? (
             <Picture
@@ -34,7 +36,7 @@ export function ReleaseCard({
               decorative
               priority={priority}
               sizes="(min-width: 1024px) 20vw, (min-width: 640px) 30vw, 46vw"
-              className="transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.04]"
+              className="zoom-on-hover"
             />
           ) : null}
           <span className="sr-only">
@@ -42,9 +44,9 @@ export function ReleaseCard({
             {showArtist ? ` by ${release.artist.name}` : ""}
           </span>
           {release.type !== "track" ? (
-            <span className="absolute top-3 left-3 rounded-full bg-bg/80 px-2.5 py-0.5 font-label text-xs backdrop-blur-sm">
+            <Badge className="absolute top-2.5 left-2.5">
               {RELEASE_TYPES[release.type]}
-            </span>
+            </Badge>
           ) : null}
         </Link>
         {release.firstPreview ? (
@@ -55,22 +57,22 @@ export function ReleaseCard({
           />
         ) : null}
       </div>
-      <div className="mt-4 min-w-0">
-        <h3 className="truncate text-lg leading-snug font-semibold">
+      <div className="mt-3 min-w-0">
+        <h3 className="truncate text-card font-semibold">
           <Link href={href} className="hover:text-accent" tabIndex={-1}>
             {release.title}
           </Link>
         </h3>
-        <p className="mt-0.5 truncate text-sm text-muted">
+        <Meta className="mt-0.5 truncate">
           {[
             showArtist ? release.artist.name : null,
             release.subgenre?.name ?? release.genre?.name,
           ]
             .filter(Boolean)
-            .join(" · ")}
-        </p>
+            .join(", ")}
+        </Meta>
         {release.price !== null ? (
-          <p className="mt-1.5 font-label text-sm text-accent">
+          <p className="mt-1 font-label text-body">
             {formatCents(release.price, release.currency)}
           </p>
         ) : null}

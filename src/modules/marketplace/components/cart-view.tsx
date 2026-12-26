@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { ButtonLink } from "@/components/ui/button";
-import { Meta } from "@/components/ui/meta";
 import {
   priceMusicCart,
   type MusicCartLine,
@@ -60,16 +59,31 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
 
   if (!items.length && !music.length) {
     return (
-      <div className="mt-10">
-        <p className="text-muted">Your cart is empty.</p>
-        <ButtonLink href="/shop" className="mt-6">
-          Browse Domino Market
-        </ButtonLink>
+      <div className="mt-6">
+        <p className="max-w-[52ch] text-lead">Your cart is empty.</p>
+        <p className="mt-1 max-w-[52ch] text-lead text-muted">
+          Things you add from Domino Market or the music store are kept here, on
+          this device.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <ButtonLink href="/shop">Browse Domino Market</ButtonLink>
+          <ButtonLink href="/music" variant="secondary">
+            Music store
+          </ButtonLink>
+        </div>
       </div>
     );
   }
   if (!lines || !musicLines)
-    return <p className="mt-10 text-muted">Loading prices…</p>;
+    return (
+      <div className="mt-8" role="status">
+        <div aria-hidden className="flex flex-col gap-4">
+          <div className="skeleton h-24" />
+          <div className="skeleton h-24" />
+        </div>
+        <span className="sr-only">Loading prices…</span>
+      </div>
+    );
 
   const byCurrency = new Map<string, number>();
   for (const line of lines) {
@@ -87,17 +101,14 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
   }
 
   return (
-    <div
-      className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
-      aria-busy={pending}
-    >
-      <ul className="divide-y divide-line border-y border-line">
+    <div className="mt-8 page-grid gap-y-block" aria-busy={pending}>
+      <ul className="col-span-full divide-y divide-line border-y border-line lg:col-span-8">
         {lines.map((line) => (
           <li
             key={line.variantId}
             className="grid grid-cols-[5rem_1fr] gap-4 py-4 sm:grid-cols-[6rem_1fr_auto]"
           >
-            <div className="relative aspect-square overflow-hidden rounded-(--radius) bg-surface-2">
+            <div className="relative aspect-square overflow-hidden rounded-media bg-surface-2">
               {line.image ? (
                 <Image
                   src={line.image.url}
@@ -111,20 +122,20 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
             <div>
               <Link
                 href={`/shop/${line.productSlug}`}
-                className="font-display text-2xl hover:text-accent"
+                className="font-display text-card hover:text-accent"
               >
                 {line.productTitle}
               </Link>
-              <p className="text-sm text-muted">{line.variantName}</p>
+              <p className="text-meta text-muted">{line.variantName}</p>
               {!line.available ? (
-                <p className="mt-1 text-sm text-danger">Sold out</p>
+                <p className="mt-1 text-meta text-danger">Sold out</p>
               ) : null}
-              <p className="mt-1 text-sm">
+              <p className="mt-1 text-meta">
                 {formatCents(line.unitPrice, line.currency)} each
               </p>
             </div>
             <div className="col-span-2 flex items-center gap-3 sm:col-span-1 sm:flex-col sm:items-end">
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-meta">
                 <span className="sr-only">
                   Quantity for {line.productTitle}
                 </span>
@@ -133,7 +144,7 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
                   onChange={(event) =>
                     setCartQuantity(line.variantId, Number(event.target.value))
                   }
-                  className="min-h-11 rounded-(--radius) border border-line-strong bg-surface-1 px-3"
+                  className="min-h-control rounded-control border border-line-strong bg-surface-1 px-3"
                 >
                   {Array.from(
                     { length: Math.max(line.maxQuantity, 1) },
@@ -148,7 +159,7 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setCartQuantity(line.variantId, 0)}
-                className="min-h-11 text-sm text-muted underline-offset-4 hover:text-text hover:underline"
+                className="min-h-control text-meta text-muted underline-offset-4 hover:text-text hover:underline"
               >
                 Remove
               </button>
@@ -160,7 +171,7 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
             key={line.releaseId}
             className="grid grid-cols-[5rem_1fr] gap-4 py-4 sm:grid-cols-[6rem_1fr_auto]"
           >
-            <div className="relative aspect-square overflow-hidden rounded-(--radius) bg-surface-2">
+            <div className="relative aspect-square overflow-hidden rounded-media bg-surface-2">
               {line.coverUrl ? (
                 <Image
                   src={line.coverUrl}
@@ -174,14 +185,14 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
             <div>
               <Link
                 href={line.href}
-                className="font-display text-2xl hover:text-accent"
+                className="font-display text-card hover:text-accent"
               >
                 {line.title}
               </Link>
-              <p className="text-sm text-muted">
-                {line.artistName} · {line.typeLabel} · Download
+              <p className="text-meta text-muted">
+                {line.artistName}, {line.typeLabel.toLowerCase()}, download
               </p>
-              <p className="mt-1 text-sm">
+              <p className="mt-1 text-meta">
                 {formatCents(line.price, line.currency)}
               </p>
             </div>
@@ -189,7 +200,7 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => removeMusicFromCart(line.releaseId)}
-                className="min-h-11 text-sm text-muted underline-offset-4 hover:text-text hover:underline"
+                className="min-h-control text-meta text-muted underline-offset-4 hover:text-text hover:underline"
               >
                 Remove
               </button>
@@ -197,14 +208,14 @@ export function CartView({ checkout }: { checkout: React.ReactNode }) {
           </li>
         ))}
       </ul>
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-        <Meta>Subtotal</Meta>
+      <aside className="col-span-full flex flex-col gap-3 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pl-6">
+        <h2 className="text-lead font-semibold">Subtotal</h2>
         {[...byCurrency.entries()].map(([currency, total]) => (
-          <p key={currency} className="font-display text-5xl">
+          <p key={currency} className="font-display text-section">
             {formatCents(total, currency)}
           </p>
         ))}
-        <p className="text-sm text-muted">
+        <p className="text-meta text-muted">
           Shipping and taxes are calculated at checkout.
         </p>
         {checkout}

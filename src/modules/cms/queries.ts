@@ -2,7 +2,12 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicObjectUrl } from "@/lib/media";
 import { createPublicClient } from "@/lib/supabase/public";
-import { DEFAULT_PAGES, DEFAULT_SETTINGS, type PageKey } from "./pages";
+import {
+  DEFAULT_PAGES,
+  DEFAULT_SETTINGS,
+  withBuiltins,
+  type PageKey,
+} from "./pages";
 import {
   parsePageContent,
   parseSettings,
@@ -44,7 +49,7 @@ export async function getPublishedPage(key: PageKey): Promise<PageContent> {
     console.error(`Published page "${key}" failed validation; using defaults.`);
     return DEFAULT_PAGES[key];
   }
-  return parsed.data;
+  return withBuiltins(key, parsed.data);
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

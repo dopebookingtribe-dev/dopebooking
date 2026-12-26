@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Container } from "@/components/ui/container";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import { getSiteSettings } from "@/modules/cms/queries";
 import { PostArticle } from "@/modules/posts/components/post-article";
 import { getPublishedPost, getPublishedPosts } from "@/modules/posts/queries";
@@ -29,13 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function NewsPostPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <Container className="py-16">
-          <div className="h-12 w-2/3 animate-pulse rounded-(--radius) bg-surface-1" />
-        </Container>
-      }
-    >
+    <Suspense fallback={<DetailSkeleton />}>
       <Post params={params} />
     </Suspense>
   );

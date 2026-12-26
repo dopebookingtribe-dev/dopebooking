@@ -1,7 +1,8 @@
 import { Container } from "@/components/ui/container";
+import { EmptyState, SectionHeader } from "@/components/ui/section";
 import { getSiteSettings } from "@/modules/cms/queries";
 import { getPublishedEvents } from "../queries";
-import { EventFeature } from "./event-feature";
+import { EventShowcase } from "./event-feature";
 import { EventRow } from "./event-row";
 
 export async function EventList() {
@@ -9,54 +10,45 @@ export async function EventList() {
     getPublishedEvents(),
     getSiteSettings(),
   ]);
-  if (!upcoming.length && !past.length) {
-    return (
-      <Container className="py-16">
-        <p className="text-lg text-muted">New dates are announced soon.</p>
-      </Container>
-    );
-  }
-  const [lead, ...rest] = upcoming;
+  const showDemo = settings.showDemoLabels;
   return (
-    <Container className="py-12 sm:py-16">
+    <Container className="pt-block pb-section">
       <section aria-labelledby="upcoming-heading">
-        <h2 id="upcoming-heading" className="font-display text-headline">
-          Upcoming
-        </h2>
-        {lead ? (
-          <div className="mt-10">
-            <EventFeature
-              event={lead}
-              priority
-              showDemo={settings.showDemoLabels}
+        {upcoming.length ? (
+          <>
+            <SectionHeader
+              heading="Upcoming"
+              id="upcoming-heading"
+              className="mb-5 sm:mb-6"
             />
-            {rest.length ? (
-              <ul className="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-6">
-                {rest.map((event) => (
-                  <li key={event.id}>
-                    <EventFeature
-                      event={event}
-                      compact
-                      showDemo={settings.showDemoLabels}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+            <EventShowcase events={upcoming} priority showDemo={showDemo} />
+          </>
         ) : (
-          <p className="mt-6 text-muted">New dates are announced soon.</p>
+          <>
+            <h2 id="upcoming-heading" className="sr-only">
+              Upcoming
+            </h2>
+            <EmptyState
+              as="p"
+              title="No dates announced right now"
+              body="New festivals and nights appear here as soon as they're confirmed. Planning one yourself? We can bring the artists."
+              primary={{ label: "Book an artist", href: "/artists" }}
+              secondary={{ label: "Festival services", href: "/services" }}
+            />
+          </>
         )}
       </section>
       {past.length ? (
-        <section aria-labelledby="past-heading" className="mt-24">
-          <h2 id="past-heading" className="font-display text-headline">
-            Past
-          </h2>
-          <ul className="mt-8 border-t border-line">
+        <section aria-labelledby="past-heading" className="mt-section">
+          <SectionHeader
+            heading="Past"
+            id="past-heading"
+            className="mb-5 sm:mb-6"
+          />
+          <ul className="border-t border-line">
             {past.map((event) => (
               <li key={event.id}>
-                <EventRow event={event} showDemo={settings.showDemoLabels} />
+                <EventRow event={event} showDemo={showDemo} />
               </li>
             ))}
           </ul>

@@ -62,6 +62,7 @@ export const BUILTIN_BLOCKS = {
     "Peppino Gallery: artist directory with discipline filter",
   "art-inquiry-form": "Peppino Gallery: collaboration inquiry form",
   "post-index": "News: posts with category filter",
+  "culture-index": "Music, Peppino Gallery and Media, side by side",
 } as const;
 export type BuiltinBlock = keyof typeof BUILTIN_BLOCKS;
 

@@ -24,7 +24,7 @@ export default function ForgotPasswordPage() {
           },
         ]}
       />
-      <p className="mt-8 text-sm text-muted">
+      <p className="mt-8 text-meta text-muted">
         <Link href="/login" className="text-text underline underline-offset-4">
           Back to sign in
         </Link>

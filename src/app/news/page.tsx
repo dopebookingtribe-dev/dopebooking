@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { GridSkeleton } from "@/modules/artists/components/artist-directory";
+import { ListSkeleton } from "@/components/ui/skeletons";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { pageMetadata } from "@/modules/cms/metadata";
 import { getPublishedPage } from "@/modules/cms/queries";
@@ -14,11 +14,12 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   const content = await getPublishedPage("news");
   return (
     <PageSections
+      page="news"
       content={content}
       title="News"
       builtins={{
         "post-index": (
-          <Suspense fallback={<GridSkeleton count={3} />}>
+          <Suspense fallback={<ListSkeleton />}>
             <Index searchParams={searchParams} />
           </Suspense>
         ),

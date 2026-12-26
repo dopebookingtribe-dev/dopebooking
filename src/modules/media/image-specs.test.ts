@@ -25,7 +25,7 @@ describe("containerRatio", () => {
   it("follows the breakpoint classes the front end uses", () => {
     expect(containerRatio(CONTAINERS.eventShowcase, 390)).toBeCloseTo(4 / 5);
     expect(containerRatio(CONTAINERS.eventShowcase, 768)).toBeCloseTo(16 / 9);
-    expect(containerRatio(CONTAINERS.eventShowcase, 1440)).toBeCloseTo(21 / 9);
+    expect(containerRatio(CONTAINERS.newsArticle, 1440)).toBeCloseTo(21 / 9);
     expect(containerRatio(CONTAINERS.video, 390)).toBeCloseTo(16 / 9);
     expect(containerRatio(CONTAINERS.artistLens, 1440)).toBe(1);
   });
@@ -146,7 +146,8 @@ describe("safeArea", () => {
 
   it("shrinks to what every screen keeps", () => {
     const box = safeArea(IMAGE_SPECS["event-cover"]);
-    // 16:9 canvas: the 4:3 card trims the sides, 21:9 the top and bottom.
+    // 16:9 canvas: the header trims the sides to 4:3 on large screens and
+    // the top and bottom to 3:1 on small ones.
     expect(box.w).toBeCloseTo(0.75, 2);
     expect(box.h).toBeLessThan(0.8);
     expect(box.x).toBeCloseTo((1 - box.w) / 2, 5);
@@ -172,15 +173,16 @@ describe("deviceViews", () => {
   it("folds the phone image into its main placement", () => {
     const [desktop, tablet, mobile] = deviceViews(IMAGE_SPECS["hero-photo"]);
     expect(desktop.uploads.map((u) => u.id)).toEqual(["hero-photo"]);
-    expect(tablet.uploads.map((u) => u.id)).toEqual([
-      "hero-photo",
-      "hero-photo-mobile",
-    ]);
+    expect(tablet.uploads.map((u) => u.id)).toEqual(["hero-photo"]);
     expect(mobile.uploads.map((u) => u.id)).toEqual(["hero-photo-mobile"]);
   });
 
   it("marks screens that don't show a placement", () => {
-    const mobile = deviceViews(IMAGE_SPECS["services-row"])[2];
+    const row = IMAGE_SPECS["services-row"];
+    const frames = row.frames.map((frame) =>
+      frame.device === "mobile" ? { ...frame, hidden: true } : frame,
+    );
+    const mobile = deviceViews({ ...row, frames })[2];
     expect(mobile.hidden).toBe(true);
   });
 });
@@ -224,8 +226,8 @@ describe("checkImage", () => {
     expect(worstLevel(checkImage(gallery, facts(900, 600)))).toBe("warn");
   });
 
-  it("warns about heavy kaleidoscope textures", () => {
-    const texture = IMAGE_SPECS["hero-kaleidoscope"];
+  it("warns about files over a placement's own limit", () => {
+    const texture = { ...IMAGE_SPECS["hero-kaleidoscope"], heavy: 2_000_000 };
     const findings = checkImage(texture, facts(2000, 2000, 5_000_000));
     expect(worstLevel(findings)).toBe("warn");
   });
@@ -240,8 +242,8 @@ describe("checkImage", () => {
 describe("specBrief", () => {
   it("includes the phone image and the safe area", () => {
     const brief = specBrief(IMAGE_SPECS["hero-photo"]);
-    expect(brief).toMatch(/2560 × 1280 px \(2:1\)/);
-    expect(brief).toMatch(/Phones: separate image at 1440 × 2160 px \(2:3\)/);
+    expect(brief).toMatch(/1800 × 1200 px \(3:2\)/);
+    expect(brief).toMatch(/Phones: separate image at 1500 × 600 px \(5:2\)/);
     expect(brief).toMatch(/Safe area/);
   });
 });

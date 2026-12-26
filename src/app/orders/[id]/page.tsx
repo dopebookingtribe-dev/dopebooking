@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
-import { Meta } from "@/components/ui/meta";
+import { PageTitle } from "@/components/ui/page-title";
 import {
   OrderStatusBadge,
   OrderView,
@@ -20,8 +20,12 @@ export default function GuestOrderPage({
   searchParams,
 }: PageProps<"/orders/[id]">) {
   return (
-    <Container className="py-16">
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Container className="pb-section">
+      <Suspense
+        fallback={
+          <PageTitle title="Your order" note={<p role="status">Loading…</p>} />
+        }
+      >
         <Order params={params} searchParams={searchParams} />
       </Suspense>
     </Container>
@@ -40,12 +44,12 @@ async function Order({
   if (!view) notFound();
   return (
     <>
-      <Meta>Order {view.order.reference}</Meta>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-headline">Your order</h1>
-        <OrderStatusBadge status={view.order.status} />
-      </div>
-      <div className="mt-12">
+      <PageTitle
+        title="Your order"
+        note={<p>Order {view.order.reference}</p>}
+        aside={<OrderStatusBadge status={view.order.status} />}
+      />
+      <div className="mt-9">
         <OrderView view={view} />
       </div>
     </>

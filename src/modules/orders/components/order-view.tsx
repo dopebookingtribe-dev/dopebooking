@@ -36,7 +36,7 @@ export function OrderView({
           <section
             key={part.id}
             aria-label={`From ${part.sellerName}`}
-            className="rounded-(--radius) border border-line p-5"
+            className="rounded-panel border border-line p-5"
           >
             <header className="flex flex-wrap items-center justify-between gap-3">
               <p>
@@ -57,7 +57,7 @@ export function OrderView({
             <ul className="mt-4 divide-y divide-line">
               {part.items.map((item) => (
                 <li key={item.id} className="flex flex-col gap-2 py-3">
-                  <div className="flex justify-between gap-4 text-sm">
+                  <div className="flex justify-between gap-4 text-meta">
                     <span>
                       {item.product_title}
                       {["Standard", "Download"].includes(item.variant_name)
@@ -73,7 +73,7 @@ export function OrderView({
                         <li key={file.url}>
                           <a
                             href={file.url}
-                            className="inline-flex min-h-11 items-center rounded-(--radius) border border-accent/60 px-3 text-sm text-accent hover:bg-accent hover:text-accent-ink"
+                            className="inline-flex min-h-11 items-center rounded-panel border border-accent/60 px-3 text-meta text-accent hover:bg-accent hover:text-accent-ink"
                           >
                             Download {file.fileName}
                           </a>
@@ -85,13 +85,13 @@ export function OrderView({
               ))}
             </ul>
             {part.shipping_amount ? (
-              <p className="flex justify-between border-t border-line pt-3 text-sm text-muted">
+              <p className="flex justify-between border-t border-line pt-3 text-meta text-muted">
                 <span>Shipping</span>
                 <span>{money(part.shipping_amount)}</span>
               </p>
             ) : null}
             {part.tracking_number || part.carrier ? (
-              <p className="mt-3 text-sm">
+              <p className="mt-3 text-meta">
                 Tracking:{" "}
                 {[part.carrier, part.tracking_number]
                   .filter(Boolean)
@@ -99,7 +99,7 @@ export function OrderView({
               </p>
             ) : null}
             {showFinance ? (
-              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-line pt-3 font-label text-xs text-muted">
+              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-line pt-3 font-label text-label text-muted">
                 <dt>Commission ({part.commission_rate_bps / 100}%)</dt>
                 <dd className="text-right">{money(part.commission_amount)}</dd>
                 <dt>Paid to seller</dt>
@@ -123,21 +123,21 @@ export function OrderView({
         {music.length ? (
           <section
             aria-label="Music"
-            className="rounded-(--radius) border border-line p-5"
+            className="rounded-panel border border-line p-5"
           >
             <p>Music</p>
             <ul className="mt-4 divide-y divide-line">
               {music.map((item) => (
                 <li key={item.id} className="flex flex-col gap-1 py-3">
-                  <div className="flex justify-between gap-4 text-sm">
+                  <div className="flex justify-between gap-4 text-meta">
                     <span>
                       {item.product_title}
-                      <span className="text-muted"> · {item.variant_name}</span>
+                      <span className="text-muted">, {item.variant_name}</span>
                     </span>
                     <span>{money(item.line_total)}</span>
                   </div>
                   {showFinance ? (
-                    <p className="font-label text-xs text-muted">
+                    <p className="font-label text-label text-muted">
                       Commission ({(item.commission_bps ?? 0) / 100}%){" "}
                       {money(item.commission_amount ?? 0)} · artist{" "}
                       {money(item.artist_amount ?? 0)}
@@ -155,7 +155,7 @@ export function OrderView({
         ) : null}
         {["paid", "fulfilled"].includes(order.status) &&
         parts.some((p) => p.items.some((i) => i.downloads.length)) ? (
-          <p className="text-sm text-muted">
+          <p className="text-meta text-muted">
             Download links are valid for 15 minutes; reload the page for fresh
             ones.
           </p>
@@ -163,7 +163,7 @@ export function OrderView({
       </div>
 
       <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
-        <dl className="divide-y divide-line border-y border-line text-sm">
+        <dl className="divide-y divide-line border-y border-line text-meta">
           <div className="flex justify-between py-3">
             <dt className="text-muted">Items</dt>
             <dd>{money(order.items_total)}</dd>
@@ -186,7 +186,7 @@ export function OrderView({
         {order.shipping_name || address ? (
           <div>
             <Meta>Ship to</Meta>
-            <p className="mt-2 text-sm whitespace-pre-line">
+            <p className="mt-2 text-meta whitespace-pre-line">
               {[
                 order.shipping_name,
                 address?.line1,

@@ -42,13 +42,13 @@ export function BookingSummary({
   return (
     <div className="flex flex-col gap-6">
       {booking.quote_amount !== null ? (
-        <div className="rounded-(--radius) border border-accent/50 p-5">
+        <div className="rounded-panel border border-accent/50 p-5">
           <Meta>Our quote</Meta>
-          <p className="mt-2 font-display text-5xl text-accent">
+          <p className="mt-2 font-display text-section text-accent">
             {formatMoney(booking.quote_amount, booking.quote_currency)}
           </p>
           {booking.quote_note ? (
-            <p className="mt-3 text-sm whitespace-pre-line text-muted">
+            <p className="mt-3 text-meta whitespace-pre-line text-muted">
               {booking.quote_note}
             </p>
           ) : null}
@@ -60,7 +60,7 @@ export function BookingSummary({
           .map(([label, value]) => (
             <div
               key={label}
-              className="grid grid-cols-[7rem_1fr] gap-4 py-3 text-sm"
+              className="grid grid-cols-[7rem_1fr] gap-4 py-3 text-meta"
             >
               <dt className="text-muted">{label}</dt>
               <dd className="break-words">{value}</dd>
@@ -70,7 +70,9 @@ export function BookingSummary({
       {booking.message ? (
         <div>
           <Meta>Message</Meta>
-          <p className="mt-2 text-sm whitespace-pre-line">{booking.message}</p>
+          <p className="mt-2 text-meta whitespace-pre-line">
+            {booking.message}
+          </p>
         </div>
       ) : null}
     </div>

@@ -5,27 +5,30 @@ import { SOCIAL_PLATFORMS } from "@/modules/cms/schema";
 
 export async function SiteFooter() {
   const { brand, footer, socials, contact } = await getSiteSettings();
+  const contactLink =
+    "inline-flex min-h-control items-center text-lead text-text underline decoration-line-strong underline-offset-[6px] hover:decoration-accent";
 
   return (
-    <footer className="relative mt-auto overflow-hidden border-t border-line bg-surface-1">
-      <Container className="pt-16 pb-10">
-        <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
-          <div>
-            <p className="font-display text-3xl">{brand.name}</p>
+    <footer className="mt-auto border-t border-line">
+      <Container className="pt-12 pb-8 sm:pt-16">
+        <div className="page-grid gap-y-10">
+          <div className="col-span-full lg:col-span-4">
+            <p className="font-display text-sub">{brand.name}</p>
             {brand.tagline ? (
-              <p className="mt-3 font-label text-muted">{brand.tagline}</p>
+              <p className="mt-2 max-w-[34ch] text-body text-balance">
+                {brand.tagline}
+              </p>
             ) : null}
             {footer.blurb ? (
-              <p className="mt-6 max-w-sm text-muted">{footer.blurb}</p>
+              <p className="mt-3 max-w-[40ch] text-meta text-muted">
+                {footer.blurb}
+              </p>
             ) : null}
             {contact.email || contact.phone ? (
-              <ul className="mt-6 flex flex-col gap-1">
+              <ul className="mt-4 flex flex-col">
                 {contact.email ? (
                   <li>
-                    <a
-                      href={`mailto:${contact.email}`}
-                      className="inline-flex min-h-11 items-center underline decoration-accent underline-offset-4 hover:text-accent"
-                    >
+                    <a href={`mailto:${contact.email}`} className={contactLink}>
                       {contact.email}
                     </a>
                   </li>
@@ -34,7 +37,7 @@ export async function SiteFooter() {
                   <li>
                     <a
                       href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
-                      className="inline-flex min-h-11 items-center hover:text-accent"
+                      className={contactLink}
                     >
                       {contact.phone}
                     </a>
@@ -43,24 +46,22 @@ export async function SiteFooter() {
               </ul>
             ) : null}
             {contact.address ? (
-              <p className="mt-2 text-sm whitespace-pre-line text-muted">
+              <p className="mt-2 text-meta whitespace-pre-line text-muted">
                 {contact.address}
               </p>
             ) : null}
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+          <div className="col-span-full grid grid-cols-2 gap-x-gap gap-y-9 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] lg:col-span-7 lg:col-start-6">
             {footer.columns.map((column) => (
               <nav key={column.heading} aria-label={column.heading}>
-                <h2 className="font-label text-sm text-accent">
-                  {column.heading}
-                </h2>
-                <ul className="mt-3 flex flex-col">
+                <h2 className="text-meta font-semibold">{column.heading}</h2>
+                <ul className="mt-2 flex flex-col">
                   {column.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="inline-flex min-h-11 items-center text-sm text-muted hover:text-text"
+                        className="inline-flex min-h-9 items-center text-meta text-muted transition-colors duration-(--duration-micro) hover:text-text pointer-coarse:min-h-control"
                       >
                         {link.label}
                       </Link>
@@ -72,31 +73,26 @@ export async function SiteFooter() {
           </div>
         </div>
 
-        {socials.length ? (
-          <ul className="mt-12 flex flex-wrap gap-2">
-            {socials.map((social) => (
-              <li key={social.url}>
-                <a
-                  href={social.url}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  className="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-sm text-muted hover:border-accent hover:text-accent"
-                >
-                  {SOCIAL_PLATFORMS[social.platform]}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {/* Decorative wordmark: drawn from an attribute, not page text. */}
-        <div
-          aria-hidden
-          data-wordmark={brand.name}
-          className="mt-16 -mb-[0.22em] font-display text-[clamp(3rem,1rem+13vw,13rem)] leading-none text-line select-none before:content-[attr(data-wordmark)]"
-        />
-        {footer.note ? (
-          <p className="relative mt-6 text-sm text-muted">{footer.note}</p>
+        {footer.note || socials.length ? (
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-3 border-t border-line pt-5 text-label text-muted">
+            {footer.note ? <p>{footer.note}</p> : null}
+            {socials.length ? (
+              <ul className="flex flex-wrap gap-x-5">
+                {socials.map((social) => (
+                  <li key={social.url}>
+                    <a
+                      href={social.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      className="inline-flex min-h-control items-center text-meta hover:text-text"
+                    >
+                      {SOCIAL_PLATFORMS[social.platform]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         ) : null}
       </Container>
     </footer>

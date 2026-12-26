@@ -1,25 +1,31 @@
-import { MediaTabs } from "@/components/site/media-tabs";
 import { Container } from "@/components/ui/container";
+import { EmptyState } from "@/components/ui/section";
+import { getSiteSettings } from "@/modules/cms/queries";
 import { getPublishedGalleries } from "../queries";
-import { GalleryCard } from "./gallery-card";
+import { GalleryGrid } from "./gallery-card";
 
 export async function GalleryIndex() {
-  const galleries = await getPublishedGalleries();
+  const [galleries, settings] = await Promise.all([
+    getPublishedGalleries(),
+    getSiteSettings(),
+  ]);
   return (
-    <Container className="py-12 sm:py-16">
-      <MediaTabs active="photos" />
+    <Container className="pt-block pb-section">
       {galleries.length ? (
-        <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2">
-          {galleries.map((gallery, index) => (
-            <li key={gallery.id}>
-              <GalleryCard gallery={gallery} priority={index < 2} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <h2 className="sr-only">Photo galleries</h2>
+          <GalleryGrid
+            galleries={galleries}
+            priority
+            showDemo={settings.showDemoLabels}
+          />
+        </>
       ) : (
-        <p className="mt-10 text-lg text-muted">
-          The first galleries are being edited.
-        </p>
+        <EmptyState
+          title="The first galleries are being edited"
+          body="Photos from the festivals we work on appear here after each weekend."
+          primary={{ label: "Upcoming events", href: "/events" }}
+        />
       )}
     </Container>
   );

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Meta } from "@/components/ui/meta";
+import { PageTitle } from "@/components/ui/page-title";
 import { ClearCart } from "@/modules/orders/components/clear-cart";
 import {
   OrderStatusBadge,
@@ -20,8 +20,15 @@ export default function CheckoutSuccessPage({
   searchParams,
 }: PageProps<"/checkout/success">) {
   return (
-    <Container className="py-16">
-      <Suspense fallback={<p className="text-muted">Loading your order…</p>}>
+    <Container className="pb-section">
+      <Suspense
+        fallback={
+          <PageTitle
+            title="Your order"
+            note={<p role="status">Loading your order…</p>}
+          />
+        }
+      >
         <Result searchParams={searchParams} />
       </Suspense>
     </Container>
@@ -40,12 +47,10 @@ async function Result({
   );
   if (!view) {
     return (
-      <>
-        <h1 className="font-display text-headline">Order not found</h1>
-        <p className="mt-4 text-muted">
-          Check your email for the confirmation, or contact us.
-        </p>
-      </>
+      <PageTitle
+        title="Order not found"
+        note={<p>Check your email for the confirmation, or contact us.</p>}
+      />
     );
   }
   const { order } = view;
@@ -56,27 +61,27 @@ async function Result({
   return (
     <>
       <ClearCart />
-      <Meta>Order {order.reference}</Meta>
-      <h1 className="mt-3 font-display text-headline">
-        {paid ? "Thank you!" : "Payment processing…"}
-      </h1>
+      <PageTitle
+        title={paid ? "Thank you" : "Payment processing"}
+        note={<p>Order {order.reference}</p>}
+      />
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <OrderStatusBadge status={order.status} />
         {!paid ? (
           <Link
             href={`/checkout/success?order=${order.id}&token=${encodeURIComponent(String(token))}`}
-            className="text-sm underline underline-offset-4"
+            className="text-meta underline underline-offset-4"
           >
             Refresh
           </Link>
         ) : null}
       </div>
-      <p className="mt-6 max-w-xl text-muted">
+      <p className="mt-5 max-w-[60ch] text-lead">
         {paid
           ? "We've emailed your confirmation. Sellers ship their items separately; downloads are below."
           : "We're confirming your payment with the bank. This usually takes a few seconds."}
       </p>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-2 text-meta text-muted">
         Keep this private link to see your order later:{" "}
         <Link
           href={link}
@@ -85,10 +90,10 @@ async function Result({
           order page
         </Link>
       </p>
-      <div className="mt-12">
+      <div className="mt-9">
         <OrderView view={view} />
       </div>
-      <ButtonLink href="/shop" variant="secondary" className="mt-12">
+      <ButtonLink href="/shop" variant="secondary" className="mt-9">
         Continue shopping
       </ButtonLink>
     </>

@@ -1,15 +1,24 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { ButtonLink } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
 import { countryName } from "@/lib/countries";
 import { CONTAINERS } from "@/modules/media/image-specs";
 import type { ArtistCard as ArtistCardData } from "../queries";
+import { getPublishedArtist } from "../queries";
 import { GENRES, isGenre } from "../schemas";
 
 export function genreLabels(genres: string[]) {
   return genres.map((genre) => (isGenre(genre) ? GENRES[genre] : genre));
 }
+
+const artistMeta = (artist: ArtistCardData) =>
+  [countryName(artist.country), ...genreLabels(artist.genres)]
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(", ");
 
 /** The round portrait shared by cards and the profile page (it morphs). */
 export function ArtistLens({
@@ -38,12 +47,12 @@ export function ArtistLens({
             decorative
             priority={priority}
             sizes={sizes}
-            className="transition-transform duration-[1.2s] ease-(--ease-out) group-hover:scale-110 group-hover:rotate-3"
+            className="zoom-on-hover"
           />
         ) : (
           <div
             aria-hidden
-            className="flex size-full items-center justify-center font-display text-8xl text-line-strong"
+            className="flex size-full items-center justify-center font-display text-title text-line-strong"
           >
             {artist.stageName.slice(0, 1)}
           </div>
@@ -53,64 +62,37 @@ export function ArtistLens({
   );
 }
 
-/**
- * An artist seen through a lens: a round portrait whose ring opens when
- * pointed at, with the name below. "feature" is the large editorial size.
- */
+/** One artist in a grid: the round portrait, name and sound. */
 export function ArtistCard({
   artist,
   priority = false,
-  size = "default",
   showDemo = true,
   headingLevel = 2,
+  sizes = "(min-width: 1024px) 24vw, 46vw",
 }: {
   artist: ArtistCardData;
   priority?: boolean;
-  size?: "default" | "feature";
   showDemo?: boolean;
   headingLevel?: 2 | 3;
+  sizes?: string;
 }) {
-  const meta = [countryName(artist.country), ...genreLabels(artist.genres)]
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(", ");
+  const meta = artistMeta(artist);
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  const feature = size === "feature";
-
   return (
-    <Link
-      href={`/artists/${artist.slug}`}
-      className={`group relative mx-auto block text-center ${feature ? "max-w-[34rem]" : "max-w-[22rem]"}`}
-    >
-      <div className="relative rounded-full outline-2 outline-offset-[10px] outline-line transition-[outline-color,outline-offset] duration-500 ease-(--ease-out) group-hover:outline-offset-[18px] group-hover:outline-accent">
-        <ArtistLens
-          artist={artist}
-          priority={priority}
-          sizes={
-            feature
-              ? "(min-width: 1024px) 34rem, 85vw"
-              : "(min-width: 1024px) 22rem, (min-width: 640px) 42vw, 80vw"
-          }
-        />
-        {artist.isDemo && showDemo ? (
-          <DemoBadge className="absolute top-[8%] left-[8%]" />
-        ) : null}
-      </div>
-
-      <Heading
-        className={`tilt-on-hover mt-9 font-display leading-[0.95] [overflow-wrap:anywhere] transition-colors group-hover:text-accent ${feature ? "text-[clamp(2.2rem,1.4rem+2.6vw,3.75rem)]" : "text-[clamp(1.6rem,1.2rem+1vw,2.1rem)]"}`}
-      >
+    <Link href={`/artists/${artist.slug}`} className="group relative block">
+      <ArtistLens artist={artist} priority={priority} sizes={sizes} />
+      {artist.isDemo && showDemo ? (
+        <DemoBadge className="absolute top-0 left-0" />
+      ) : null}
+      <Heading className="mt-4 font-display text-sub leading-[1.05] [overflow-wrap:anywhere] transition-colors duration-(--duration-micro) group-hover:text-accent">
         {artist.stageName}
       </Heading>
-      {meta ? <p className="mt-2 font-label text-muted">{meta}</p> : null}
-      {feature && artist.tagline ? (
-        <p className="mx-auto mt-3 max-w-md text-muted">{artist.tagline}</p>
-      ) : null}
+      {meta ? <Meta className="mt-1.5">{meta}</Meta> : null}
     </Link>
   );
 }
 
-/** Compact row: thumbnail, name and genres. Used beside a featured card. */
+/** Compact row: portrait, name and sound. Used beside a featured artist. */
 export function ArtistRow({
   artist,
   showDemo = true,
@@ -118,43 +100,158 @@ export function ArtistRow({
   artist: ArtistCardData;
   showDemo?: boolean;
 }) {
-  const meta = [countryName(artist.country), ...genreLabels(artist.genres)]
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(", ");
+  const meta = artistMeta(artist);
   return (
     <Link
       href={`/artists/${artist.slug}`}
-      className="group flex items-center gap-5 py-5"
+      className="group flex items-center gap-5 py-4"
     >
-      <span className="relative block size-24 shrink-0 overflow-hidden rounded-full bg-surface-2 outline-2 outline-offset-4 outline-line transition-[outline-color] duration-300 group-hover:outline-accent sm:size-28">
-        {artist.portrait ? (
-          <Picture
-            image={artist.portrait}
-            decorative
-            sizes="7rem"
-            className="transition-transform duration-700 ease-(--ease-out) group-hover:scale-110"
-          />
-        ) : null}
-      </span>
+      <ArtistLens
+        artist={artist}
+        sizes="6rem"
+        className="size-20 shrink-0 sm:size-24"
+      />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="tilt-on-hover font-display text-2xl leading-tight [overflow-wrap:anywhere] transition-colors group-hover:text-accent">
+          <h3 className="font-display text-sub [overflow-wrap:anywhere] transition-colors duration-(--duration-micro) group-hover:text-accent">
             {artist.stageName}
           </h3>
           {artist.isDemo && showDemo ? <DemoBadge /> : null}
         </div>
-        {meta ? (
-          <span className="mt-1 block font-label text-sm text-muted">
-            {meta}
-          </span>
-        ) : null}
-        {artist.tagline ? (
-          <span className="mt-1 block text-sm text-muted">
-            {artist.tagline}
-          </span>
-        ) : null}
+        {meta ? <Meta className="mt-1">{meta}</Meta> : null}
       </div>
     </Link>
+  );
+}
+
+/**
+ * One artist at full width: portrait, a taste of the biography, the facts a
+ * promoter asks first, and the way to a booking. A roster of one is a
+ * feature, not a gap in a grid.
+ */
+export async function ArtistSpotlight({
+  artist,
+  priority = false,
+  showDemo = true,
+  headingLevel = 2,
+}: {
+  artist: ArtistCardData;
+  priority?: boolean;
+  showDemo?: boolean;
+  headingLevel?: 2 | 3;
+}) {
+  const profile = await getPublishedArtist(artist.slug);
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const href = `/artists/${artist.slug}`;
+  const intro = profile?.bio?.split(/\n\s*\n/)[0]?.trim();
+  const facts = [
+    {
+      label: "Based in",
+      value: profile?.basedIn ?? countryName(artist.country),
+    },
+    { label: "Sound", value: genreLabels(artist.genres).join(", ") },
+  ].filter((fact) => fact.value);
+
+  return (
+    <article className="page-grid items-center gap-y-6">
+      <Link
+        href={href}
+        aria-hidden
+        tabIndex={-1}
+        className="group col-span-3 md:col-span-3 lg:col-span-4"
+      >
+        <ArtistLens
+          artist={artist}
+          priority={priority}
+          sizes="(min-width: 1024px) 28rem, (min-width: 768px) 38vw, 70vw"
+        />
+      </Link>
+      <div className="col-span-full md:col-span-5 lg:col-span-7 lg:col-start-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <Heading className="font-display text-title [overflow-wrap:anywhere]">
+            <Link
+              href={href}
+              className="transition-colors duration-(--duration-micro) hover:text-accent"
+            >
+              {artist.stageName}
+            </Link>
+          </Heading>
+          {artist.isDemo && showDemo ? <DemoBadge /> : null}
+        </div>
+        {artist.tagline ? (
+          <p className="mt-3 text-sub text-pretty">{artist.tagline}</p>
+        ) : null}
+        {intro ? (
+          <p className="mt-4 line-clamp-4 max-w-[62ch] text-body text-pretty text-muted">
+            {intro}
+          </p>
+        ) : null}
+        {facts.length ? (
+          <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3 text-meta">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="text-label text-muted">{fact.label}</dt>
+                <dd className="mt-0.5 font-medium">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        <div className="mt-6 flex flex-wrap gap-3">
+          <ButtonLink href={`/book/${artist.slug}`}>
+            Book {artist.stageName}
+          </ButtonLink>
+          <ButtonLink href={href} variant="secondary">
+            View profile
+          </ButtonLink>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * Artists laid out for how many there are: one gets a feature, two share the
+ * row, three and more become a grid.
+ */
+export function ArtistGrid({
+  artists,
+  priority = false,
+  showDemo = true,
+  headingLevel = 2,
+}: {
+  artists: ArtistCardData[];
+  priority?: boolean;
+  showDemo?: boolean;
+  headingLevel?: 2 | 3;
+}) {
+  if (artists.length === 1) {
+    return (
+      <ArtistSpotlight
+        artist={artists[0]}
+        priority={priority}
+        showDemo={showDemo}
+        headingLevel={headingLevel}
+      />
+    );
+  }
+  const columns =
+    artists.length === 2
+      ? "sm:max-w-[52rem]"
+      : artists.length === 3
+        ? "md:grid-cols-3"
+        : "md:grid-cols-3 lg:grid-cols-4";
+  return (
+    <ul className={`grid grid-cols-2 gap-x-gap gap-y-10 ${columns}`}>
+      {artists.map((artist, index) => (
+        <li key={artist.id}>
+          <ArtistCard
+            artist={artist}
+            priority={priority && index < 4}
+            showDemo={showDemo}
+            headingLevel={headingLevel}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

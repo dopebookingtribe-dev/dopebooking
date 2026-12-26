@@ -10,23 +10,65 @@
   --color-text: var(--text);
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
   --color-uv: var(--uv);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
   --color-success: var(--success);
-
   --color-thread-cyan: var(--thread-cyan);
 
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-tilt-warp), ui-rounded, system-ui, sans-serif;
 
-  /* Perfect-fourth scale (1.333) from a 17px body; display sizes are fluid. */
-  --text-display: clamp(2.75rem, 1rem + 7.4vw, 7.75rem);
-  --text-display--line-height: 0.92;
-  --text-display--letter-spacing: -0.012em;
-  --text-headline: clamp(2rem, 1.25rem + 2.9vw, 3.75rem);
-  --text-headline--line-height: 1;
+  /* text-home: the home headline only. text-title: every page's H1.
+     text-section: H2. text-sub: H3. text-card: names on cards. */
+  --text-home: var(--type-home);
+  --text-home--line-height: 0.94;
+  --text-home--letter-spacing: -0.014em;
+  --text-title: var(--type-title);
+  --text-title--line-height: 0.98;
+  --text-title--letter-spacing: -0.012em;
+  --text-section: var(--type-section);
+  --text-section--line-height: 1.06;
+  --text-section--letter-spacing: -0.008em;
+  --text-sub: var(--type-sub);
+  --text-sub--line-height: 1.15;
+  --text-card: var(--type-card);
+  --text-card--line-height: 1.22;
+  --text-body: var(--type-body);
+  --text-body--line-height: 1.55;
+  --text-lead: var(--type-lead);
+  --text-lead--line-height: 1.55;
+  --text-meta: var(--type-meta);
+  --text-meta--line-height: 1.45;
+  --text-label: var(--type-label);
+  --text-label--line-height: 1.4;
+  /* Older names, still used in the dashboard and admin. */
+  --text-display: var(--type-title);
+  --text-display--line-height: 0.98;
+  --text-headline: var(--type-section);
+  --text-headline--line-height: 1.06;
   --text-headline--letter-spacing: -0.008em;
+
+  --spacing-section: var(--space-section);
+  --spacing-block: var(--space-block);
+  --spacing-group: var(--space-group);
+  --spacing-gutter: var(--gutter);
+  --spacing-gap: var(--gap);
+  --spacing-control-sm: var(--control-sm);
+  --spacing-control: var(--control-md);
+  --spacing-control-lg: var(--control-lg);
+  --spacing-header: var(--header-h);
+  --spacing-tabs: var(--tabs-h);
+  --spacing-emblem: var(--emblem);
+
+  --radius-badge: var(--radius-badge);
+  --radius-control: var(--radius-control);
+  --radius-media: var(--radius-media);
+  --radius-panel: var(--radius-panel);
+
+  --shadow-float: var(--shadow-float);
 
   --ease-out: var(--ease-out);
 }
@@ -57,6 +99,112 @@
   letter-spacing: 0;
 }
 
+/* The page grid: 4 columns on phones, 8 on tablets, 12 from 1024 px. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap);
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* The page hero with an emblem: beside the text on phones, beside the whole
+   opening from 1024 px. */
+@utility hero-grid {
+  display: grid;
+  column-gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head head"
+    "text mark"
+    "acts acts";
+  align-content: start;
+  /* With a lead line the emblem sits beside that, and the text runs full. */
+  &[data-lead] {
+    grid-template-areas:
+      "head head"
+      "lead mark"
+      "text text"
+      "acts acts";
+  }
+  @media (min-width: 64rem) {
+    column-gap: 4rem;
+    &,
+    &[data-lead] {
+      grid-template-areas:
+        "head mark"
+        "lead mark"
+        "text mark"
+        "acts mark";
+      grid-template-rows: auto auto auto 1fr;
+    }
+  }
+}
+
+/* A row that scrolls sideways on small screens and reaches the screen edge. */
+@utility scroll-row {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Photos on cards: a slow, small zoom while the card is pointed at. */
+@utility zoom-on-hover {
+  transition: scale var(--duration-image) var(--ease-out);
+  @media (hover: hover) {
+    .group:hover & {
+      scale: 1.03;
+    }
+  }
+}
+
+/* Page sections share one rhythm. Two plain ones in a row share one gap, and
+   when raised bands would touch, only the last keeps its surface. */
+@layer components {
+  .page-section {
+    padding-block: var(--space-section);
+  }
+  .page-section.is-band {
+    background: var(--surface-1);
+  }
+  .page-section.is-band:has(+ .page-section.is-band) {
+    background: transparent;
+  }
+  .page-section.is-band:has(+ .page-section.is-band)
+    + .page-section.is-band:has(+ .page-section.is-band),
+  .page-section:not(.is-band) + .page-section:not(.is-band),
+  .page-section:not(.is-band)
+    + .page-section.is-band:has(+ .page-section.is-band),
+  .page-section:not(.is-band) + div > .page-section:not(.is-band):first-child,
+  div:has(> .page-section:not(.is-band):last-child)
+    + .page-section:not(.is-band) {
+    padding-top: 0;
+  }
+
+  /* A line over a section that asks for something. After a band the change of
+     surface already separates the two. */
+  .section-rule {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-section);
+  }
+  .is-band + .page-section .section-rule,
+  .is-band + div > .page-section:first-child .section-rule {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -70,10 +218,23 @@
     line-height: 1.55;
   }
 
+  /* No single word left alone on the last line. */
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
+
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 0.375rem;
+  }
+
+  /* Anchors land below the sticky header. */
+  :target,
+  [id] {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
 
   ::selection {
@@ -99,84 +260,38 @@
   filter: drop-shadow(0 0 4px currentColor);
 }
 
-/* Hero letters: swing in through 3D on load, then follow the pointer.
-   --near (0..1) grows and warms the letters closest to it. */
-.hero-letter {
-  display: inline-block;
-  font-variation-settings:
-    "XROT" var(--tilt-x, 0),
-    "YROT" var(--tilt-y, 0);
-  transform: scale(calc(1 + var(--near, 0) * 0.16));
-  color: color-mix(
-    in oklab,
-    var(--accent) calc(var(--near, 0) * 100%),
-    currentColor
-  );
-  animation: letter-in 1s var(--ease-spring) backwards;
-  animation-delay: calc(var(--i) * 32ms + 350ms);
+/* Mandala: mirrored wedges of one picture. It is complete as soon as it is
+   drawn. Turning the picture inside every wedge at once changes the pattern,
+   like the end of a real kaleidoscope. */
+.mandala-wedge image {
+  transform-origin: 0 0;
+  rotate: var(--turn, 0deg);
+  transition: rotate 1.1s var(--ease-out);
 }
-@keyframes letter-in {
+@media (hover: hover) {
+  .group:hover .mandala-wedge image,
+  .mandala:hover .mandala-wedge image {
+    rotate: calc(var(--turn, 0deg) + 24deg);
+  }
+}
+/* Home: the one signature moment on load. The figure stays whole while its
+   pattern turns into place. */
+.mandala-open {
+  animation: mandala-open var(--duration-signature) var(--ease-out) both;
+}
+.mandala-open .mandala-wedge image {
+  animation: mandala-turn calc(var(--duration-signature) * 1.3) var(--ease-out);
+}
+@keyframes mandala-open {
   from {
-    opacity: 0;
-    transform: perspective(700px) translateY(0.5em) rotateX(75deg)
-      rotateY(-35deg) scale(0.6);
-    filter: blur(8px);
+    opacity: 0.35;
+    scale: 0.94;
   }
 }
-
-/* The lens that follows the cursor over a kaleidoscope hero. The host
-   element receives --spot-x / --spot-y / --spot from the canvas. */
-.spot-veil {
-  mask-image: radial-gradient(
-    circle 200px at var(--spot-x, -999px) var(--spot-y, -999px),
-    rgb(0 0 0 / calc(1 - var(--spot, 0))) 0,
-    rgb(0 0 0 / calc(1 - var(--spot, 0) * 0.6)) 65%,
-    #000 100%
-  );
-}
-.spot-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 400px;
-  height: 400px;
-  margin: -200px 0 0 -200px;
-  border-radius: 9999px;
-  pointer-events: none;
-  opacity: var(--spot, 0);
-  translate: var(--spot-x, -999px) var(--spot-y, -999px);
-  border: 1.5px solid color-mix(in oklab, var(--accent) 80%, transparent);
-  box-shadow:
-    0 0 0 10px color-mix(in oklab, var(--accent) 12%, transparent),
-    0 0 60px 4px color-mix(in oklab, var(--uv) 35%, transparent),
-    inset 0 0 50px color-mix(in oklab, var(--uv) 30%, transparent);
-}
-
-/* Card headings turn a little when their card is pointed at. */
-.group:hover .tilt-on-hover {
-  --tilt-y: 18;
-  --tilt-x: -6;
-}
-.tilt-on-hover {
-  font-variation-settings:
-    "XROT" var(--tilt-x, 0),
-    "YROT" var(--tilt-y, 0);
-  transition: font-variation-settings 0.5s var(--ease-spring);
-}
-
-/* The one orchestrated moment: a lens opens on the hero kaleidoscope. */
-@keyframes lens-open {
+@keyframes mandala-turn {
   from {
-    clip-path: circle(0% at var(--lens-x, 72%) var(--lens-y, 42%));
-    opacity: 0.4;
+    rotate: calc(var(--turn, 0deg) - 60deg);
   }
-  to {
-    clip-path: circle(150% at var(--lens-x, 72%) var(--lens-y, 42%));
-    opacity: 1;
-  }
-}
-.lens-open {
-  animation: lens-open 1.4s var(--ease-out) both;
 }
 
 /* Shared-element morph: an artist's lens flows into their page. */
@@ -305,7 +420,7 @@
   box-shadow:
     inset 0 0 0 2px rgb(255 255 255 / 0.2),
     0 0 0 1px rgb(0 0 0 / 0.6);
-  transition: transform 0.7s var(--ease-spring);
+  transition: transform var(--duration-image) var(--ease-out);
 }
 .sleeve:hover .sleeve-disc,
 .sleeve:focus-within .sleeve-disc {
@@ -325,33 +440,6 @@
 /* ---------------------------------------------------------------------------
    Peppino Gallery
    --------------------------------------------------------------------------- */
-
-/* Cards and works rise gently into place as they scroll in (no JS). */
-@supports (animation-timeline: view()) {
-  .art-reveal {
-    animation: art-reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
-}
-@keyframes art-reveal {
-  from {
-    opacity: 0;
-    translate: 0 28px;
-  }
-}
-
-/* Hero wall: frames are hung one after another on load. */
-.art-hang {
-  animation: art-hang 0.9s var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 90ms + 250ms);
-}
-@keyframes art-hang {
-  from {
-    opacity: 0;
-    transform: translateY(-18px) rotate(-1.2deg);
-  }
-}
 
 /* "Now on view": a quiet pulse around the dot. */
 .art-pulse {
@@ -402,12 +490,49 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .art-reveal,
-  .art-hang,
   .art-pulse::after {
     animation: none;
   }
   .art-thread {
     stroke-dashoffset: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Menus and overlays
+   --------------------------------------------------------------------------- */
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.panel-in {
+  animation: panel-in var(--duration-ui) var(--ease-out);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: fade-in var(--duration-ui) var(--ease-out);
+}
+
+/* Loading placeholders: a quiet pulse in the shape of what is coming. */
+.skeleton {
+  border-radius: var(--radius-media);
+  background: var(--surface-1);
+  animation: skeleton 1.6s ease-in-out infinite;
+}
+@keyframes skeleton {
+  50% {
+    background: var(--surface-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
   }
 }

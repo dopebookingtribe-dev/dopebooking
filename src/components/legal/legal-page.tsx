@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Set to false once a lawyer has reviewed the texts and the placeholders in
@@ -20,21 +21,25 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <Container className="py-16 sm:py-24">
-      <h1 className="font-display text-headline">{title}</h1>
-      {updated ? (
-        <p className="mt-3 text-sm text-muted">Last updated: {updated}</p>
-      ) : null}
+    <Container className="pb-section">
+      <PageTitle
+        title={title}
+        note={
+          updated ? (
+            <p className="text-meta">Last updated: {updated}</p>
+          ) : undefined
+        }
+      />
       {draft ? (
         <p
           role="note"
-          className="mt-8 max-w-prose rounded-(--radius) border border-uv/50 p-4 text-sm"
+          className="mt-6 max-w-prose border-l-2 border-uv pl-4 text-meta"
         >
-          <strong className="font-medium">Draft.</strong> This text is being
+          <strong className="font-semibold">Draft.</strong> This text is being
           finalised and reviewed and may change before launch.
         </p>
       ) : null}
-      <div className="mt-10 flex max-w-prose flex-col gap-5 leading-relaxed text-muted [&_a]:text-text [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-text [&_strong]:text-text [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+      <div className="mt-8 flex max-w-[68ch] flex-col gap-4 text-text/85 [&_a]:text-text [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-sub [&_h2]:text-text [&_strong]:text-text [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
         {children}
       </div>
     </Container>

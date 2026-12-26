@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/ui/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { PageSection, SectionHeader } from "@/components/ui/section";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import {
-  ArtHeader,
   ArtParagraphs,
-  ArtShell,
   JsonLd,
   siteUrl,
   TimingBadge,
 } from "@/modules/art/components/art-ui";
-import { ArtworkGrid } from "@/modules/art/components/artwork-grid";
+import { ArtHang } from "@/modules/art/components/art-hang";
 import { artworkLines } from "@/modules/art/format";
 import { ArtworkImages } from "@/modules/art/components/artwork-images";
 import { getArtCatalog, getArtworkImages } from "@/modules/art/queries";
@@ -64,11 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ArtworkPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <div aria-hidden className="min-h-[70svh] animate-pulse bg-surface-1" />
-      }
-    >
+    <Suspense fallback={<DetailSkeleton />}>
       <Artwork params={params} />
     </Suspense>
   );
@@ -121,19 +118,18 @@ async function Artwork({ params }: { params: Props["params"] }) {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16">
-        <div>
-          <Link
-            href={
-              exhibitions[0]
-                ? `/art-gallery/exhibitions/${exhibitions[0].slug}#collection`
-                : "/art-gallery"
-            }
-            className="text-sm text-muted hover:text-text"
-          >
-            ← {exhibitions[0] ? exhibitions[0].title : "Peppino Gallery"}
-          </Link>
-          <div className="mt-8">
+      <Container className="pt-4 pb-section sm:pt-6">
+        <BackLink
+          href={
+            exhibitions[0]
+              ? `/art-gallery/exhibitions/${exhibitions[0].slug}#collection`
+              : "/art-gallery"
+          }
+        >
+          {exhibitions[0] ? exhibitions[0].title : "Peppino Gallery"}
+        </BackLink>
+        <div className="mt-4 page-grid gap-y-6 lg:mt-5">
+          <div className="col-span-full lg:col-span-8">
             {ordered.length ? (
               <ArtworkImages title={work.title} images={ordered} />
             ) : (
@@ -145,19 +141,14 @@ async function Artwork({ params }: { params: Props["params"] }) {
               </div>
             )}
           </div>
-        </div>
 
-        {/* The wall label */}
-        <aside className="lg:sticky lg:top-24 lg:self-start lg:pt-14">
-          <div className="border-l border-accent pl-6">
-            {together ? (
-              <p className="font-label text-sm text-uv">Made together</p>
-            ) : null}
-            <h1 className="mt-1 font-serif-art text-[clamp(2.25rem,1.5rem+2vw,3.5rem)] leading-[1.05] text-balance italic">
+          {/* The wall label */}
+          <aside className="col-span-full lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pl-4">
+            <h1 className="font-serif-art text-[clamp(2.375rem,1.5rem+2.6vw,3.75rem)] leading-[1.02] text-balance italic">
               {work.title}
             </h1>
             {work.credits.length ? (
-              <ul className="mt-5 flex flex-col gap-1 text-lg">
+              <ul className="mt-3 flex flex-col gap-1 text-sub">
                 {work.credits.map((c) => (
                   <li key={c.artist.id}>
                     <Link
@@ -167,13 +158,14 @@ async function Artwork({ params }: { params: Props["params"] }) {
                       {c.artist.name}
                     </Link>
                     {c.credit ? (
-                      <span className="text-muted"> · {c.credit}</span>
+                      <span className="text-meta text-muted">, {c.credit}</span>
                     ) : null}
                   </li>
                 ))}
               </ul>
             ) : null}
-            <ul className="mt-5 flex flex-col gap-1 font-label text-sm text-muted">
+            <ul className="mt-4 flex flex-col gap-0.5 text-meta text-muted">
+              {together ? <li className="text-text">Made together</li> : null}
               {artworkLines(work).map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -181,59 +173,59 @@ async function Artwork({ params }: { params: Props["params"] }) {
             {work.isDemo && settings.showDemoLabels ? (
               <DemoBadge className="mt-4" />
             ) : null}
-          </div>
-          {work.description ? (
-            <div className="mt-8 flex flex-col gap-4 leading-relaxed text-text/90">
-              <ArtParagraphs text={work.description} />
-            </div>
-          ) : null}
-          {exhibitions.length ? (
-            <div className="mt-10">
-              <h2 className="font-label text-sm text-muted">Shown at</h2>
-              <ul className="mt-3 divide-y divide-line border-y border-line">
-                {exhibitions.map((e) => (
-                  <li key={e.id}>
-                    <Link
-                      href={`/art-gallery/exhibitions/${e.slug}`}
-                      className="group flex items-center justify-between gap-4 py-4"
-                    >
-                      <span>
-                        <span className="block font-display text-xl group-hover:text-accent">
-                          {e.title}
+            {work.description ? (
+              <div className="mt-6 flex max-w-[60ch] flex-col gap-4 text-text/90">
+                <ArtParagraphs text={work.description} />
+              </div>
+            ) : null}
+            {exhibitions.length ? (
+              <div className="mt-8">
+                <h2 className="font-semibold">Shown at</h2>
+                <ul className="mt-2 divide-y divide-line border-y border-line">
+                  {exhibitions.map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        href={`/art-gallery/exhibitions/${e.slug}`}
+                        className="group flex items-center justify-between gap-4 py-3"
+                      >
+                        <span>
+                          <span className="block font-display text-card group-hover:text-accent">
+                            {e.title}
+                          </span>
+                          <span className="block text-meta text-muted">
+                            {[
+                              e.festival?.name,
+                              formatDateRange(e.startsOn, e.endsOn, e.dateNote),
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </span>
                         </span>
-                        <span className="font-label text-xs text-muted">
-                          {[
-                            e.festival?.name,
-                            formatDateRange(e.startsOn, e.endsOn, e.dateNote),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      </span>
-                      <TimingBadge timing={e.timing} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          <ButtonLink
-            href="/art-gallery/collaborate"
-            variant="secondary"
-            className="mt-10"
-          >
-            Show work like this at your festival
-          </ButtonLink>
-        </aside>
+                        <TimingBadge timing={e.timing} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <ButtonLink
+              href="/art-gallery/collaborate"
+              variant="secondary"
+              className="mt-7"
+            >
+              Show work like this at your festival
+            </ButtonLink>
+          </aside>
+        </div>
       </Container>
 
       {more.length ? (
-        <ArtShell label="More works" band>
-          <ArtHeader
+        <PageSection label="More works" band>
+          <SectionHeader
             heading={`More by ${work.credits.map((c) => c.artist.name).join(" & ")}`}
           />
-          <ArtworkGrid works={more} showDemo={settings.showDemoLabels} />
-        </ArtShell>
+          <ArtHang works={more} />
+        </PageSection>
       ) : null}
     </>
   );

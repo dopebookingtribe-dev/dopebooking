@@ -1,6 +1,6 @@
 # Phase 2: redesign notes
 
-Ideas and findings from Phase 1. None of this was changed, because Phase 1 excluded redesign.
+Ideas and findings from Phase 1. Phase 2 has since dealt with the layout points: see the [implementation report](PHASE_2_IMPLEMENTATION_REPORT.md).
 
 ## Worth deciding first
 

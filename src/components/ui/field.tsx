@@ -1,7 +1,11 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 const controlClass =
-  "rounded-(--radius) border border-line-strong bg-surface-1 px-3 text-base text-text placeholder:text-muted focus-visible:border-accent aria-invalid:border-danger";
+  "w-full rounded-control border border-line-strong bg-surface-1 px-3 text-base text-text transition-colors duration-(--duration-micro) placeholder:text-muted/80 hover:border-muted focus-visible:border-accent focus-visible:outline-offset-0 disabled:opacity-50 aria-invalid:border-danger";
+
+/** One option of a radio or checkbox group. */
+export const choiceClass =
+  "inline-flex min-h-control cursor-pointer items-center gap-2 rounded-control border border-line-strong px-4 text-meta transition-colors duration-(--duration-micro) hover:border-muted has-checked:border-accent has-checked:bg-accent/10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:cursor-not-allowed has-disabled:opacity-45";
 
 type FieldProps = { label: string; error?: string; hint?: string };
 
@@ -24,7 +28,7 @@ function FieldShell({
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-meta font-semibold">
         {label}
       </label>
       {children({
@@ -33,11 +37,11 @@ function FieldShell({
         "aria-describedby": describedBy,
       })}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-danger">
+        <p id={`${id}-error`} className="text-meta text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-label text-muted">
           {hint}
         </p>
       ) : null}
@@ -57,7 +61,7 @@ export function Field({
       {(control) => (
         <input
           {...control}
-          className={`min-h-11 ${controlClass}`}
+          className={`min-h-control ${controlClass}`}
           {...inputProps}
         />
       )}
@@ -98,7 +102,7 @@ export function SelectField({
       {(control) => (
         <select
           {...control}
-          className={`min-h-11 ${controlClass}`}
+          className={`min-h-control ${controlClass}`}
           {...selectProps}
         >
           {children}

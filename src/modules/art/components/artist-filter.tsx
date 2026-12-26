@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { chipClass, FilterBar } from "@/components/ui/filters";
 import type { ArtArtistCard } from "../queries";
 import { DISCIPLINES, type Discipline } from "../schemas";
-import { ArtArtistCardView } from "./artist-arch";
+import { ArtArtistGrid } from "./artist-arch";
 
 type Filter = "all" | "collective" | Discipline;
 
@@ -60,11 +61,13 @@ export function ArtistFilter({
   ];
 
   return (
-    <div>
-      {options.length > 2 ? (
-        <div className="-mx-(--gutter) mb-12 [scrollbar-width:none] overflow-x-auto px-(--gutter)">
+    <>
+      <FilterBar
+        result={`${shown.length} ${shown.length === 1 ? "artist" : "artists"}`}
+      >
+        {options.length > 2 ? (
           <ul
-            className="flex gap-2 sm:flex-wrap"
+            className="scroll-row -my-1 gap-1 py-1"
             aria-label="Filter by discipline"
           >
             {options.map((option) => (
@@ -73,35 +76,22 @@ export function ArtistFilter({
                   type="button"
                   aria-pressed={filter === option.key}
                   onClick={() => choose(option.key)}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-5 text-sm transition-colors ${
-                    filter === option.key
-                      ? "border-accent bg-accent text-accent-ink"
-                      : "border-line-strong hover:border-uv hover:text-uv"
-                  }`}
+                  className={chipClass}
                 >
                   {option.label}
                 </button>
               </li>
             ))}
           </ul>
-        </div>
-      ) : null}
-      <p className="sr-only" aria-live="polite">
-        {shown.length} artists shown
-      </p>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-14 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
-        {shown.map((artist, i) => (
-          <li key={artist.id} className="art-reveal">
-            <ArtArtistCardView
-              artist={artist}
-              memberCount={memberCounts[artist.id]}
-              priority={i < 4}
-              showDemo={showDemo}
-              headingLevel={2}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
+        ) : null}
+      </FilterBar>
+      <ArtArtistGrid
+        artists={shown}
+        memberCounts={memberCounts}
+        priority
+        showDemo={showDemo}
+        headingLevel={2}
+      />
+    </>
   );
 }

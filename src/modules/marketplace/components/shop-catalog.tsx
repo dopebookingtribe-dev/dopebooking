@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { FilterLink } from "@/modules/artists/components/artist-directory";
+import { FilterBar, FilterChip, FilterGroup } from "@/components/ui/filters";
+import { EmptyState } from "@/components/ui/section";
 import { getSiteSettings } from "@/modules/cms/queries";
 import { getShopCategories, getShopProducts } from "../queries";
-import { ProductCard } from "./product-card";
+import { ProductGrid } from "./product-card";
 
 const TYPES = [
   { key: "physical", label: "Physical" },
@@ -26,13 +26,12 @@ export async function ShopCatalog({
   ]);
   if (!products.length) {
     return (
-      <Container className="py-16">
-        <p className="max-w-lg text-lg text-muted">
-          The first shops are opening soon.{" "}
-          <Link href="/sell" className="text-text underline underline-offset-4">
-            Sell with us
-          </Link>
-        </p>
+      <Container className="py-section">
+        <EmptyState
+          title="The first shops are opening soon"
+          body="Prints, merch, sample packs and handmade pieces from the scene will be on sale here."
+          primary={{ label: "Sell with us", href: "/sell" }}
+        />
       </Container>
     );
   }
@@ -58,74 +57,62 @@ export async function ShopCatalog({
   };
 
   return (
-    <Container className="py-12 sm:py-16">
-      <div className="flex flex-col gap-4">
+    <Container className="pb-section">
+      <FilterBar
+        result={`${shown.length} ${shown.length === 1 ? "product" : "products"}`}
+        clearHref={type || category ? "/shop" : null}
+      >
         {used.length ? (
-          <nav aria-label="Categories">
-            <ul className="flex flex-wrap gap-2">
-              <li>
-                <FilterLink href={href({ category: null })} active={!category}>
-                  All products
-                </FilterLink>
-              </li>
-              {used.map((item) => (
-                <li key={item.id}>
-                  <FilterLink
-                    href={href({ category: item.slug })}
-                    active={category?.slug === item.slug}
-                  >
-                    {item.name}
-                  </FilterLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
-        <nav aria-label="Product type">
-          <ul className="flex flex-wrap gap-2">
+          <FilterGroup label="Categories">
             <li>
-              <FilterLink href={href({ type: null })} active={!type}>
-                Any type
-              </FilterLink>
+              <FilterChip href={href({ category: null })} active={!category}>
+                All products
+              </FilterChip>
             </li>
-            {TYPES.map((item) => (
-              <li key={item.key}>
-                <FilterLink
-                  href={href({ type: item.key })}
-                  active={type === item.key}
+            {used.map((item) => (
+              <li key={item.id}>
+                <FilterChip
+                  href={href({ category: item.slug })}
+                  active={category?.slug === item.slug}
                 >
-                  {item.label}
-                </FilterLink>
+                  {item.name}
+                </FilterChip>
               </li>
             ))}
-          </ul>
-        </nav>
-      </div>
-      {category?.description ? (
-        <p className="mt-8 max-w-[60ch] text-muted">{category.description}</p>
+          </FilterGroup>
+        ) : null}
+        {/* A second choice on top of the category, so it looks lighter. */}
+        <div className="border-line lg:border-l lg:pl-6">
+          <FilterGroup label="Product type">
+            {[{ key: null, label: "Any type" }, ...TYPES].map((item) => (
+              <li key={item.label}>
+                <FilterChip
+                  href={href({ type: item.key })}
+                  active={type === item.key}
+                  quiet
+                >
+                  {item.label}
+                </FilterChip>
+              </li>
+            ))}
+          </FilterGroup>
+        </div>
+      </FilterBar>
+      {category?.description && shown.length ? (
+        <p className="mb-6 max-w-[60ch] text-muted">{category.description}</p>
       ) : null}
-      <p className="sr-only" role="status">
-        {shown.length} {shown.length === 1 ? "product" : "products"} shown
-      </p>
       {shown.length ? (
-        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
-          {shown.map((product, index) => (
-            <li key={product.id}>
-              <ProductCard
-                product={product}
-                priority={index < 4}
-                showDemo={settings.showDemoLabels}
-              />
-            </li>
-          ))}
-        </ul>
+        <ProductGrid
+          products={shown}
+          priority
+          showDemo={settings.showDemoLabels}
+        />
       ) : (
-        <p className="mt-10 text-muted">
-          There are no products in this selection at the moment.{" "}
-          <Link href="/shop" className="text-text underline underline-offset-4">
-            Show all products
-          </Link>
-        </p>
+        <EmptyState
+          title="Nothing in this selection right now"
+          body="Try another category or product type."
+          primary={{ label: "Show all products", href: "/shop" }}
+        />
       )}
     </Container>
   );

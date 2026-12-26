@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { DemoBadge } from "@/components/ui/demo-badge";
+import { Badge, DemoBadge } from "@/components/ui/demo-badge";
+import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
 import { CONTAINERS } from "@/modules/media/image-specs";
 import type { ShopCard } from "../queries";
@@ -19,48 +20,64 @@ export function ProductCard({
   return (
     <Link href={`/shop/${product.slug}`} className="group block">
       <div
-        className={`relative ${CONTAINERS.productCard} overflow-hidden rounded-(--radius) bg-surface-2`}
+        className={`relative ${CONTAINERS.productCard} overflow-hidden rounded-media bg-surface-2`}
       >
         {product.cover ? (
           <Picture
             image={product.cover}
             decorative
             priority={priority}
-            sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 92vw"
-            className="transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.04]"
+            sizes="(min-width: 1280px) 20rem, (min-width: 768px) 31vw, 46vw"
+            className={`zoom-on-hover ${product.inStock ? "" : "opacity-60"}`}
           />
         ) : null}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          {product.productType === "digital" ? (
-            <span className="rounded-full bg-bg/80 px-2.5 py-0.5 font-label text-xs backdrop-blur-sm">
-              Digital
-            </span>
-          ) : null}
-          {!product.inStock ? (
-            <span className="rounded-full bg-bg/80 px-2.5 py-0.5 font-label text-xs text-muted backdrop-blur-sm">
-              Sold out
-            </span>
-          ) : null}
+        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+          {product.productType === "digital" ? <Badge>Digital</Badge> : null}
+          {!product.inStock ? <Badge tone="quiet">Sold out</Badge> : null}
           {product.isDemo && showDemo ? <DemoBadge /> : null}
         </div>
       </div>
-      <div className="mt-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-lg leading-snug font-semibold transition-colors group-hover:text-accent">
-            {product.title}
-          </h3>
-          <p className="mt-1 text-sm text-muted">
-            {[showSeller ? product.seller.name : null, product.category?.name]
-              .filter(Boolean)
-              .join(", ")}
-          </p>
-        </div>
-        <p className="shrink-0 font-label text-lg">
-          {product.fromPrice !== null
-            ? formatCents(product.fromPrice, product.currency)
-            : ""}
+      <h3 className="mt-3 text-[1.0625rem] leading-snug font-semibold text-balance transition-colors duration-(--duration-micro) group-hover:text-accent sm:text-card">
+        {product.title}
+      </h3>
+      {product.fromPrice !== null ? (
+        <p className="mt-1 font-label text-body">
+          {formatCents(product.fromPrice, product.currency)}
         </p>
-      </div>
+      ) : null}
+      <Meta className="mt-0.5">
+        {[showSeller ? product.seller.name : null, product.category?.name]
+          .filter(Boolean)
+          .join(", ")}
+      </Meta>
     </Link>
+  );
+}
+
+/** The one product grid: two on phones, three on tablets, four from 1280 px. */
+export function ProductGrid({
+  products,
+  priority = false,
+  showSeller = true,
+  showDemo = true,
+}: {
+  products: ShopCard[];
+  priority?: boolean;
+  showSeller?: boolean;
+  showDemo?: boolean;
+}) {
+  return (
+    <ul className="grid grid-cols-2 gap-x-gap gap-y-9 md:grid-cols-3 xl:grid-cols-4">
+      {products.map((product, index) => (
+        <li key={product.id}>
+          <ProductCard
+            product={product}
+            priority={priority && index < 4}
+            showSeller={showSeller}
+            showDemo={showDemo}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

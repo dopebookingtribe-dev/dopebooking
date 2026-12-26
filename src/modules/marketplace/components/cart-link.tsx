@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/components/ui/icons";
 import { useCart, useMusicCart } from "../cart-store";
 
 export function CartLink({ className = "" }: { className?: string }) {
@@ -11,13 +12,15 @@ export function CartLink({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/cart"
-      className={`inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-text ${className}`}
+      title="Cart"
+      className={`relative inline-flex size-control items-center justify-center rounded-full text-text transition-colors duration-(--duration-micro) hover:bg-text/10 ${className}`}
     >
-      Cart
+      <Icon name="bag" className="size-6" />
+      <span className="sr-only">Cart</span>
       {count ? (
-        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 font-label text-xs text-accent-ink">
+        <span className="absolute top-0.5 right-0 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 font-label text-xs leading-5 font-semibold text-accent-ink">
           {count}
-          <span className="sr-only"> items</span>
+          <span className="sr-only">{count === 1 ? " item" : " items"}</span>
         </span>
       ) : null}
     </Link>

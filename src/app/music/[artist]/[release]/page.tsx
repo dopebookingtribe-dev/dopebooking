@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { TiltHeading } from "@/components/site/tilt-heading";
-import { ButtonLink } from "@/components/ui/button";
+import { BackLink } from "@/components/ui/back-link";
 import { Container } from "@/components/ui/container";
+import { FactList, type Fact } from "@/components/ui/facts";
 import { Meta } from "@/components/ui/meta";
 import { Picture } from "@/components/ui/picture";
+import { PageSection, SectionHeader } from "@/components/ui/section";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import { CONTAINERS } from "@/modules/media/image-specs";
 import { formatCents } from "@/modules/marketplace/schemas";
 import { BuyButtons } from "@/modules/music/components/buy-buttons";
@@ -58,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ReleasePage({ params }: Props) {
   return (
-    <Suspense fallback={<ReleaseSkeleton />}>
+    <Suspense fallback={<DetailSkeleton />}>
       <Release params={params} />
     </Suspense>
   );
@@ -136,24 +138,24 @@ async function Release({ params }: { params: Props["params"] }) {
     0,
   );
 
-  const facts = [
-    release.releaseDate
-      ? [
-          "Released",
-          new Date(release.releaseDate).toLocaleDateString("en-GB", {
+  const facts: Fact[] = [
+    [
+      "Released",
+      release.releaseDate
+        ? new Date(release.releaseDate).toLocaleDateString("en-GB", {
             day: "numeric",
             month: "short",
             year: "numeric",
             timeZone: "UTC",
-          }),
-        ]
-      : null,
-    release.bpm ? ["BPM", String(release.bpm)] : null,
-    release.musicalKey ? ["Key", release.musicalKey] : null,
-    release.label ? ["Label", release.label] : null,
-    release.catalogNumber ? ["Catalogue", release.catalogNumber] : null,
-    runtime ? ["Length", `${Math.round(runtime / 60)} min`] : null,
-  ].filter((fact): fact is string[] => fact !== null);
+          })
+        : null,
+    ],
+    ["BPM", release.bpm ? String(release.bpm) : null],
+    ["Key", release.musicalKey],
+    ["Label", release.label],
+    ["Catalogue", release.catalogNumber],
+    ["Length", runtime ? `${Math.round(runtime / 60)} min` : null],
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -185,69 +187,52 @@ async function Release({ params }: { params: Props["params"] }) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <section className="relative isolate overflow-hidden border-b border-line">
-        {release.cover ? (
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 opacity-30 blur-3xl saturate-150"
-          >
-            <Picture image={release.cover} decorative sizes="40vw" />
+      <section data-hero className="border-b border-line">
+        <Container className="page-grid items-center gap-y-6 pt-4 pb-9 sm:pt-6 lg:pt-9 lg:pb-12">
+          <div className="col-span-full lg:hidden">
+            <BackLink href="/music">Music</BackLink>
           </div>
-        ) : null}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-bg/40 via-bg/80 to-bg"
-        />
-        <Container className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-          <div className="relative aspect-square w-full max-w-lg">
+          <div className="relative col-span-full mr-[12%] max-w-96 md:col-span-3 lg:col-span-5 lg:max-w-[30rem]">
             <div
               aria-hidden
-              className="sleeve-disc absolute inset-[3%] translate-x-[18%] rotate-12 rounded-full shadow-2xl shadow-black/60"
+              className="sleeve-disc absolute inset-[3%] translate-x-[16%] rotate-12 rounded-full"
             />
             <div
-              className={`relative ${CONTAINERS.releaseCover} overflow-hidden rounded-(--radius) bg-surface-2 shadow-2xl shadow-black/60`}
+              className={`relative ${CONTAINERS.releaseCover} overflow-hidden rounded-media bg-surface-2`}
             >
               {release.cover ? (
                 <Picture
                   image={release.cover}
                   priority
-                  sizes="(min-width: 1024px) 38vw, 92vw"
+                  sizes="(min-width: 1024px) 30rem, 24rem"
                 />
               ) : null}
             </div>
           </div>
-          <div>
-            <Meta>
-              {RELEASE_TYPES[release.type]}
-              {(release.subgenre ?? release.genre)
-                ? ` · ${(release.subgenre ?? release.genre)!.name}`
-                : ""}
-            </Meta>
-            <TiltHeading
-              className="mt-4 text-5xl leading-[0.95] sm:text-7xl"
-              strength={22}
-            >
+          <div className="col-span-full md:col-span-5 lg:col-span-7 lg:pl-6">
+            <BackLink href="/music" className="max-lg:hidden">
+              Music
+            </BackLink>
+            <h1 className="font-display text-title text-balance lg:mt-5">
               {release.title}
-            </TiltHeading>
-            <p className="mt-5 text-xl">
+            </h1>
+            <p className="mt-3 text-sub">
               <Link
                 href={`/artists/${release.artist.slug}`}
-                className="text-muted underline-offset-4 hover:text-text hover:underline"
+                className="underline decoration-line-strong underline-offset-4 hover:text-accent"
               >
                 {release.artist.name}
               </Link>
             </p>
-            {facts.length ? (
-              <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-                {facts.map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="font-label text-xs text-muted">{label}</dt>
-                    <dd className="mt-0.5">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-            <div className="mt-10 flex flex-col gap-5">
+            <Meta className="mt-2">
+              {[
+                RELEASE_TYPES[release.type],
+                (release.subgenre ?? release.genre)?.name,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </Meta>
+            <div className="mt-6 flex flex-col gap-4">
               <PlayAll tracks={items} />
               <BuyButtons
                 releaseId={release.id}
@@ -257,7 +242,7 @@ async function Release({ params }: { params: Props["params"] }) {
               />
               {release.type === "bundle" &&
               separatePrice > (release.price ?? 0) ? (
-                <p className="text-sm text-success">
+                <p className="text-meta text-success">
                   Save{" "}
                   {formatCents(
                     separatePrice - (release.price ?? 0),
@@ -266,7 +251,7 @@ async function Release({ params }: { params: Props["params"] }) {
                   compared with buying each release.
                 </p>
               ) : null}
-              <p className="text-sm text-muted">
+              <p className="max-w-[60ch] text-meta text-muted">
                 {release.formats.length
                   ? `Download in ${release.formats.map((format) => FILE_FORMATS[format].label).join(", ")}. `
                   : ""}
@@ -283,32 +268,36 @@ async function Release({ params }: { params: Props["params"] }) {
         </Container>
       </section>
 
-      <Container className="grid gap-16 py-16 sm:py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section aria-labelledby="tracks-heading">
-          <h2 id="tracks-heading" className="font-display text-3xl">
-            {release.type === "track" ? "Track" : `Tracklist · ${items.length}`}
+      <Container className="page-grid gap-y-block py-section">
+        <section
+          aria-labelledby="tracks-heading"
+          className="col-span-full lg:col-span-7"
+        >
+          <h2 id="tracks-heading" className="font-display text-section">
+            {items.length === 1 ? "Track" : `${items.length} tracks`}
           </h2>
-          <div className="mt-6">
+          <div className="mt-5">
             <TrackList tracks={items} />
           </div>
         </section>
-        <div className="flex flex-col gap-10">
+        <div className="col-span-full flex flex-col gap-9 lg:col-span-4 lg:col-start-9">
           {release.description ? (
             <section aria-labelledby="about-heading">
-              <h2 id="about-heading" className="font-display text-2xl">
+              <h2 id="about-heading" className="font-display text-sub">
                 About
               </h2>
-              <p className="mt-4 leading-relaxed whitespace-pre-line text-muted">
+              <p className="mt-3 whitespace-pre-line text-text/90">
                 {release.description}
               </p>
             </section>
           ) : null}
+          <FactList facts={facts} />
           {release.credits ? (
             <section aria-labelledby="credits-heading">
-              <h2 id="credits-heading" className="font-display text-2xl">
+              <h2 id="credits-heading" className="font-display text-sub">
                 Credits
               </h2>
-              <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-muted">
+              <p className="mt-3 text-meta whitespace-pre-line text-muted">
                 {release.credits}
               </p>
             </section>
@@ -317,62 +306,40 @@ async function Release({ params }: { params: Props["params"] }) {
       </Container>
 
       {release.type === "bundle" && release.bundleItems.length ? (
-        <section aria-labelledby="inside-heading" className="pb-16">
-          <Container>
-            <h2 id="inside-heading" className="font-display text-3xl">
-              In this bundle
-            </h2>
-            <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-5">
-              {release.bundleItems.map((item) => (
-                <li key={item.id}>
-                  <ReleaseCard release={item} showArtist={false} />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
+        <PageSection label="In this bundle">
+          <SectionHeader heading="In this bundle" />
+          <Releases releases={release.bundleItems} />
+        </PageSection>
       ) : null}
 
       {more.length ? (
-        <section
-          aria-labelledby="more-heading"
-          className="border-t border-line bg-surface-1 py-16 sm:py-20"
-        >
-          <Container>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="more-heading" className="font-display text-3xl">
-                More from {release.artist.name}
-              </h2>
-              <ButtonLink
-                href={`/artists/${release.artist.slug}#music`}
-                variant="text"
-              >
-                Artist profile
-              </ButtonLink>
-            </div>
-            <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-5">
-              {more.slice(0, 10).map((other) => (
-                <li key={other.id}>
-                  <ReleaseCard release={other} showArtist={false} />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
+        <PageSection label={`More from ${release.artist.name}`} band>
+          <SectionHeader
+            heading={`More from ${release.artist.name}`}
+            link={{
+              label: "Artist profile",
+              href: `/artists/${release.artist.slug}#music`,
+            }}
+          />
+          <Releases releases={more.slice(0, 8)} />
+        </PageSection>
       ) : null}
     </>
   );
 }
 
-function ReleaseSkeleton() {
+function Releases({
+  releases,
+}: {
+  releases: React.ComponentProps<typeof ReleaseCard>["release"][];
+}) {
   return (
-    <Container className="grid gap-12 py-20 lg:grid-cols-2" aria-hidden>
-      <div className="aspect-square max-w-lg animate-pulse rounded-(--radius) bg-surface-1" />
-      <div className="flex flex-col gap-4">
-        <div className="h-4 w-32 animate-pulse rounded bg-surface-1" />
-        <div className="h-16 w-3/4 animate-pulse rounded bg-surface-1" />
-        <div className="h-6 w-40 animate-pulse rounded bg-surface-1" />
-      </div>
-    </Container>
+    <ul className="grid grid-cols-2 gap-x-gap gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+      {releases.map((release) => (
+        <li key={release.id}>
+          <ReleaseCard release={release} showArtist={false} />
+        </li>
+      ))}
+    </ul>
   );
 }

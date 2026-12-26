@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { GridSkeleton } from "@/modules/artists/components/artist-directory";
+import { ListSkeleton } from "@/components/ui/skeletons";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { pageMetadata } from "@/modules/cms/metadata";
 import { getPublishedPage } from "@/modules/cms/queries";
@@ -14,11 +14,12 @@ export default async function MusicPage({ searchParams }: PageProps<"/music">) {
   const content = await getPublishedPage("music");
   return (
     <PageSections
+      page="music"
       content={content}
       title="Music"
       builtins={{
         "music-store": (
-          <Suspense fallback={<GridSkeleton count={4} />}>
+          <Suspense fallback={<ListSkeleton count={2} filters={false} />}>
             <MusicStore searchParams={searchParams} />
           </Suspense>
         ),

@@ -39,29 +39,31 @@ export function TrackList({ tracks }: { tracks: TrackListItem[] }) {
                 size="sm"
               />
             ) : (
-              <span className="text-center font-label text-sm text-muted">
+              <span className="text-center font-label text-meta text-muted">
                 {index + 1}
               </span>
             )}
             <div className="min-w-0">
-              <p className="flex items-center gap-2 truncate font-medium">
-                <span className="font-label text-xs text-muted tabular-nums">
+              <p className="flex items-center gap-2 truncate font-semibold">
+                <span className="font-label text-label text-muted tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="truncate">{track.title}</span>
                 <NowPlaying trackId={track.id} />
               </p>
               {track.from ? (
-                <p className="truncate text-xs text-muted">From {track.from}</p>
+                <p className="truncate text-label text-muted">
+                  From {track.from}
+                </p>
               ) : null}
             </div>
-            <span className="hidden font-label text-xs text-muted sm:block">
+            <span className="hidden font-label text-label text-muted sm:block">
               {track.bpm ? `${track.bpm} BPM` : ""}
             </span>
-            <span className="hidden font-label text-xs text-muted sm:block">
+            <span className="hidden font-label text-label text-muted sm:block">
               {track.musicalKey ?? ""}
             </span>
-            <span className="text-right font-label text-sm text-muted tabular-nums">
+            <span className="text-right font-label text-meta text-muted tabular-nums">
               {formatDuration(track.duration)}
             </span>
           </li>
@@ -83,7 +85,7 @@ export function PlayAll({ tracks }: { tracks: TrackListItem[] }) {
     <button
       type="button"
       onClick={() => (inThis ? toggle() : play(queue[0], queue))}
-      className="inline-flex min-h-11 items-center gap-3 self-start rounded-full border border-line-strong px-5 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+      className="inline-flex min-h-control items-center gap-3 self-start rounded-full border border-line-strong px-5 text-meta font-semibold transition-colors hover:border-text"
     >
       <span
         aria-hidden

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import type { ArtCollection } from "@/lib/supabase/database.types";
 import { COLLECTIONS, PHOTO_COLLECTIONS } from "../schemas";
-import { ArtViewer, type ViewerItem } from "./art-viewer";
+import { chipClass } from "@/components/ui/filters";
+import { JustifiedGallery } from "@/components/ui/justified";
+import { Lightbox, type ViewerItem } from "@/components/ui/lightbox";
 
 type Photo = {
   id: string;
@@ -64,78 +66,72 @@ export function PhotoCollections({
         <div
           role="tablist"
           aria-label="Photo sets"
-          className="-mx-(--gutter) mb-10 flex [scrollbar-width:none] gap-2 overflow-x-auto px-(--gutter) sm:flex-wrap"
+          className="scroll-row mb-5 gap-1"
         >
           {options.map((key) => {
             const count =
               key === "all"
                 ? photos.length
                 : photos.filter((p) => p.collection === key).length;
-            const selected = key === active;
             return (
               <button
                 key={key}
                 type="button"
                 role="tab"
                 id={`${tabsId}-${key}`}
-                aria-selected={selected}
+                aria-selected={key === active}
                 aria-controls={`${tabsId}-panel`}
                 onClick={() => setActive(key)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-5 text-sm transition-colors ${
-                  selected
-                    ? "border-accent bg-accent text-accent-ink"
-                    : "border-line-strong text-text hover:border-uv hover:text-uv"
-                }`}
+                className={`shrink-0 ${chipClass}`}
               >
                 {key === "all" ? "All" : COLLECTIONS[key]}
-                <span
-                  className={`font-label text-xs ${selected ? "text-accent-ink/70" : "text-muted"}`}
-                >
-                  {count}
-                </span>
+                <span className="text-label opacity-65">{count}</span>
               </button>
             );
           })}
         </div>
       ) : null}
-      <ul
+      <div
         id={`${tabsId}-panel`}
         role={options.length > 1 ? "tabpanel" : undefined}
         aria-labelledby={options.length > 1 ? `${tabsId}-${active}` : undefined}
-        className="columns-2 gap-3 sm:gap-4 lg:columns-3"
       >
-        {shown.map((photo, i) => (
-          <li key={photo.id} className="mb-3 break-inside-avoid sm:mb-4">
-            <button
-              type="button"
-              onClick={() => setIndex(i)}
-              className="group relative block w-full overflow-hidden rounded-lg bg-surface-2"
-              style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
-            >
-              <Image
-                src={photo.url}
-                alt={photo.alt}
-                fill
-                sizes="(min-width: 1024px) 24rem, 46vw"
-                style={{ objectPosition: "50% 50%" }}
-                className="object-cover transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03]"
-              />
-              <span className="sr-only">
-                Open photo {i + 1} of {shown.length}
-              </span>
-            </button>
-            {showSource && photo.exhibition ? (
-              <Link
-                href={`/art-gallery/exhibitions/${photo.exhibition.slug}`}
-                className="mt-2 inline-block font-label text-xs text-muted hover:text-accent"
+        <JustifiedGallery
+          items={shown}
+          ratio={(photo) => photo.width / photo.height}
+          itemKey={(photo) => photo.id}
+          renderItem={(photo, i) => (
+            <>
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                className="group relative block w-full cursor-zoom-in overflow-hidden rounded-media bg-surface-2"
+                style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
               >
-                {photo.exhibition.title}
-              </Link>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      <ArtViewer
+                <Image
+                  src={photo.url}
+                  alt={photo.alt}
+                  fill
+                  sizes="(min-width: 768px) 40vw, 92vw"
+                  className="zoom-on-hover object-cover"
+                />
+                <span className="sr-only">
+                  Open photo {i + 1} of {shown.length}
+                </span>
+              </button>
+              {showSource && photo.exhibition ? (
+                <Link
+                  href={`/art-gallery/exhibitions/${photo.exhibition.slug}`}
+                  className="mt-1.5 inline-block text-label text-muted hover:text-text"
+                >
+                  {photo.exhibition.title}
+                </Link>
+              ) : null}
+            </>
+          )}
+        />
+      </div>
+      <Lightbox
         items={items}
         index={index}
         onIndex={setIndex}

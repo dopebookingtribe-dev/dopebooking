@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/ui/back-link";
 import { Container } from "@/components/ui/container";
 import { Meta } from "@/components/ui/meta";
+import { PageSection, SectionHeader } from "@/components/ui/section";
+import { DetailSkeleton } from "@/components/ui/skeletons";
 import { VideoCard } from "@/modules/videos/components/video-card";
 import { VideoPlayer } from "@/modules/videos/components/video-player";
 import {
@@ -31,21 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function VideoPage({ params }: Props) {
   return (
-    <Container className="py-16">
-      <Link
-        href="/videos"
-        className="text-sm text-muted transition-colors hover:text-text"
-      >
-        ← All videos
-      </Link>
-      <Suspense
-        fallback={
-          <div className="mt-8 aspect-video animate-pulse rounded-(--radius) bg-surface-1" />
-        }
-      >
-        <Video params={params} />
-      </Suspense>
-    </Container>
+    <Suspense fallback={<DetailSkeleton />}>
+      <Video params={params} />
+    </Suspense>
   );
 }
 
@@ -57,66 +48,63 @@ async function Video({ params }: { params: Props["params"] }) {
     .filter((other) => other.id !== video.id)
     .slice(0, 4);
 
+  const link =
+    "text-text underline decoration-line-strong underline-offset-4 hover:decoration-accent";
   return (
     <>
-      <div className="mt-8">
-        <VideoPlayer
-          source={{
-            provider: video.provider,
-            ref: video.ref,
-            fileUrl: video.fileUrl,
-            mimeType: video.mimeType,
-          }}
-          title={video.title}
-          poster={video.poster}
-          priority
-        />
-      </div>
-      <h1 className="mt-10 max-w-5xl font-display text-headline">
-        {video.title}
-      </h1>
-      {video.event || video.artist ? (
-        <p className="mt-4 text-muted">
-          {video.artist ? (
-            <>
-              <Link
-                href={`/artists/${video.artist.slug}`}
-                className="text-text underline underline-offset-4"
-              >
+      <Container className="pt-4 pb-section sm:pt-6">
+        <BackLink href="/videos">All videos</BackLink>
+        <div className="mt-4 max-w-[min(100%,130svh)]">
+          <VideoPlayer
+            source={{
+              provider: video.provider,
+              ref: video.ref,
+              fileUrl: video.fileUrl,
+              mimeType: video.mimeType,
+            }}
+            title={video.title}
+            poster={video.poster}
+            priority
+          />
+        </div>
+        <h1 className="mt-7 max-w-[56rem] font-display text-section text-balance">
+          {video.title}
+        </h1>
+        {video.event || video.artist ? (
+          <Meta className="mt-2 flex flex-wrap gap-x-4">
+            {video.artist ? (
+              <Link href={`/artists/${video.artist.slug}`} className={link}>
                 {video.artist.stageName}
               </Link>
-              {video.event ? ", " : ""}
-            </>
-          ) : null}
-          {video.event ? (
-            <Link
-              href={`/events/${video.event.slug}`}
-              className="text-text underline underline-offset-4"
-            >
-              {video.event.title}
-            </Link>
-          ) : null}
-        </p>
-      ) : null}
-      {video.description ? (
-        <p className="mt-6 max-w-prose text-lg leading-relaxed text-muted">
-          {video.description}
-        </p>
-      ) : null}
+            ) : null}
+            {video.event ? (
+              <Link href={`/events/${video.event.slug}`} className={link}>
+                {video.event.title}
+              </Link>
+            ) : null}
+          </Meta>
+        ) : null}
+        {video.description ? (
+          <p className="mt-4 max-w-[66ch] text-lead text-text/90">
+            {video.description}
+          </p>
+        ) : null}
+      </Container>
 
       {more.length ? (
-        <section aria-labelledby="more-heading" className="mt-24">
-          <h2 id="more-heading">
-            <Meta>More videos</Meta>
-          </h2>
-          <ul className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2">
+        <PageSection label="More videos" band>
+          <SectionHeader
+            heading="More videos"
+            link={{ label: "All videos", href: "/videos" }}
+          />
+          <ul className="grid gap-x-gap gap-y-10 sm:grid-cols-2">
             {more.map((other) => (
               <li key={other.id}>
                 <VideoCard video={other} />
               </li>
             ))}
           </ul>
-        </section>
+        </PageSection>
       ) : null}
     </>
   );

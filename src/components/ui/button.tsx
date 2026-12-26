@@ -2,24 +2,28 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "text";
-type Size = "md" | "lg";
+type Size = "sm" | "md" | "lg";
 
+/*
+ * The pill shape belongs to actions only. Filters, tabs, inputs and badges
+ * have their own shapes, so a button always reads as "this does something".
+ */
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[color,background-color,border-color,transform] duration-300 ease-(--ease-spring) disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-(--duration-micro) ease-out select-none disabled:pointer-events-none disabled:opacity-45 aria-busy:cursor-progress";
 
 const sizes: Record<Size, string> = {
-  md: "min-h-11 px-6 text-sm",
-  lg: "min-h-13 px-8 text-base",
+  sm: "min-h-control-sm px-4 text-meta",
+  md: "min-h-control px-5 text-meta",
+  lg: "min-h-control-lg px-6 text-base sm:px-7",
 };
 
 const variants: Record<Variant, string> = {
-  // A small lean on hover, like a sticker being picked up.
   primary:
-    "bg-accent text-accent-ink hover:-rotate-1 hover:scale-[1.04] active:scale-[0.98]",
+    "bg-accent text-accent-ink hover:bg-accent-hover active:bg-accent active:opacity-85",
   secondary:
-    "border-[1.5px] border-line-strong bg-bg/50 text-text hover:border-uv hover:text-uv active:scale-[0.98]",
-  ghost: "text-muted hover:text-text",
-  text: "min-h-11 px-0! rounded-none! underline decoration-line-strong decoration-1 underline-offset-[6px] hover:text-uv hover:decoration-uv",
+    "border border-line-strong text-text hover:border-text hover:bg-text/5 active:bg-text/10",
+  ghost: "text-muted hover:bg-text/5 hover:text-text active:bg-text/10",
+  text: "px-0! rounded-badge! underline decoration-line-strong decoration-1 underline-offset-[6px] hover:text-accent hover:decoration-accent",
 };
 
 export function buttonClasses(
@@ -54,5 +58,23 @@ export function ButtonLink({
 }: ComponentProps<typeof Link> & { variant?: Variant; size?: Size }) {
   return (
     <Link className={buttonClasses(variant, className, size)} {...props} />
+  );
+}
+
+/** Round, icon-only control. `label` is its accessible name and tooltip. */
+export function IconButton({
+  label,
+  className = "",
+  children,
+  ...props
+}: ComponentProps<"button"> & { label: string }) {
+  return (
+    <button type="button" aria-label={label} title={label} {...props}>
+      <span
+        className={`inline-flex size-control items-center justify-center rounded-full text-text transition-colors duration-(--duration-micro) hover:bg-text/10 ${className}`}
+      >
+        {children}
+      </span>
+    </button>
   );
 }

@@ -2,7 +2,10 @@ import { Fragment, type ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { ArtSection } from "@/modules/art/components/art-sections";
 import { collectImageIds, getImagesByIds, getSiteSettings } from "../queries";
+import type { PageKey } from "../pages";
 import { BUILTIN_BLOCKS, type BuiltinBlock, type PageContent } from "../schema";
+import { CultureIndex } from "./culture-index";
+import { pageFrame } from "./page-frame";
 import {
   ArtistsSection,
   ContactSection,
@@ -27,25 +30,33 @@ import {
  * forms) are supplied by the route, because they depend on the request.
  */
 export async function PageSections({
+  page,
   content,
   title,
-  builtins = {},
+  builtins: provided = {},
   preview = false,
-  mark,
 }: {
+  page: PageKey;
   content: PageContent;
   title: string;
   builtins?: Partial<Record<BuiltinBlock, ReactNode>>;
   preview?: boolean;
-  /** Logo for the opening section (compact hero or the gallery's wall). */
-  mark?: ReactNode;
 }) {
   const [images, settings] = await Promise.all([
     getImagesByIds(collectImageIds(content)),
     getSiteSettings(),
   ]);
+  const frame = pageFrame(page);
+  // Blocks that don't depend on the request are the same on every route.
+  const builtins: typeof provided = {
+    "culture-index": <CultureIndex />,
+    ...provided,
+  };
   const visible = content.sections.filter((section) => section.visible);
-  const startsWithHero = visible[0]?.type === "hero";
+  const opening = visible[0];
+  const startsWithHero =
+    opening?.type === "hero" ||
+    (opening?.type === "art" && opening.content.show === "wall");
 
   return (
     <>
@@ -63,7 +74,7 @@ export async function PageSections({
               <HeroSection
                 key={section.id}
                 section={section}
-                mark={index === 0 ? mark : undefined}
+                frame={index === 0 ? frame : undefined}
                 {...props}
               />
             );
@@ -128,7 +139,8 @@ export async function PageSections({
               <ArtSection
                 key={section.id}
                 section={section}
-                mark={index === 0 ? mark : undefined}
+                title={title}
+                frame={index === 0 ? frame : undefined}
                 {...props}
               />
             );
@@ -136,14 +148,14 @@ export async function PageSections({
             const block = builtins[section.content.block];
             if (block) {
               return (
-                <div key={section.id} id={section.id} className="scroll-mt-20">
+                <div key={section.id} id={section.id}>
                   {block}
                 </div>
               );
             }
             return preview ? (
               <Container key={section.id} className="py-10">
-                <p className="rounded-(--radius) border border-dashed border-line-strong p-6 text-sm text-muted">
+                <p className="rounded-panel border border-dashed border-line-strong p-6 text-meta text-muted">
                   {BUILTIN_BLOCKS[section.content.block]} appears here.
                 </p>
               </Container>

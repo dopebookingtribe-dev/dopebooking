@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth/permissions";
 import { getPageDraft } from "@/modules/cms/admin-queries";
-import { pageLogo } from "@/modules/cms/components/page-logo";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { isPageKey, PAGES } from "@/modules/cms/pages";
 
@@ -34,7 +33,7 @@ async function Preview({
     <>
       <div
         role="note"
-        className="sticky top-16 z-40 flex flex-wrap items-center justify-between gap-3 border-b border-uv/60 bg-bg/95 px-(--gutter) py-2 text-sm backdrop-blur"
+        className="sticky top-header z-(--z-player) flex flex-wrap items-center justify-between gap-3 border-b border-uv/60 bg-bg/95 px-gutter py-2 text-sm backdrop-blur"
       >
         <span className="text-uv">
           Draft preview of {PAGES[key].title}. Visitors don&apos;t see this
@@ -48,9 +47,9 @@ async function Preview({
         </Link>
       </div>
       <PageSections
+        page={key}
         content={content}
         title={PAGES[key].title}
-        mark={pageLogo(key)}
         preview
       />
     </>

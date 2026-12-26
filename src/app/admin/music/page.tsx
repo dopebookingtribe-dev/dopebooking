@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/container";
 import { Picture } from "@/components/ui/picture";
 import { requirePermission } from "@/lib/auth/permissions";
 import type { MusicReleaseStatus } from "@/lib/supabase/database.types";
-import { FilterLink } from "@/modules/artists/components/artist-directory";
+import { FilterChip } from "@/components/ui/filters";
 import { formatCents } from "@/modules/marketplace/schemas";
 import {
   countReleasesInReview,
@@ -65,13 +65,13 @@ async function Releases({
     <>
       <ul className="mt-8 flex flex-wrap gap-2">
         <li>
-          <FilterLink href="/admin/music?status=all" active={!status}>
+          <FilterChip href="/admin/music?status=all" active={!status}>
             All
-          </FilterLink>
+          </FilterChip>
         </li>
         {Object.entries(RELEASE_STATUSES).map(([key, label]) => (
           <li key={key}>
-            <FilterLink
+            <FilterChip
               href={`/admin/music?status=${key}`}
               active={status === key}
             >
@@ -81,7 +81,7 @@ async function Releases({
                   {inReview}
                 </span>
               ) : null}
-            </FilterLink>
+            </FilterChip>
           </li>
         ))}
       </ul>

@@ -41,10 +41,10 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <NextInput searchParams={searchParams} />
         </Suspense>
       </AuthForm>
-      <div className="mt-8 flex flex-col gap-2 text-sm text-muted">
+      <div className="mt-8 flex flex-col gap-2 text-meta text-muted">
         <Link
           href="/forgot-password"
-          className="underline-offset-4 hover:text-text hover:underline"
+          className="inline-flex min-h-10 items-center self-start underline-offset-4 hover:text-text hover:underline"
         >
           Forgot your password?
         </Link>
@@ -66,7 +66,7 @@ async function LinkError({ searchParams }: { searchParams: SearchParams }) {
   const { error } = await searchParams;
   if (error !== "link") return null;
   return (
-    <p role="alert" className="mb-6 text-sm text-danger">
+    <p role="alert" className="mb-6 text-meta text-danger">
       That link is invalid or has expired. Sign in, or request a new link.
     </p>
   );

@@ -26,7 +26,7 @@ export function Timeline({
     <ol className="flex flex-col gap-4">
       {items.map((item) =>
         item.kind === "status" ? (
-          <li key={item.id} className="flex gap-3 text-sm">
+          <li key={item.id} className="flex gap-3 text-meta">
             <span
               aria-hidden
               className="mt-1.5 size-2 shrink-0 rounded-full bg-accent"
@@ -51,15 +51,15 @@ export function Timeline({
         ) : (
           <li
             key={item.id}
-            className={`rounded-(--radius) border p-4 ${item.internal ? "border-uv/50 bg-uv/5" : "border-line bg-surface-1"}`}
+            className={`rounded-panel border p-4 ${item.internal ? "border-uv/50 bg-uv/5" : "border-line bg-surface-1"}`}
           >
-            <p className="text-xs text-muted">
+            <p className="text-label text-muted">
               {item.internal ? (
                 <span className="mr-2 font-label text-uv">Internal note</span>
               ) : null}
               {nameOf(item.by)}, {time(item.at)}
             </p>
-            <p className="mt-2 text-sm whitespace-pre-line">{item.body}</p>
+            <p className="mt-2 text-meta whitespace-pre-line">{item.body}</p>
           </li>
         ),
       )}

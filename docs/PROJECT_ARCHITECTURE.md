@@ -354,53 +354,7 @@ Abbreviations: **R** read · **C** create · **U** update · **own** = only own/
 
 ## 8. Visual design direction
 
-**Concept: "Kaleidoscope"** (redesign, October 2026, chosen from three live mock-ups; replaces "Blacklight string art"). Festival photos seen through a lens. The signature is a live kaleidoscope (`src/components/site/kaleidoscope.tsx`) that mirrors a photo into a turning mandala and follows the pointer or a dragging finger: on the home hero (with a lens-opening reveal on load), in small round lenses on page headers, and behind each artist's page built from their own photo. Headlines use Tilt Warp, whose 3D rotation axes turn the letters toward the pointer (`tilt-heading.tsx`). Everything else stays calm.
-
-### Palette (tokens in `src/styles/tokens.css`; WCAG AA checked by the axe tests)
-
-| Token                      | Value                 | Use                                       |
-| -------------------------- | --------------------- | ----------------------------------------- |
-| `--bg`                     | `#06171A`             | Page background (deep lagoon)             |
-| `--surface-1/2`            | `#0B2326` / `#123134` | Panels, raised                            |
-| `--line` / `--line-strong` | `#1D3B3B` / `#4E706A` | Decorative borders / form borders (3.4:1) |
-| `--text` / `--text-muted`  | `#EEF6F1` / `#9DB8B1` | Text                                      |
-| `--accent`                 | `#FFB13B`             | Saffron: main buttons, focus, numbers     |
-| `--uv`                     | `#B39BFF`             | UV violet: hover, secondary highlights    |
-| `--thread-cyan`            | `#5CE1D6`             | Artwork only                              |
-
-### Typography
-
-- **Tilt Warp** for headlines (`font-display`), with `XROT`/`YROT` driven by `--tilt-x`/`--tilt-y`. Card titles turn slightly on hover (`tilt-on-hover`).
-- **Onest** for body, UI and small facts (`font-label` = Onest medium with even figures). Sentence case, no all-caps labels.
-
-### Shapes and motion
-
-- Artists are round "lenses" with a ring that opens on hover; split heroes and story images use the same lens. Event dates sit in a saffron disc. Cards and panels use a 1rem radius; buttons are pills that lean slightly on hover.
-- One orchestrated moment: the hero lens opens on load. Pointer-driven motion only answers the visitor. An artist's lens morphs into their page (React `<ViewTransition>`). All motion stops for `prefers-reduced-motion`; the kaleidoscope pauses off-screen.
-
-### Layout & imagery
-
-- Full-bleed hero photography with a subtle grain and a dark gradient scrim for legible text. Captions credit the photographers.
-- Editorial grid: asymmetric 12-column layout on desktop, single column on mobile, generous negative space.
-- Artist cards: tall portrait crop, name set in the display serif, genre and country in mono.
-
-### Motion (performance-conscious)
-
-- CSS transitions and the View Transitions API between directory and profile pages. Animation libraries are used only where they earn their place.
-- Scroll reveals are subtle (opacity and 8–16px translate), with no parallax on mobile.
-- Hero video: muted, poster frame first, lazy-loaded, paused when off-screen, size-capped. Audio never autoplays.
-- `prefers-reduced-motion` turns off all non-essential motion.
-- Budgets: LCP < 2.5s on 4G mobile, CLS < 0.1, JS per public route kept minimal (RSC by default).
-
-### Navigation & conversion
-
-- Top nav: **Artists · Events · Media · Services · Shop**, plus a persistent **"Book an artist"** CTA.
-- Mobile: full-screen menu, CTA kept within thumb reach.
-- Every artist and service page ends in one clear request action.
-
-### Things to avoid
-
-Generic "neon rave" gradients, glassmorphism stacks, heavy WebGL backgrounds, low-contrast grey-on-black text, and stock template layouts.
+The current design (Phase 2 redesign, December 2026) is described in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md): colours, type, grid, page openings, building blocks, motion and how to add a page. What it replaced is in [PHASE_2_UI_UX_AUDIT.md](PHASE_2_UI_UX_AUDIT.md).
 
 ---
 
@@ -825,3 +779,11 @@ The app works before the migration is applied: new columns and tables are detect
 **Verified.** All migrations applied in order to PGlite with Supabase stubs: 35 scenario checks and `supabase/tests/database/cms_upgrade.test.sql` (20 pgTAP assertions through a stand-in); the existing database test files give the same results before and after the migration. 250 unit tests, type check, lint and production build pass; the build and a browser pass ran against the live project without the migration (fallbacks work). Public pages checked in the browser.
 
 **Not verified yet.** The migration is not applied to the Supabase project (no database credentials here), and the signed-in admin screens (uploads, news, products, music upload, legal and permission edits) have not been clicked through with an admin account.
+
+## Phase 14 status: redesign and design system (2026-12-26)
+
+**What changed.** The presentation of every public page: one frame for page openings, one type scale, grid and spacing rhythm, a regrouped menu, shared filters, cards, viewer, empty and loading states, and a completely drawn mandala. No table, permission, route, action, price, booking, payment or notification rule changed.
+
+**Where it is.** `src/styles/tokens.css`, `src/app/globals.css`, `src/components/ui`, `src/components/site`, and each module's `components`. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [PHASE_2_IMPLEMENTATION_REPORT.md](PHASE_2_IMPLEMENTATION_REPORT.md) and [PHASE_2_VISUAL_QA.md](PHASE_2_VISUAL_QA.md).
+
+**Content model.** One new built-in block for Home, `culture-index`. `withBuiltins()` in `src/modules/cms/pages.ts` adds built-in blocks a saved page doesn't list yet, when the page is read. Nothing was written to the database.

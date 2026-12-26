@@ -31,7 +31,7 @@ export function AuthForm({
     return (
       <p
         role="status"
-        className="rounded-(--radius) border border-success/40 bg-surface-1 p-4 text-sm"
+        className="rounded-panel border border-success/40 bg-surface-1 p-4"
       >
         {state.message}
       </p>
@@ -55,11 +55,11 @@ export function AuthForm({
         />
       ))}
       {state.message ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-meta text-danger">
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" disabled={pending} className="mt-2">
+      <Button type="submit" size="lg" disabled={pending} className="mt-2">
         {pending ? "Please wait…" : submitLabel}
       </Button>
     </form>

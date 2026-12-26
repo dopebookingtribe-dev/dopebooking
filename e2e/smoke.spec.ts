@@ -294,7 +294,7 @@ test("unknown preview pages are not found for visitors", async ({
 
 test.describe("Peppino Gallery", () => {
   for (const [path, heading] of [
-    ["/art-gallery", /Art that lives inside the festival/],
+    ["/art-gallery", "Peppino Gallery"],
     ["/art-gallery/exhibitions", "Exhibitions"],
     ["/art-gallery/artists", "Artists"],
     ["/art-gallery/collaborate", "Collaborate with us"],
@@ -306,6 +306,13 @@ test.describe("Peppino Gallery", () => {
       ).toBeVisible();
     });
   }
+
+  test("says what it is under its name", async ({ page }) => {
+    await page.goto("/art-gallery");
+    await expect(
+      page.getByText(/Art that lives inside the festival/).first(),
+    ).toBeVisible();
+  });
 
   test("is in the main navigation", async ({ page }) => {
     await page.goto("/");

@@ -28,11 +28,11 @@ export function CheckoutButton({ testMode }: { testMode: boolean }) {
         {pending ? "Opening secure checkout…" : "Checkout"}
       </Button>
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-meta text-danger">
           {error}
         </p>
       ) : null}
-      <p className="text-xs text-muted">
+      <p className="text-label text-muted">
         Secure payment by Stripe. Cards, Apple Pay and Google Pay.
         {testMode ? " Test mode: use card 4242 4242 4242 4242." : ""}
       </p>
