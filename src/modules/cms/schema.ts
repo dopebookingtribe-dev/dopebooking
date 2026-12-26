@@ -58,7 +58,8 @@ export const BUILTIN_BLOCKS = {
   "sell-application": "Seller application form",
   "art-exhibition-index":
     "Peppino Gallery: exhibitions (now on view, upcoming, archive)",
-  "art-artist-index": "Peppino Gallery: artist directory with discipline filter",
+  "art-artist-index":
+    "Peppino Gallery: artist directory with discipline filter",
   "art-inquiry-form": "Peppino Gallery: collaboration inquiry form",
   "post-index": "News: posts with category filter",
 } as const;
@@ -336,6 +337,12 @@ export const settingsSchema = z.object({
     tagline: text(160),
     /** Optional logo image; the name stays as accessible text. */
     logo: mediaId.default(""),
+    /** Domino Market's logo; empty uses the bundled artwork. */
+    marketLogo: mediaId.default(""),
+    /** Logo of the Media pages (Photos and Videos); empty uses the bundled one. */
+    mediaLogo: mediaId.default(""),
+    /** Peppino Gallery's logo; empty uses the bundled one. */
+    peppinoLogo: mediaId.default(""),
   }),
   /** Site-wide banner above the header. Older saved settings lack it. */
   announcement: z

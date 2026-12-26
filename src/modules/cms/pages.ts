@@ -49,7 +49,11 @@ export const PAGES = {
     path: "/sell",
     builtins: ["sell-application"],
   },
-  "art-gallery": { title: "Peppino Gallery", path: "/art-gallery", builtins: [] },
+  "art-gallery": {
+    title: "Peppino Gallery",
+    path: "/art-gallery",
+    builtins: [],
+  },
   "art-exhibitions": {
     title: "Peppino Gallery: exhibitions",
     path: "/art-gallery/exhibitions",
@@ -1000,6 +1004,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     name: "DopeBooking",
     tagline: "International psytrance agency, based in Germany",
     logo: "",
+    marketLogo: "",
+    mediaLogo: "",
+    peppinoLogo: "",
   },
   announcement: {
     enabled: false,

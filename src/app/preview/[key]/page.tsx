@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth/permissions";
 import { getPageDraft } from "@/modules/cms/admin-queries";
+import { pageLogo } from "@/modules/cms/components/page-logo";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { isPageKey, PAGES } from "@/modules/cms/pages";
 
@@ -46,7 +47,12 @@ async function Preview({
           Back to the editor
         </Link>
       </div>
-      <PageSections content={content} title={PAGES[key].title} preview />
+      <PageSections
+        content={content}
+        title={PAGES[key].title}
+        mark={pageLogo(key)}
+        preview
+      />
     </>
   );
 }

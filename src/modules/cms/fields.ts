@@ -666,6 +666,27 @@ export const SETTINGS_FIELDS: { title: string; fields: FieldSpec[] }[] = [
         hint: "Replaces the site name in the header (the name is still read out to screen readers). Empty shows the name in the display font.",
         guide: "brand-logo",
       },
+      {
+        kind: "image",
+        name: "brand.marketLogo",
+        label: "Domino Market logo (optional)",
+        hint: "Shown in the Domino Market header while its hero uses the compact layout. Empty uses the built-in Domino logo.",
+        guide: "market-logo",
+      },
+      {
+        kind: "image",
+        name: "brand.mediaLogo",
+        label: "Media logo (optional)",
+        hint: "Shown in the Photos and Videos headers while their hero uses the compact layout. Empty uses the built-in Pirouz logo.",
+        guide: "media-logo",
+      },
+      {
+        kind: "image",
+        name: "brand.peppinoLogo",
+        label: "Peppino Gallery logo (optional)",
+        hint: "Shown at the top of the four Peppino Gallery pages. Empty uses the built-in Peppino logo.",
+        guide: "peppino-logo",
+      },
     ],
   },
   {

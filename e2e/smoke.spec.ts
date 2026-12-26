@@ -152,11 +152,32 @@ test("unknown service offer is not found", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("Peppino Gallery pages show their logo", async ({ page }) => {
+  for (const path of ["", "/exhibitions", "/artists", "/collaborate"]) {
+    await page.goto(`/art-gallery${path}`);
+    await expect(
+      page.getByRole("img", { name: "Peppino Gallery logo" }),
+      path,
+    ).toBeVisible();
+  }
+});
+
+test("media pages show their logo", async ({ page }) => {
+  for (const path of ["/gallery", "/videos"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("img", { name: "Pirouz logo" }),
+      path,
+    ).toBeVisible();
+  }
+});
+
 test("shop, sell and empty cart render", async ({ page }) => {
   await page.goto("/shop");
   await expect(
     page.getByRole("heading", { level: 1, name: "Domino Market" }),
   ).toBeVisible();
+  await expect(page.getByRole("img", { name: "Domino logo" })).toBeVisible();
   await page.goto("/sell");
   await expect(
     page.getByRole("link", { name: "Create account" }),

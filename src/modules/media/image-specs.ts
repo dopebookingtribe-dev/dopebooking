@@ -276,6 +276,9 @@ const ids = [
   "art-partner-logo",
   "news-cover",
   "brand-logo",
+  "market-logo",
+  "media-logo",
+  "peppino-logo",
   "share-image",
 ] as const;
 
@@ -1386,7 +1389,8 @@ const specs: Omit<ImageSpec, "id">[] = [
     where:
       "Full-screen header of an exhibition page, the large exhibition cards on the Peppino Gallery pages and the exhibition's share preview.",
     upload: {
-      label: "Admin → Peppino Gallery → Exhibitions → exhibition → Images → Cover",
+      label:
+        "Admin → Peppino Gallery → Exhibitions → exhibition → Images → Cover",
       href: "/admin/art/exhibitions",
     },
     size: [2400, 1350],
@@ -1682,6 +1686,81 @@ const specs: Omit<ImageSpec, "id">[] = [
       "SVG isn't accepted (it can carry scripts); export a PNG at least 480 px wide.",
     ],
     code: ["src/components/site/site-header.tsx"],
+  },
+  {
+    group: "shop",
+    title: "Domino Market logo",
+    where:
+      "Beside the headline at the top of Domino Market (above it on phones), on a dark background.",
+    upload: {
+      label: "Admin → Site settings → Brand → Domino Market logo",
+      href: "/admin/settings",
+    },
+    size: [1240, 1300],
+    min: [768, 806],
+    fit: "full",
+    anyRatio: true,
+    frames: [
+      { label: "Header", device: "desktop", ratio: "natural", shown: 384 },
+      { label: "Header", device: "tablet", ratio: "natural", shown: 256 },
+      { label: "Header", device: "mobile", ratio: "natural", shown: 192 },
+    ],
+    crop: "Shown whole at its own shape. Never cropped.",
+    tips: [
+      "Use a PNG or WebP with a transparent background and light artwork: the page is dark.",
+      "Until you choose one, the built-in Domino logo shows.",
+    ],
+    code: ["src/modules/cms/components/page-logo.tsx"],
+  },
+  {
+    group: "galleries",
+    title: "Media logo",
+    where:
+      "Beside the headline at the top of Photos and Videos (above it on phones), on a dark background.",
+    upload: {
+      label: "Admin → Site settings → Brand → Media logo",
+      href: "/admin/settings",
+    },
+    size: [1150, 1190],
+    min: [768, 795],
+    fit: "full",
+    anyRatio: true,
+    frames: [
+      { label: "Header", device: "desktop", ratio: "natural", shown: 384 },
+      { label: "Header", device: "tablet", ratio: "natural", shown: 256 },
+      { label: "Header", device: "mobile", ratio: "natural", shown: 192 },
+    ],
+    crop: "Shown whole at its own shape. Never cropped.",
+    tips: [
+      "Use a PNG or WebP with a transparent background and light artwork: the page is dark.",
+      "Until you choose one, the built-in Pirouz logo shows.",
+    ],
+    code: ["src/modules/cms/components/page-logo.tsx"],
+  },
+  {
+    group: "art",
+    title: "Peppino Gallery logo",
+    where:
+      "Beside the headline on Exhibitions, Artists and Collaborate (above it on phones), and small above the headline on the gallery's front page. Always on a dark background.",
+    upload: {
+      label: "Admin → Site settings → Brand → Peppino Gallery logo",
+      href: "/admin/settings",
+    },
+    size: [1300, 1300],
+    min: [768, 768],
+    fit: "full",
+    anyRatio: true,
+    frames: [
+      { label: "Header", device: "desktop", ratio: "natural", shown: 384 },
+      { label: "Header", device: "tablet", ratio: "natural", shown: 256 },
+      { label: "Header", device: "mobile", ratio: "natural", shown: 192 },
+    ],
+    crop: "Shown whole at its own shape. Never cropped.",
+    tips: [
+      "Use a PNG or WebP with a transparent background and light artwork: the page is dark.",
+      "Until you choose one, the built-in Peppino logo shows.",
+    ],
+    code: ["src/modules/cms/components/page-logo.tsx"],
   },
 
   // ----- Sharing --------------------------------------------------------------

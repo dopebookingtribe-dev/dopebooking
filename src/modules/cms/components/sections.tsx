@@ -208,7 +208,15 @@ function Lens({
   );
 }
 
-export function HeroSection({ section, images, first }: SectionProps<"hero">) {
+export function HeroSection({
+  section,
+  images,
+  first,
+  mark,
+}: SectionProps<"hero"> & {
+  /** A logo for the compact layout, shown whole instead of the photo circle. */
+  mark?: ReactNode;
+}) {
   const c = section.content;
   const image = c.image ? images[c.image] : undefined;
   const layout =
@@ -240,7 +248,9 @@ export function HeroSection({ section, images, first }: SectionProps<"hero">) {
             ) : null}
             <Ctas primary={c.primary} secondary={c.secondary} size="md" />
           </div>
-          {image ? (
+          {mark ? (
+            <div className="order-first md:order-none">{mark}</div>
+          ) : image ? (
             <div
               aria-hidden
               className="relative hidden size-64 overflow-hidden rounded-full outline-2 outline-offset-8 outline-line md:block lg:size-80"

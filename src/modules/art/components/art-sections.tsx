@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { StringArt } from "@/components/site/string-art";
 import { TiltHeading } from "@/components/site/tilt-heading";
 import { ButtonLink } from "@/components/ui/button";
@@ -32,6 +32,8 @@ type Props = {
   showDemo: boolean;
   preview: boolean;
   first: boolean;
+  /** Logo above the headline of the opening wall. */
+  mark?: ReactNode;
 };
 
 function PreviewNote({ preview, text }: { preview: boolean; text: string }) {
@@ -53,7 +55,13 @@ const memberCounts = (catalog: ArtCatalog) =>
   );
 
 /** A CMS section showing live Peppino Gallery content. */
-export async function ArtSection({ section, showDemo, preview, first }: Props) {
+export async function ArtSection({
+  section,
+  showDemo,
+  preview,
+  first,
+  mark,
+}: Props) {
   const c = section.content;
   const catalog = await getArtCatalog();
   const notReady =
@@ -67,9 +75,8 @@ export async function ArtSection({ section, showDemo, preview, first }: Props) {
       const Tag = first ? "h1" : "h2";
       const text = (
         <div className="relative z-10">
-          <p className="font-label text-sm text-accent">
-            Peppino Gallery
-          </p>
+          {mark ? <div className="mb-8">{mark}</div> : null}
+          <p className="font-label text-sm text-accent">Peppino Gallery</p>
           <TiltHeading
             as={Tag}
             strength={22}

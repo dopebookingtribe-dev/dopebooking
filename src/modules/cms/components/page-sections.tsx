@@ -31,11 +31,14 @@ export async function PageSections({
   title,
   builtins = {},
   preview = false,
+  mark,
 }: {
   content: PageContent;
   title: string;
   builtins?: Partial<Record<BuiltinBlock, ReactNode>>;
   preview?: boolean;
+  /** Logo for the opening section (compact hero or the gallery's wall). */
+  mark?: ReactNode;
 }) {
   const [images, settings] = await Promise.all([
     getImagesByIds(collectImageIds(content)),
@@ -57,7 +60,12 @@ export async function PageSections({
         switch (section.type) {
           case "hero":
             return (
-              <HeroSection key={section.id} section={section} {...props} />
+              <HeroSection
+                key={section.id}
+                section={section}
+                mark={index === 0 ? mark : undefined}
+                {...props}
+              />
             );
           case "artists":
             return (
@@ -116,7 +124,14 @@ export async function PageSections({
               <ContactSection key={section.id} section={section} {...props} />
             );
           case "art":
-            return <ArtSection key={section.id} section={section} {...props} />;
+            return (
+              <ArtSection
+                key={section.id}
+                section={section}
+                mark={index === 0 ? mark : undefined}
+                {...props}
+              />
+            );
           case "builtin": {
             const block = builtins[section.content.block];
             if (block) {

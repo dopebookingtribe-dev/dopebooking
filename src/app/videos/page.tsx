@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { pageLogo } from "@/modules/cms/components/page-logo";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { pageMetadata } from "@/modules/cms/metadata";
 import { getPublishedPage } from "@/modules/cms/queries";
@@ -16,6 +17,7 @@ export default async function VideosPage() {
     <PageSections
       content={content}
       title="Videos"
+      mark={pageLogo("videos")}
       builtins={{
         "video-index": (
           <Suspense fallback={<GridSkeleton count={2} />}>

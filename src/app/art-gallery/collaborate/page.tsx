@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArtInquiryArea } from "@/modules/art/components/art-sections";
+import { pageLogo } from "@/modules/cms/components/page-logo";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { pageMetadata } from "@/modules/cms/metadata";
 import { getPublishedPage } from "@/modules/cms/queries";
@@ -28,6 +29,7 @@ export default async function ArtCollaboratePage({
     <PageSections
       content={content}
       title="Collaborate with us"
+      mark={pageLogo("art-collaborate")}
       builtins={{
         "art-inquiry-form": (
           <Suspense fallback={<div className="min-h-[40rem]" />}>

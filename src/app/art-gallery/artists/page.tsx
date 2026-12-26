@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
 import { ArtArtistIndex } from "@/modules/art/components/art-sections";
+import { pageLogo } from "@/modules/cms/components/page-logo";
 import { PageSections } from "@/modules/cms/components/page-sections";
 import { pageMetadata } from "@/modules/cms/metadata";
 import { getPublishedPage } from "@/modules/cms/queries";
@@ -43,6 +44,7 @@ export default async function ArtArtistsPage({
     <PageSections
       content={content}
       title="Artists"
+      mark={pageLogo("art-artists")}
       builtins={{
         "art-artist-index": (
           <Suspense fallback={<Skeleton />}>
