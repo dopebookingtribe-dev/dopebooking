@@ -1,13 +1,53 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { JustifiedGallery } from "@/components/ui/justified";
 import { Lightbox } from "@/components/ui/lightbox";
 import type { Image as ImageData } from "@/lib/media";
 import { mosaicSpan } from "./mosaic";
 
 type Layout = "masonry" | "mosaic" | "filmstrip";
+
+/** A photo that opens the viewer. Its shape comes from `style` or the class. */
+export function PhotoButton({
+  image,
+  label,
+  onOpen,
+  sizes,
+  priority = false,
+  style,
+  className = "",
+}: {
+  image: ImageData;
+  /** What the button does, for screen readers, after the photo's own text. */
+  label: string;
+  onOpen: () => void;
+  sizes: string;
+  priority?: boolean;
+  style?: CSSProperties;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`group relative block w-full cursor-zoom-in overflow-hidden rounded-media bg-surface-2 ${className}`}
+      style={style}
+    >
+      <Image
+        src={image.url}
+        alt={image.alt}
+        fill
+        priority={priority}
+        sizes={sizes}
+        style={{ objectPosition: image.position }}
+        className="zoom-on-hover object-cover"
+      />
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
 
 /**
  * Photos that open full screen. "masonry" shows them whole, in reading order;
@@ -30,29 +70,19 @@ export function PhotoGrid({
     className: string,
     sizes: string,
   ) => (
-    <button
-      type="button"
-      onClick={() => setIndex(i)}
-      className={`group relative block w-full cursor-zoom-in overflow-hidden rounded-media bg-surface-2 ${className}`}
+    <PhotoButton
+      image={image}
+      label={`Open photo ${i + 1} of ${images.length}`}
+      onOpen={() => setIndex(i)}
+      sizes={sizes}
+      priority={layout === "masonry" && i < 2}
+      className={className}
       style={
         layout === "mosaic"
           ? undefined
           : { aspectRatio: `${image.width} / ${image.height}` }
       }
-    >
-      <Image
-        src={image.url}
-        alt={image.alt}
-        fill
-        priority={layout === "masonry" && i < 2}
-        sizes={sizes}
-        style={{ objectPosition: image.position }}
-        className="zoom-on-hover object-cover"
-      />
-      <span className="sr-only">
-        Open photo {i + 1} of {images.length}
-      </span>
-    </button>
+    />
   );
 
   return (

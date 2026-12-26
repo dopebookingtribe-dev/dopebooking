@@ -688,7 +688,7 @@ Verified on a clean copy against the real database:
 
 ## Phase 10 status: CMS and cinematic redesign (2026-10-22)
 
-**Content model.** Public pages are lists of typed sections (`src/modules/cms/schema.ts`): hero, artists, events, gallery, videos, products, services, editorial, packages, stats, steps, call to action, portfolio, FAQ, contact, plus built-in blocks (directories and forms) that pages must keep. Each type has a strict Zod schema; links accept only site paths, anchors, https, mailto and tel; images are media ids resolved at render time. No HTML is stored or rendered.
+**Content model.** Public pages are lists of typed sections (`src/modules/cms/schema.ts`): hero, artists, events, gallery, videos, products, services, editorial, packages, stats, steps, call to action, portfolio (cards, or projects with several photos and a logo each), FAQ, contact, plus built-in blocks (directories and forms) that pages must keep. Each type has a strict Zod schema; links accept only site paths, anchors, https, mailto and tel; images are media ids resolved at render time. No HTML is stored or rendered.
 
 **Storage.** `site_pages` and `site_settings` hold a `draft` and a `published` JSON document each. Editors save drafts; only `publish_site_page()` / `publish_site_settings()` copy a draft live, and a trigger blocks direct writes to `published`. Visitors read through `get_published_page()` / `get_published_settings()`, never the tables. Pages without a row fall back to the defaults in `src/modules/cms/pages.ts`, so the site never renders empty.
 

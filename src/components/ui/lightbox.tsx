@@ -34,7 +34,7 @@ const control =
 
 /**
  * The one full-screen viewer, for photos and artworks. Pictures are always
- * shown whole. Arrow keys, swipe and buttons step through; a click zooms in
+ * shown whole, and small ones at most one and a half times their own size. Arrow keys, swipe and buttons step through; a click zooms in
  * where you point and a second click zooms out; Escape closes and returns
  * to the picture that opened it. An artwork's wall label stays beside it on
  * large screens and folds under it on phones.
@@ -165,14 +165,17 @@ export function Lightbox({
                 fill
                 sizes={hasLabel ? "(min-width: 1024px) 75vw, 100vw" : "100vw"}
                 draggable={false}
-                style={
-                  zoom
+                style={{
+                  margin: "auto",
+                  maxWidth: current.width * 1.5,
+                  maxHeight: current.height * 1.5,
+                  ...(zoom
                     ? {
                         transform: "scale(2.2)",
                         transformOrigin: `${zoom.x}% ${zoom.y}%`,
                       }
-                    : undefined
-                }
+                    : null),
+                }}
                 className="art-fade object-contain transition-transform duration-(--duration-image) ease-out select-none"
               />
             </div>

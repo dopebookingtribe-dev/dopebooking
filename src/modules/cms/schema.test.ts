@@ -56,6 +56,37 @@ describe("built-in content", () => {
   });
 });
 
+describe("portfolio", () => {
+  const page = (content: unknown) => ({
+    seo: { title: "", description: "", image: "" },
+    sections: [{ id: "work", type: "portfolio", visible: true, content }],
+  });
+  const item = { name: "A", role: "", body: "", image: "", href: "" };
+  const id = "de86d5a3-a062-4a06-9c06-31fe1edb599e";
+
+  it("still accepts pages saved before projects existed", () => {
+    const old = page({ heading: "Work", body: "", items: [item] });
+    expect(parsePageContent(old).success).toBe(true);
+  });
+
+  it("keeps a project's logo and photos", () => {
+    const content = {
+      heading: "Work",
+      body: "",
+      layout: "projects",
+      items: [{ ...item, image: id, logo: id, photos: [id, id] }],
+    };
+    const result = parsePageContent(page(content));
+    expect(result.success && result.data.sections[0].content).toEqual(content);
+  });
+
+  it("takes at most six extra photos", () => {
+    const items = [{ ...item, photos: Array(7).fill(id) }];
+    const full = page({ heading: "", body: "", layout: "projects", items });
+    expect(parsePageContent(full).success).toBe(false);
+  });
+});
+
 describe("links", () => {
   it.each([
     "/artists",

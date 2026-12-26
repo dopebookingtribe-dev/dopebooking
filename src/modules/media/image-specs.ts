@@ -253,6 +253,7 @@ const ids = [
   "services-row",
   "editorial-photo",
   "portfolio-photo",
+  "portfolio-project",
   "gallery-section",
   "artist-portrait",
   "artist-cover",
@@ -687,6 +688,29 @@ const specs: Omit<ImageSpec, "id">[] = [
     ],
     crop: "Cropped to 4:5 (portrait) on every screen.",
     code: ["src/modules/cms/components/sections.tsx (PortfolioSection)"],
+  },
+  {
+    group: "sections",
+    title: "Portfolio project",
+    where:
+      "The large photo of each project in a Portfolio section with the Projects layout, and the row of photos under it.",
+    upload: { ...PAGES_UPLOAD, label: "Admin → Pages → Portfolio → Photo" },
+    size: [1800, 1350],
+    min: [1200, 900],
+    fit: "full",
+    anyRatio: true,
+    frames: [
+      {
+        label: "Large photo",
+        device: "desktop",
+        ratio: "natural",
+        shown: 865,
+      },
+      { label: "Large photo", device: "tablet", ratio: "natural", shown: 704 },
+      { label: "Large photo", device: "mobile", ratio: "natural", shown: 354 },
+    ],
+    crop: "Shown whole, up to 2:1 wide. Portrait photos are cropped to 6:5 around their focus point, so use a landscape photo here. The photos in the row below are never cropped.",
+    code: ["src/modules/cms/components/portfolio-projects.tsx"],
   },
   {
     group: "sections",

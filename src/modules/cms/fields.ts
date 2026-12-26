@@ -16,8 +16,11 @@ type Base = {
   name: string;
   label: string;
   hint?: string;
-  /** Only show when another field (same level) has one of these values. */
-  when?: { field: string; is: string[] };
+  /**
+   * Only show when another field has one of these values: a field of the same
+   * list item, or with `section: true` one of the section itself.
+   */
+  when?: { field: string; is: string[]; section?: boolean };
 };
 
 /**
@@ -152,7 +155,8 @@ export const SECTION_INFO: Record<
   },
   portfolio: {
     label: "Portfolio",
-    description: "Work samples or people with photo, role and text.",
+    description:
+      "Work samples or people: cards, or projects with several photos each.",
     addable: true,
   },
   faq: {
@@ -514,13 +518,30 @@ export const SECTION_FIELDS: Record<SectionType, FieldSpec[]> = {
     heading(),
     intro,
     {
+      kind: "select",
+      name: "layout",
+      label: "Layout",
+      options: {
+        cards: "Cards: one photo each, side by side",
+        projects: "Projects: a large photo with more photos under it",
+      },
+    },
+    {
       kind: "list",
       name: "items",
       label: "Items",
       itemLabel: "item",
       titleField: "name",
       max: 12,
-      empty: { name: "New item", role: "", body: "", image: "", href: "" },
+      empty: {
+        name: "New item",
+        role: "",
+        body: "",
+        image: "",
+        href: "",
+        logo: "",
+        photos: [],
+      },
       fields: [
         { kind: "text", name: "name", label: "Name", max: 80 },
         { kind: "text", name: "role", label: "Role or type", max: 80 },
@@ -529,7 +550,29 @@ export const SECTION_FIELDS: Record<SectionType, FieldSpec[]> = {
           kind: "image",
           name: "image",
           label: "Photo",
-          guide: "portfolio-photo",
+          guide: {
+            field: "layout",
+            section: true,
+            map: {
+              "": "portfolio-photo",
+              cards: "portfolio-photo",
+              projects: "portfolio-project",
+            },
+          },
+        },
+        {
+          kind: "images",
+          name: "photos",
+          label: "More photos",
+          max: 6,
+          when: { field: "layout", is: ["projects"], section: true },
+        },
+        {
+          kind: "image",
+          name: "logo",
+          label: "Logo (optional)",
+          hint: "A logo with a transparent background.",
+          when: { field: "layout", is: ["projects"], section: true },
         },
         { kind: "text", name: "href", label: "Link (optional)", max: 500 },
       ],

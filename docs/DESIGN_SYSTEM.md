@@ -98,6 +98,7 @@ CMS pages get this through `HeroSection` in [`sections.tsx`](../src/modules/cms/
 | Facts (date, place, price) | `FactList`, `Meta`                                                            |
 | Photo rows that never crop | `JustifiedGallery`, `PhotoGrid`                                               |
 | Full-screen viewer         | `Lightbox`                                                                    |
+| Work samples               | `PortfolioProject` (Portfolio section, Projects layout)                       |
 | Icon                       | `Icon`, always next to words or inside a labelled control                     |
 | Form field, message        | `Field`, `FormStatus`                                                         |
 | Loading                    | `ListSkeleton`, `DetailSkeleton`, `FormSkeleton`                              |

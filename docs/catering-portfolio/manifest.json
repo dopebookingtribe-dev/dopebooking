@@ -1,0 +1,250 @@
+{
+  "images": {
+    "noosh-logo": "2c3670bd-c807-4857-a098-25aac7074e89",
+    "noosh-stand-dusk": "2cda650a-9e49-4d19-9b05-31ab3d0f8555",
+    "noosh-tent-daylight": "de86d5a3-a062-4a06-9c06-31fe1edb599e",
+    "noosh-stand-night": "d40b4a40-5ae4-42de-9b6d-891130f082a0",
+    "noosh-tent-night": "ee29d0d4-dffc-4ba6-9e63-146982a1e517",
+    "noosh-rice-bowl": "c4c19697-d008-43a3-a434-76e408a78985",
+    "noosh-bowl-tomato-rice": "80512ce4-f2e1-475f-87c9-181f5a134288",
+    "noosh-bowl-white-rice": "2bf017e4-35be-4459-8c0f-86ae111c1da2",
+    "wanderers-tent-dusk": "ed9d0854-d393-4c9a-8e7f-15be721e92a1",
+    "wanderers-tent-guests": "11a9b1e4-e130-45e2-995e-3d2b5d63a7c0",
+    "wanderers-chai-counter": "5af06e08-c7f4-4b2c-b833-ec9ed1c93cf4",
+    "wanderers-night-artwork": "3320a21b-3a29-4a71-928e-9f36d597bc3f"
+  },
+  "before": {
+    "seo": {
+      "image": "",
+      "title": "Festival catering",
+      "description": "Crew catering, artist hospitality and guest food for festivals."
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "type": "hero",
+        "content": {
+          "body": "Crew catering, artist hospitality and guest food stalls, with vegan-first menus and teams who know festival logistics.",
+          "image": "e04853e2-0f3b-4b9a-a7e5-ee21924c5f04",
+          "layout": "split",
+          "heading": "Festival catering",
+          "overlay": 40,
+          "primary": {
+            "href": "#request",
+            "label": "Request a quote"
+          },
+          "secondary": {
+            "href": "/services",
+            "label": "All services"
+          }
+        },
+        "visible": true
+      },
+      {
+        "id": "offer",
+        "type": "services",
+        "content": {
+          "body": "",
+          "items": [
+            {
+              "body": "Regular hot meals for build-up, show days and breakdown, timed around shifts.",
+              "href": "#request",
+              "image": "e04853e2-0f3b-4b9a-a7e5-ee21924c5f04",
+              "title": "Crew catering"
+            },
+            {
+              "body": "Backstage food and drinks that follow each artist's rider.",
+              "href": "#request",
+              "image": "66a223b1-dde4-479e-b59d-392cd4154c4c",
+              "title": "Artist hospitality"
+            },
+            {
+              "body": "Stalls for festival guests, from breakfast to late-night food.",
+              "href": "#request",
+              "image": "ac9a0fa3-c2fd-4c01-8753-62ef921c6d05",
+              "title": "Guest food stalls"
+            }
+          ],
+          "layout": "tiles",
+          "heading": "What we cook for"
+        },
+        "visible": true
+      },
+      {
+        "id": "menus",
+        "type": "editorial",
+        "content": {
+          "body": "Our menus start plant-based and add options where an event needs them. We plan quantities, allergens and water and power needs with your production team before the gates open.",
+          "link": {
+            "href": "",
+            "label": ""
+          },
+          "image": "fcd3a579-9d8d-4044-b4a0-b88e61c1e715",
+          "heading": "Vegan-first menus",
+          "imageSide": "right"
+        },
+        "visible": true
+      },
+      {
+        "id": "request",
+        "type": "builtin",
+        "content": {
+          "block": "request-form"
+        },
+        "visible": true
+      },
+      {
+        "id": "f554f4942d",
+        "type": "gallery",
+        "content": {
+          "body": "",
+          "link": {
+            "href": "",
+            "label": ""
+          },
+          "images": ["9c731bdb-e8a0-4c2c-8bb0-59aa4439bd65"],
+          "layout": "mosaic",
+          "heading": "Photos"
+        },
+        "visible": true
+      }
+    ]
+  },
+  "after": {
+    "seo": {
+      "image": "",
+      "title": "Festival catering",
+      "description": "Crew catering, artist hospitality and guest food for festivals."
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "type": "hero",
+        "content": {
+          "body": "Crew catering, artist hospitality and guest food stalls, with vegan-first menus and teams who know festival logistics.",
+          "image": "2cda650a-9e49-4d19-9b05-31ab3d0f8555",
+          "layout": "split",
+          "heading": "Festival catering",
+          "overlay": 40,
+          "primary": {
+            "href": "#request",
+            "label": "Request a quote"
+          },
+          "secondary": {
+            "href": "/services",
+            "label": "All services"
+          }
+        },
+        "visible": true
+      },
+      {
+        "id": "offer",
+        "type": "services",
+        "content": {
+          "body": "",
+          "items": [
+            {
+              "body": "Regular hot meals for build-up, show days and breakdown, timed around shifts.",
+              "href": "",
+              "image": "",
+              "title": "Crew catering"
+            },
+            {
+              "body": "Backstage food and drinks that follow each artist's rider.",
+              "href": "",
+              "image": "",
+              "title": "Artist hospitality"
+            },
+            {
+              "body": "Stalls for festival guests, from breakfast to late-night food.",
+              "href": "",
+              "image": "",
+              "title": "Guest food stalls"
+            }
+          ],
+          "layout": "rows",
+          "heading": "What we cook for"
+        },
+        "visible": true
+      },
+      {
+        "id": "kitchens",
+        "type": "portfolio",
+        "visible": true,
+        "content": {
+          "heading": "Our festival kitchens",
+          "body": "",
+          "layout": "projects",
+          "items": [
+            {
+              "name": "Noosh Persian Kitchen",
+              "role": "Vegan Persian food",
+              "body": "Rice bowls, homemade sauces and saffron tea, served from an open canvas tent with carpets and benches where guests sit down to eat.",
+              "href": "",
+              "image": "de86d5a3-a062-4a06-9c06-31fe1edb599e",
+              "logo": "2c3670bd-c807-4857-a098-25aac7074e89",
+              "photos": [
+                "d40b4a40-5ae4-42de-9b6d-891130f082a0",
+                "c4c19697-d008-43a3-a434-76e408a78985",
+                "80512ce4-f2e1-475f-87c9-181f5a134288",
+                "2bf017e4-35be-4459-8c0f-86ae111c1da2",
+                "ee29d0d4-dffc-4ba6-9e63-146982a1e517"
+              ]
+            },
+            {
+              "name": "The Wanderers",
+              "role": "Chai tent and Persian food",
+              "body": "A round circus tent with its own chai counter: chai, coffee, smoothies, fruit bowls, toast and cake. Guests sit on the carpets and around the fire bowl.",
+              "href": "",
+              "image": "ed9d0854-d393-4c9a-8e7f-15be721e92a1",
+              "logo": "",
+              "photos": [
+                "5af06e08-c7f4-4b2c-b833-ec9ed1c93cf4",
+                "11a9b1e4-e130-45e2-995e-3d2b5d63a7c0",
+                "3320a21b-3a29-4a71-928e-9f36d597bc3f"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "menus",
+        "type": "editorial",
+        "content": {
+          "body": "Our menus start plant-based and add options where an event needs them. We plan quantities, allergens and water and power needs with your production team before the gates open.",
+          "link": {
+            "href": "",
+            "label": ""
+          },
+          "image": "fcd3a579-9d8d-4044-b4a0-b88e61c1e715",
+          "heading": "Vegan-first menus",
+          "imageSide": "right"
+        },
+        "visible": true
+      },
+      {
+        "id": "request",
+        "type": "builtin",
+        "content": {
+          "block": "request-form"
+        },
+        "visible": true
+      },
+      {
+        "id": "f554f4942d",
+        "type": "gallery",
+        "content": {
+          "body": "",
+          "link": {
+            "href": "",
+            "label": ""
+          },
+          "images": ["9c731bdb-e8a0-4c2c-8bb0-59aa4439bd65"],
+          "layout": "mosaic",
+          "heading": "Photos"
+        },
+        "visible": false
+      }
+    ]
+  }
+}

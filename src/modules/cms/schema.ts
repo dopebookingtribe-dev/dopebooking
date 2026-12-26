@@ -191,6 +191,8 @@ const sectionContent = {
   portfolio: z.object({
     heading: text(120),
     body: text(400),
+    /** Pages saved before projects existed have none: they are cards. */
+    layout: z.enum(["cards", "projects"]).optional(),
     items: z
       .array(
         z.object({
@@ -199,6 +201,9 @@ const sectionContent = {
           body: text(400),
           image: mediaId,
           href: hrefSchema,
+          /** Projects only. */
+          logo: mediaId.optional(),
+          photos: z.array(mediaId).max(6).optional(),
         }),
       )
       .max(12),

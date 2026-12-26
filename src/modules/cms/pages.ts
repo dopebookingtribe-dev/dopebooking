@@ -193,7 +193,7 @@ export function emptySectionContent(type: SectionType): Section["content"] {
         image: "",
       };
     case "portfolio":
-      return { heading: "Portfolio", body: "", items: [] };
+      return { heading: "Portfolio", body: "", layout: "cards", items: [] };
     case "faq":
       return { heading: "Questions", items: [] };
     case "contact":

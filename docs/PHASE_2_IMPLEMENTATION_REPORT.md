@@ -1,6 +1,6 @@
 # Phase 2: implementation report
 
-26 December 2026, branch `phase-2-redesign`. **Not live yet.** The public site still shows the old design until this branch is merged into `main`.
+26 December 2026, branch `phase-2-redesign`. **Live since 26 December 2026**, merged into `main` as `fd9097d`. The version before the redesign is `023dde5`.
 
 Related: [design system](DESIGN_SYSTEM.md), [audit of the old design](PHASE_2_UI_UX_AUDIT.md), [visual check with pictures](PHASE_2_VISUAL_QA.md).
 

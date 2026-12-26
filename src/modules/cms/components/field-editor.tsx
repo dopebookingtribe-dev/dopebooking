@@ -181,7 +181,8 @@ export function FieldEditor({
   };
 
   if (spec.when) {
-    const other = String(getPath(value, spec.when.field) ?? "");
+    const source = spec.when.section ? (ctx.root ?? value) : value;
+    const other = String(getPath(source, spec.when.field) ?? "");
     if (!spec.when.is.includes(other)) return null;
   }
 

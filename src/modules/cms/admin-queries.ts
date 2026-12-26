@@ -233,7 +233,13 @@ export async function getImageUsage(): Promise<ImageUsage> {
           add("editorial-photo", label, href);
           break;
         case "portfolio":
-          add("portfolio-photo", label, href);
+          add(
+            section.content.layout === "projects"
+              ? "portfolio-project"
+              : "portfolio-photo",
+            label,
+            href,
+          );
           break;
         case "gallery":
           add("gallery-section", label, href);

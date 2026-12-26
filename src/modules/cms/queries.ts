@@ -118,7 +118,9 @@ export function collectImageIds(page: PageContent): string[] {
         ids.push(...section.content.items.map((item) => item.image));
         break;
       case "portfolio":
-        ids.push(...section.content.items.map((item) => item.image));
+        for (const item of section.content.items) {
+          ids.push(item.image, item.logo ?? "", ...(item.photos ?? []));
+        }
         break;
     }
   }

@@ -30,6 +30,7 @@ import { photoCredit } from "@/lib/photo-credit";
 import type { CmsImage } from "../queries";
 import type { CmsLink, SectionOf, SectionType } from "../schema";
 import type { PageFrame } from "./page-frame";
+import { PortfolioProject } from "./portfolio-projects";
 
 export type SectionProps<T extends SectionType> = {
   section: SectionOf<T>;
@@ -778,6 +779,54 @@ export function PortfolioSection({
 }: SectionProps<"portfolio">) {
   const c = section.content;
   if (!c.items.length) return null;
+
+  if (c.layout === "projects") {
+    const pick = (id?: string) => (id ? images[id] : undefined);
+    return (
+      <PageSection id={section.id} label={c.heading || "Portfolio"}>
+        <SectionHeader heading={c.heading} body={c.body} />
+        <div className="flex flex-col gap-section">
+          {c.items.map((item, index) => (
+            <PortfolioProject
+              key={`${item.name}-${index}`}
+              name={item.name}
+              lead={pick(item.image)}
+              logo={pick(item.logo)}
+              photos={(item.photos ?? []).flatMap((id) => pick(id) ?? [])}
+              title={
+                <>
+                  <h3 className="font-display text-section text-balance">
+                    {item.name}
+                  </h3>
+                  {item.role ? (
+                    <Meta className="mt-1.5">{item.role}</Meta>
+                  ) : null}
+                </>
+              }
+            >
+              {item.body || item.href ? (
+                <>
+                  <div className="flex max-w-[52ch] flex-col gap-3 text-lead text-pretty text-muted">
+                    <Paragraphs text={item.body} />
+                  </div>
+                  {item.href ? (
+                    <ButtonLink
+                      href={item.href}
+                      variant="secondary"
+                      className="mt-5"
+                    >
+                      More about {item.name}
+                    </ButtonLink>
+                  ) : null}
+                </>
+              ) : null}
+            </PortfolioProject>
+          ))}
+        </div>
+      </PageSection>
+    );
+  }
+
   return (
     <PageSection id={section.id} label={c.heading || "Portfolio"}>
       <SectionHeader heading={c.heading} body={c.body} />
